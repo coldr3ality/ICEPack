@@ -105,15 +105,24 @@ void _sv_commit_nx( ){	//	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() 
 	char icO	= I[ ixH-1 ];
 						...but again, I might want to revisit the basis of ixH first, since I am so often terming (ixH-1).
 */
-
+//	dBUG_5A( "\r%s: tc\xA6=%d	iCI: %d SvREFCNT( svI ): %d	SvPOK( svI ): %d\n", __FUNCTION__, tcª, iCI, SvREFCNT( svI ), SvPOK( svI ) );
 
 	if(		/*****	ƒsub NX0	*****/	tcª< 0	)		{ /* Multiple cubes annihilated.	*/	iCx=iCI;    	dBUGrackCALL(	0 );
 	/*	mark element iC for deletion		*/																
 	/*	pad the start of cube (iC+1) by the logical namespace freed by cube run iCI..iC	*/
+		printAvDBUG();
+		extern AV* avICE_;
+		SV* iceB4	= newRV_inc( (SV*) avICE_ );
+		SV* dump	= toHex( iceB4 );
+		print_rvAv( dump );
+		_print_mx( xcª+8, oc, ocª );																dBUG_NX0;
+
 		if( iC == zC ){																			printf("\n\x9Fsub NX0-Z iC#%lld		in %s line %d \n", iC, __FILE__, __LINE__ );
 			oCS =CS = CSΩ =16;										++iC;
 			zcΩ = -1;							svΩ=NULL;	cubeΩ =	nube;
 		}else{																				printf("\n\x9Fsub NX0 iC#%lld		in %s line %d \n", iC, __FILE__, __LINE__ );
+
+
 			oCS += CS -	16;								cubeº = SvPVbyte_nolen( svI );
 			ui64			Ac	= 	*Edge(	cube ) - *Edge(	cubeº );
 														svΩ = *(Aº+ ++iC );
@@ -227,7 +236,9 @@ void _sv_commit_nx( ){	//	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() 
 		svΩ=sv;
 
 /*NX2L*/	if(	/*****	ƒsub NX2L	*****/	izM< 	ixΩ )	{	/* mod range contained in left fragment.	*/
-	//	if( xcª -ixº <1 || trace ){ trace=1;	printf( "\r	NX2L enter	%s line %d\n",  __FILE__, __LINE__ ); }
+	//	if( xcª -ixº <1 || trace ){ trace=1;	
+	//		dBUG_2A( "\n	NX2L enter	%s line %d\n",  __FILE__, __LINE__ );
+	//		}
 			/*	read up to fragment boundary (ixΩ) if cube iC hasn't been read that far						*/
 			if(							u<	ixΩ ) 	{				if( RW[ v ] == null )	deIce_vKEI();
 				if( ixM!=0xFF)	do	{		u=v++;		Oª[v] =Oª[u] +L[u];		/* nerf	*/	deIce_vKEI( u, v );	
@@ -274,7 +285,9 @@ void _sv_commit_nx( ){	//	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() 
 									}
 			}																						
 /*NX2H*/else if(	/*	ƒsub NX2H  	*****/	ixM >=	ixΩ )	{	/* mod range contained in right fragment.	*/
-	//	if( xcª -ixº <1 || trace ){ trace=1;	printf( "\r	NX2H enter	%s line %d\n",  __FILE__, __LINE__ ); }
+	//	if( xcª -ixº <1 || trace ){ trace=1;	
+	//		dBUG_2A( "\n	NX2H enter	%s line %d\n",  __FILE__, __LINE__ );
+	//		}
 			cubeº = SvPVbyte_nolen( svI );				*Edge(	cubeº ) =E[ izº	];	
 
 			post_xc	=		izM		-		ixM;
@@ -287,7 +300,7 @@ void _sv_commit_nx( ){	//	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() 
 			lpΩ_q	=	O[	ixM	]	-	O[	ixΩ	];
 			postΩ_q	=	Oª[	inM	]	-	Oª[	ixM	];	/* length of q data to be modified. 		only used in NX1, NX2L and NX2H	(where mod range is confined 	*/
 
-											dBUG_NX2H
+																									dBUG_NX2H
 		/*	UPDATE HI-CUBE [ iC ]						(ƒsub NX2H)									*/
 		/*	[iCZ ]:	IN-SITU HIGHPASS REFLOW			(ƒsub NX2H)									*/
 			if(			relΩ_q >0) {	/*	expand	*/				SvCUR_set(	svΩ, 	O[ ixM ]  	);	/*	prevent copying obsolete data	*/
@@ -327,7 +340,9 @@ void _sv_commit_nx( ){	//	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() 
 									MOD_CUBE_I_AS_LPASS(	ixΩ );
 		}
 /*NX2M*/else		/*	ƒsub NX2M	*****/					{	/* mod range across both fragments.		*/
-	//	if( xcª -ixº <1 || trace ){ trace=1;	printf( "\r	NX2M enter	%s line %d\n",  __FILE__, __LINE__ ); }
+	//	if( xcª -ixº <1 || trace ){ trace=1;	
+	//		dBUG_2A( "\n	NX2M enter	%s line %d\n",  __FILE__, __LINE__ );
+	//		}
 			cubeº = SvPVbyte_nolen( svI );			*Edge(	cubeº ) =E[ izº	];
 			xCS		= oCS+CS-16;
 		//	preΩ_xc	= 		icO		-(	I[	ixΩ	]-oc);
@@ -337,9 +352,9 @@ void _sv_commit_nx( ){	//	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() 
 			hpΩ_c	=		zc		-		icO;			relΩ_c	=		zcΩ		-		zc;
 			hpΩ_q	=		xCS		-	O[	ixH	];		/* high passthrough q-bytes	*/	
 			CSΩ	= 16+ postΩ_q +hpΩ_q;					/* the one that works?  idk pls no hurt code monkey	*/
-			relΩ_q	=		CSΩ	-		CS;
+			relΩ_q	=		CSΩ	-		CS;														dBUG_NX2M
 		//	preΩ_q	=	O[	ixH	]	-		oCS;
-		//	relΩ_q	=		postΩ_q	-		preΩ_q;		/* alt. relΩ_q calc, dependent on preΩ_q			*/
+		//	relΩ_q	=		postΩ_q	-		preΩ_q;		/* alt. relΩ_q calc, dependent on preΩ_q		*/
 									
 		/*	[iCZ ]:	IN-SITU HIGH CUBE HIGHPASS REFLOW	(ƒsub NX2M)								*/
 			if(			relΩ_q >0 ){	/*	expand	*/				SvCUR_set(	svΩ, 	O[ ixM ]  	);	/* prevent copying obsolete data	*/
@@ -369,7 +384,7 @@ void _sv_commit_nx( ){	//	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() 
 
 		/*	UPDATE LO-CUBE [ iCI ]							(ƒsub NX2M)								*/
 									MOD_CUBE_I_AS_LPASSxMODS( 	ixΩ);							
-			cubeΩ[ CSΩ	] = 0;																		dBUG_NX2M
+			cubeΩ[ CSΩ	] = 0;																		
 			}
 		}/*
 
@@ -690,4 +705,4 @@ void _sv_commit_nx( ){	//	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() 
 
 	}
 
-/* **	***	***	MEXICAN FIESTA	***	***	***	***	*** 	***	***	***	***	***	**/
+/* **	***	***	MEXICAN FIESTA	***	***	***	***	*** 	***	***	***	***	***	***	***	***	***	**/

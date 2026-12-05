@@ -1,6 +1,10 @@
 #include	"_ICE.h"
 #include "_AvMOD.h"
 
+#define SvTYPE_STRING(		$SvT )			$SvT< svtype_cnt? svtype_names[	$SvT ]: "UNKNOWN"
+#define SvTYPE_STRING_REF(	$SvT )			$SvT< svtype_cnt? svtype_names_ref[	$SvT ]: "UNKNOWN"
+struct	EaCx { ui64 ª, º, ⁿ;	char loc;	};
+extern ui64		ops;
 extern HV	*	hvICE,
 			*	hvArg,
 			*	hvOut;
@@ -30,17 +34,24 @@ extern char		aString[],	ic, zc,
 extern void		_icepack_init(),
 				_toText(),
 				_toTextX(),
+				_toHash0x7(),
+				_toHash0x7F(),	_keys0x7F(),
+
+				_ctx_commit(),
 				_set(),			_set_norebal(),	_set_ea(),	_set_all(),
 				_unset(),			_unset_norebal(),
 				_scroll_l(),
 			//	_alloc0x7(),
-			//	_alloc0x7dsc(),
-				_xalloc0x7(),		_xalloc0x7_norebal(),
-			//	_xalloc0x7dsc(),
-				_xalloc_ea(),		_xalloc_ea_norebal(),
-				_radix0x7_set(),
+			//	_alloc0x7(),
+				_xalloc0x7F_all(),
+				_xalloc0x7_all(),
+			//	_dxalloc0x7(),
+				
+				_radix0x7_set();
 			//	_radix0x7_unset(),
-				_printHex( 	SV* rvICE);
+extern ui64		_xalloc0x7F_1x(),			_xalloc_ea(),	/* _xalloc_ea_norebal(), */
+				_xalloc0x7_1x();
+
 extern	SV	*	toHex(		SV* rvICE);
 extern bool		_addsUp(),
 				_has(),

@@ -28,6 +28,9 @@
 #define __ToTEXT_ROW_ALLOC	224
 
 void _toText(){
+#ifdef DEBUG
+	STRLEN		cS;
+#endif
 	av_push(		avOut,	newSVpvn(	"\n\n", 2 ) );
 	int			nCS;
 	STRLEN		pvS, CS, lenRowID, metaLen, EOLLen;
@@ -363,9 +366,9 @@ SV* toHex(		SV*	rvICE		){
 	STRLEN		cS;
 #endif
 	svtype			type	= SvTYPE(	rvICE );				if(	type >= svtype_cnt )				{ dBUG_4A( svtype_err,	__FUNCTION__, (ui08) type, __FILE__, __LINE__ );	type=0;	}
-															if(	type != SVt_RV || ! SvROK(	rvICE ) )	{ dBUG_2A( usage_err[0], __FUNCTION__, type < svtype_cnt? svtype_names[		type ]: "UNKNOWN"  );			return &PL_sv_undef;	}
+															if(	type != SVt_RV || ! SvROK(	rvICE ) )	{ dBUG_2A( usage_err[0], __FUNCTION__, SvTYPE_STRING(	type )  );			return &PL_sv_undef;	}
 	AV			*	avICE	=(AV*) SvRV(	rvICE );
-					type	= SvTYPE(	avICE );				if(	type != SVt_PVAV )					{ dBUG_2A( usage_err[0], __FUNCTION__, type < svtype_cnt? svtype_names_ref[ 	type ]: "UNKNOWN" );			return &PL_sv_undef; 	}
+					type	= SvTYPE(	avICE );				if(	type != SVt_PVAV )					{ dBUG_2A( usage_err[0], __FUNCTION__, SvTYPE_STRING_REF(	type ));			return &PL_sv_undef; 	}
 					nC =( zC	= AvFILLp(	avICE ) ) +1;			if(	nC==0 )							return &PL_sv_undef;
 	if( MZ< nC ){
 		if( MZ==-1 ){	Newx(	Mzc, nC,	char );	Newx(	Mpq, nC, ui08* );	Newx(	Mpk, nC, ui08* );
@@ -424,74 +427,22 @@ SV* toHex(		SV*	rvICE		){
 	SV	*	rvOut	= newRV_inc( (SV*) avOut );
 	return	rvOut;
 	}
-
-void _printHex(	AV*	avICE		){
-	SV			**	ICEº,
-				**	pSviC,
-				*	SvC;
-	unsigned char	WS,	s,
-						cell[	8	]={5,5,5,5,5,5,5,5},
-				*	pr,	row[  384	], ic;
-	ui64			Xc,	Ec;
-	long long int	iC,	zC, nC;
-	STRLEN			L, CS, rowL;
-#ifdef DEBUG
+void		print_rvAv(	SV* rvAv ){
 	STRLEN		cS;
-#endif
+	svtype		type	= SvTYPE(	rvAv );				if(	type != SVt_RV || ! SvROK(	rvAv ) )	{ printf( usage_err[0], __FUNCTION__, type < svtype_cnt? svtype_names[		type ]: "UNKNOWN"  );			return;	}
+	AV		*	avOut = (AV*) SvRV(	rvAv );
+				type	= SvTYPE(	avOut );				if(	type != SVt_PVAV )					{ printf( usage_err[0], __FUNCTION__, type < svtype_cnt? svtype_names_ref[ 	type ]: "UNKNOWN" );			return; 	}
+	size_t		a, za	= AvFILLp(	avOut );
+	SV		*	sv,
+			**	Avº;
+	char		*	strº;
+	svtype		svt = SvTYPE( avOut );
+	if(			svt != SVt_PVAV || za ==-1)	return;
+	Avº	= AvARRAY(	avOut );
 
-	svtype		type = SvTYPE(	avICE );						if(	type != SVt_PVAV )					{ printf( usage_err[0], __FUNCTION__, type < svtype_cnt? svtype_names_ref[ 	type ]: "UNKNOWN" );			return; 	}
-	nC=( zC= AvFILLp(	avICE ) ) +1;								if(	nC==0 )							return;
-
-	if( MZ==-1 ){	Newx(	Mzc, nC,	char );	Newx(	Mpq, nC, ui08* );	Newx(	Mpk, nC, ui08* );
-	}else	{	Renew(	Mzc, nC,	char );	Renew(	Mpq, nC, ui08* );	Renew(	Mpk, nC, ui08* );
-			}
-	if( Mzc==NULL|| Mpq==NULL||Mpk==NULL)	{ printf( malloc_err, __FUNCTION__, __FILE__, __LINE__ );	return;	}
-
-
-	ICEº	= AvARRAY(	avICE );									if( ICEº==NULL)	{ dBUG_4A( cube_err[0], __FUNCTION__,							0, 			__FILE__, __LINE__ );				return; }
-									SvC	=*	ICEº;			if(SvC==NULL)		{ dBUG_4A( cube_err[1], __FUNCTION__,							0, 			__FILE__, __LINE__ );	Mzc[0]=-1;	goto _continue; }
-				type = SvTYPE(		SvC );					if(!SvOK( SvC ) )	{ dBUG_6A( cube_err[2], __FUNCTION__, svtype_names_ref[ 	type ],	0, &*SvC,	__FILE__, __LINE__ );	Mzc[0]=-1;	goto _continue; }
-															if(!SvPOK( SvC ) )	{ dBUG_6A( cube_err[3], __FUNCTION__, svtype_names_ref[ 	type ],	0, &*SvC,	__FILE__, __LINE__ );	Mzc[0]=-1;	goto _continue; }
-	Mpk[	0 ] = SvPVbyte(			SvC, CS );				if(CS<16 )		{ dBUG_5A( cube_err[4], __FUNCTION__,							0, CS,		__FILE__, __LINE__ );	Mzc[0]=-1;	goto _continue; }
-	Mzc[	0 ] = zcOf( Mpk[0] );								if(Mzc[ 0 ]==-1 )	{ dBUG_5A( cube_err[5], __FUNCTION__,							0, CS,		__FILE__, __LINE__ );	}
-	Mpq[	0 ] = Mpk[ 0 ]+16;									/*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*	*/	_continue:
-
-
-	for(	iC=zC;	iC>0;	--iC ){		SvC	=*(	ICEº +iC );		if(SvC==NULL)		{ dBUG_4A( cube_err[1], __FUNCTION__,							iC,			__FILE__, __LINE__ );	Mzc[iC]=-1;		continue; }
-				type = SvTYPE(		SvC );					if(!SvOK( SvC ) )	{ dBUG_6A( cube_err[2], __FUNCTION__, svtype_names_ref[ 	type ],	iC, &*SvC,	__FILE__, __LINE__ );	Mzc[iC]=-1;		continue; }
-															if(!SvPOK( SvC ) )	{ dBUG_6A( cube_err[3], __FUNCTION__, svtype_names_ref[ 	type ],	iC, &*SvC,	__FILE__, __LINE__ );	Mzc[iC]=-1;		continue; }
-		Mpk[ iC] = SvPVbyte(			SvC, CS );				if(CS<16 )		{ dBUG_5A( cube_err[4], __FUNCTION__,							iC, CS,		__FILE__, __LINE__ );	Mzc[iC]=-1;		continue; }
-		Mzc[ iC]= zcOf( Mpk[ iC ] );								if(Mzc[ 0 ]==-1 )	{ dBUG_5A( cube_err[5], __FUNCTION__,							iC, CS,		__FILE__, __LINE__ );	Mzc[iC]=-1;		continue; }
-		Mpq[ iC]= Mpk[ iC ]+16;
-		}
-	Xc=Ec=0;
-	for(		ic=0;	ic< 8; ++ic ){
-		for(	iC=0;	iC <= zC;	++iC ){	if( ic<= Mzc[ iC ])						{	switch( Mpk[ iC ][ ic ] ){ SwCASE_IC2XE_inc(	Mpq[ iC ], Xc, Ec, Mpq[ iC ] );	}
-/*hex*/		s = (Xc+1==Ec)?	20-	(__builtin_clzll( Xc ) >>2)
-						:	41-(	(__builtin_clzll( Xc ) >>2)+(__builtin_clzll( Ec-1 ) >>2) );
-/*dec*/	//	s = (Xc+1==Ec)?	2 +(char) ceil( log10l( (long double)	Xc	) )
-		//					4 +(char) ceil( log10l( (long double)	Xc	) ) +(char) ceil( log10l( (long double)	Ec-1	) );
-			if( s >cell[ ic ] )	cell[ ic ] = s;	
-		}	}												}
-
-	Xc=Ec=0;
-	for(		iC=0;	iC <= zC;  ++iC){		pr = row;
-		if(	Mzc[ iC ] ==-1 ){				L=	sprintf(	pr, "# cube #%llu error\n", iC );		av_push( avOut, newSVpvn(  row, L ) );
-		}else{
-	//		Ec = *( (ui64*) Mpk[ iC ] );
-			Mpq[ iC ]	= Mpk[ iC ] +16;	for( ic=0; ic<= Mzc[ iC ]; ++ic )	{	switch( Mpk[ iC ][ ic ] ){ SwCASE_IC2XE_inc(	Mpq[ iC ], Xc, Ec, Mpq[ iC ] );	}
-
-				if(	Xc+1 == Ec )	pr +=(	L=	sprintf(	pr,	"0x%llX,",		Xc		) );
-				else				pr +=(	L=	sprintf(	pr,	"0x%llX..0x%llX,",	Xc,	Ec-1	) );
-
-									WS = cell[ ic ] -L;
-				WSPACE_UNSAFE(	pr,	WS );
-				}
-		//	Ec = *( (ui64*) Mpk[ iC ] );
-								*pr++ = 10;		*pr=0;
-			printf( row );
-	}	}	}
-
+	for( a=0; a<= za; ++a ){	sv= *( Avº +a );
+		if( SvPOK(		sv ) )	{	strº= SvPVbyte( sv, cS ); 	if( cS )  printf( strº );
+	}	}						}
 
 void	_print_mx_hex(	unsigned char mx_max, short ix¹, short izΩ ){
 	if( mx_max >240 ){	printf("\r!_print_mx( unsigned char mx_max ): mx_max cannot exceed 240 (it is %d).\n", mx_max ); return; }

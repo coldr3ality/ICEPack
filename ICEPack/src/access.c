@@ -35,6 +35,7 @@ extern	void	_av_commit(),
 			printAvDBUG(),
 			_print_mx( unsigned char mx_max, short ix¹, short izΩ );
 
+struct	EaCx { ui64 ª, º, ⁿ;	char loc;	};
 
 //	camelCase				JavaScript, Java
 //	snake_case				Python, Ruby, C/C++ standard libraries
@@ -172,7 +173,6 @@ extern	void	_av_commit(),
 	Compaction: 	while the namespace is mostly used,	entropic inclusions tend to consolidate cycla,	simplifying the graph.
 
 	*/
-
 
 		HV	*	hvICE,
 			*	hvArg,
@@ -395,27 +395,209 @@ void deIce_vKEI(){	DeICE_vKEI(	u, v );	}
 void reIce_uO(	ui16 u, ui16 v)	{	ReICEuO(	u, v );	}
 void reIce_uOx(	ui16 u, ui16 v)	{	ReICEuOx(	u, v );	}
 
+void	_ctx_commit(	struct EaCx *ea ){	ui64 x;//for debugging
+	switch( ea->loc ){
+		case 0:/*	ea->loc==0; nothing to commit	*/														RT	return;
+		case 1:	ea->loc=0;													++iC;	ReICEΩz;		GSv	goto	_sv_commit;
+		case 2:	ea->loc=0;									O[ v	]=oCS+CS-16;			ReICEuOx( u, v );
+				MkOutZ(0);									Oª[ v+1	]=Oª[ v ]+L[ v ];
+	//	_print_mx(xcª+4, oc, ocª );
+				if( bal_iC && iCI< iC ) _sv_commit_nx();  else _sv_commit_1x();	ixM=0xFF;
+				if( dsc || rSeqIns[0] || rSeqCut[0] )			_av_commit();										RT	return;
+		case 3:	ea->loc=0;
+	_sv_commit:	SvCOMMIT;
+				if( dsc || rSeqIns[0] || rSeqCut[0] )			_av_commit();
+	} RT	}
 
-#ifdef EXPERIMENTAL_ENABLE
+
 //	soundcloud.com/byproduct/asteroiddance_final
 //	music.youtube.com/playlist?list=PLW-SI8dXPY9PCKS_Fr7yJ0bdak0S5RwOR
 
+#define HV_STORE( x$$, ma$k )		Lk	= sprintf( key, "%01llX", x$$ );	\
+	x__	=	x &	ma$k;				svV = newSVuv( x__ );		\
+	src	=	hv_store( hvOut, key,	Lk,	svV, 0 );
+
+#define HV_STORE0( x$$ )			Lk	= sprintf( key, "%01llX", x$$ );	\
+									svV = newSVuv( 0 );		\
+	src	=	hv_store( hvOut, key,	Lk,	svV, 0 );
+
+void _toHash0x7F(){				hvOut = newHV();
+	SV	**	Aº  =	AvARRAY(  	avICE ),
+		**	src,
+		*	sv³,
+		*	svV;
+	STRLEN	CS, Lk;
+	char			ic, zc;
+	char unsigned	key[ 24 ],	div,
+		*	cube,
+		*	pq,		Lc;
+	ui64		Ac, Bc, Ec,
+			x, x00º, x00¹, x00², x00ⁿ, x__,
+		iC=0,		zC  = AvFILLp( avICE );					if( zC==-1 )		return;
+		;												sv³ = *Aº;
+	_init	:							cube = SvPVbyte_nolen(	sv³ );
+		;			zc = zcOf(		cube );
+		;			pq	= 			cube +16;
+	if(				zc !=-1 ){
+			;				deICE(	cube[ 0 ], x, Bc, Lc );
+			;				Ec	=	x +Bc;
+			;				x00º =	x	&0xFFFFFFFFFFFFFF80;		HV_STORE(	x00º, 0x7F );
+			if(Bc >1)	{		x00ⁿ =(Ec-1)	&0xFFFFFFFFFFFFFF80;	/*	^first key is never a repeat	*/
+					if(		x00º !=	x00ⁿ ){	do{	x00º+=0x80;		HV_STORE0(	x00º ); } while( x00º!=x00ⁿ );				}
+					}						/*	^each aligned vector field within x..Ec-1 also represents a unique key w/ value 0.	*/
+			if(	0 !=	zc ){	ic=1;											goto	_finish_initial_cube_in_2nd_loop;	}
+		/*	else, fallthrough.  Next loop initializes next cube.	*/ 
+			}
+	else if(	++	iC<=	zC 		){							sv³ = *( Aº + iC);	goto	_init;						}
+	else																	return;
+
+/*	Only the first occurrence of each key ( x &0xFFFFFFFFFFFFFF80) holds the true serialized value (x & 0x7F ).	*/
+/*	The second loop discriminates this.															*/
+
+	for(	++iC;	iC<= zC;  ++iC	){							sv³ = *( Aº +iC );
+		;							cube = SvPVbyte_nolen(	sv³ );
+		;			zc	= zcOf(		cube );
+		;			pq	= 			cube +16;
+		for(	ic=0; ic<=	zc; ++ic ){														_finish_initial_cube_in_2nd_loop:
+			;				deICE(	cube[ ic ], Ac, Bc, Lc );
+			;						x =Ec +Ac;	
+			;				Ec	=	x +Bc;
+			;				x00¹ =	x	&0xFFFFFFFFFFFFFF80;
+			if(Bc >1){			x00ⁿ =(Ec-1)	&0xFFFFFFFFFFFFFF80;
+				if(			x00¹<	x00º ){
+					if(		x00º<	x00ⁿ ){	do{	x00º+=0x80;		HV_STORE0(	x00º ); } while( x00º!=x00ⁿ );				}
+				}else{
+					if(		x00¹!=	x00º ){						HV_STORE(	x00¹, 0x7F );							}
+					if(		x00¹<	x00ⁿ ){	do{	x00¹+=0x80;		HV_STORE0(	x00¹ ); } while( x00¹!=x00ⁿ );	x00º=x00ⁿ;	}
+					else																				x00º=x00¹;
+				}	}
+			else if(	x00º!=	x00¹ ){								HV_STORE(	x00¹, 0x7F );				x00º=x00¹;	}
+	}	}	}
+
+void _toHash0x7(){ 				hvOut = newHV();
+	SV	**	Aº  =	AvARRAY(  	avICE ),
+		**	src,
+		*	sv³,
+		*	svV;
+	STRLEN	CS, Lk;
+	char			ic, zc;
+	char unsigned	key[ 24 ],	div,
+		*	cube,
+		*	pq,		Lc;
+	ui64		Ac, Bc, Ec,
+			x, x00º, x00¹, x00², x00ⁿ, x__,
+		iC=0,		zC  = AvFILLp( avICE );					if( zC==-1 )		return;
+		;												sv³ = *Aº;
+	_init	:							cube = SvPVbyte_nolen(	sv³ );
+		;			zc = zcOf(		cube );
+		;			pq	= 			cube +16;
+	if(				zc !=-1 ){
+			;				deICE(	cube[ 0 ], x, Bc, Lc );
+			;				Ec	=	x +Bc;
+			;				x00º =	x	&0xFFFFFFFFFFFFFFF8;		HV_STORE(	x00º, 0x7 );
+			if(Bc >1)	{		x00ⁿ =(Ec-1)	&0xFFFFFFFFFFFFFFF8;	/*	^first key is never a repeat	*/
+					if(		x00º !=	x00ⁿ ){	do{	x00º+=0x8;		HV_STORE0(	x00º ); } while( x00º!=x00ⁿ );				}
+					}						/*	^each aligned vector field within x..Ec-1 also represents a unique key w/ value 0.	*/
+			if(	0 !=	zc ){	ic=1;											goto	_finish_initial_cube_in_2nd_loop;	}
+		/*	else, fallthrough.  Next loop initializes next cube.	*/ 
+			}
+	else if(	++	iC<=	zC 		){							sv³ = *( Aº + iC);	goto	_init;						}
+	else																	return;
+
+/*	Only the first occurrence of each key ( x &0xFFFFFFFFFFFFFF80) holds the true serialized value (x & 0x7F ).	*/
+/*	The second loop discriminates this.															*/
+
+	for(	++iC;	iC<= zC;  ++iC	){							sv³ = *( Aº +iC );
+		;							cube = SvPVbyte_nolen(	sv³ );
+		;			zc	= zcOf(		cube );
+		;			pq	= 			cube +16;
+		for(	ic=0; ic<=	zc; ++ic ){														_finish_initial_cube_in_2nd_loop:
+			;				deICE(	cube[ ic ], Ac, Bc, Lc );
+			;						x =Ec +Ac;	
+			;				Ec	=	x +Bc;
+			;				x00¹ =	x	&0xFFFFFFFFFFFFFFF8;
+			if(Bc >1){			x00ⁿ =(Ec-1)	&0xFFFFFFFFFFFFFFF8;
+				if(			x00¹<	x00º ){
+					if(		x00º<	x00ⁿ ){	do{	x00º+=0x8;		HV_STORE0(	x00º ); } while( x00º!=x00ⁿ );				}
+				}else{
+					if(		x00¹!=	x00º ){						HV_STORE(	x00¹, 0x7 ); 							}
+					if(		x00¹<	x00ⁿ ){	do{	x00¹+=0x8;		HV_STORE0(	x00¹ ); } while( x00¹!=x00ⁿ );	x00º=x00ⁿ;	}
+					else																				x00º=x00¹;
+				}	}
+			else if(	x00º!=	x00¹ ){								HV_STORE(	x00¹, 0x7 );				x00º=x00¹;	}
+	}	}	}
+
+
+
+
+void _keys0x7F(){
+	ui64			Ac, Bc, Ec=0,	i=0,
+				x, x00º, x00¹, x00², x7F, x__, _0;
+	char			ic, zc;
+	char unsigned	
+			*	cube,
+			*	pq;
+	SV		**	Aº  =	AvARRAY(  	avICE ),
+			*	sv³,
+			*	svX;
+	STRLEN		CS, s;
+
+	long long int	iC, zC  =	AvFILLp(  	avICE );	if( zC==-1 ) return;
+	;	;	iC=0;									sv³ = *( Aº +iC );
+		;	ic=0;					cube = SvPVbyte(	sv³,  CS );
+		pq=							cube +16;
+		;			zc = zcOf(		cube );
+			;				deICE(	cube[ ic ], Ac, Bc, Lc );
+			;				x =Ec +Ac;	
+			Ec			=	x +Bc;
+			x00º		=	x &	0xFFFFFFFFFFFFFF80;	svX = newSVuv( x00º );
+				;				av_push(	avOut,		svX );
+				if( Bc >1 ){ ++	x;	
+					x00² =	x &	0xFFFFFFFFFFFFFF80;
+					if( x00²!=x00º)	{					svX = newSVuv( x00² );
+								av_push(	avOut,		svX );
+								x00º=x00²;
+								}
+	;				}	++ic;								    goto	_iterate;
+	/*	the first value is always unique, and the most efficient way to exempt x00º from the uniqueness check
+		is to unwrap the first iteration (above) of the main loop (below) without it.
+	*/
+	for(	;		iC<= zC;  ++iC ){						sv³ = *( Aº +iC );
+		;							cube = SvPVbyte(	sv³,  CS );
+		pq=							cube +16;
+		;			zc = zcOf(		cube );
+		for(	ic=0; ic<=	zc;	++ic ){										_iterate:
+			;				deICE(	cube[ ic ], Ac, Bc, Lc );
+			;				x =Ec +Ac;	
+			Ec			=	x +Bc;
+			x00¹ 		=	x &	0xFFFFFFFFFFFFFF80;
+			if( x00¹ != x00º ){		/* prefix unique	*/	svX = newSVuv( x00¹ );
+				;				av_push( avOut,		svX );
+				if( Bc >1 ){ ++	x;	/* step #ic encodes more than one key, but only the 2nd is relevant to k/v deserialization. */
+					x00² =	x &	0xFFFFFFFFFFFFFF80;
+					if( x00²!=x00¹)	{/* prefix unique	*/	svX = newSVuv( x00² );
+								av_push( avOut,		svX );
+								x00º=x00²;
+					}else		x00º=x00¹;
+				}else			x00º=x00¹;			
+	}	}	}	}
+
 void	_toHash(){					hvOut = newHV();
 	ui64			x, Ac, Bc, Ec=0,	i=0;
-	char			ic, zc,
-				key[ 8 ];
+	char			ic, zc;
+	char unsigned	key[ 9 ];	key[8]=0;
 	ui08			Lc,	bs;
 			*	cube,
 			*	pq;
-	SV		**	sviC0  =	AvARRAY(  	avICE ),
+	SV		**	Aº  =	AvARRAY(  	avICE ),
 			**	src,
-			*	sv;
+			*	sv³;
 	STRLEN		CS, s;
 
-	long long int	iC, zC  =	AvFILLp(  	avICE );
+	long long int	iC, zC  =	AvFILLp(  	avICE );	if( zC==-1 ) return;
 
-	for(		iC=0; iC<= zC;  ++iC ){									sv = *( sviC0 +iC );
-										cube = SvPVbyte(	sv,  CS );
+	for(		iC=0; iC<= zC;  ++iC ){							sv³ = *( Aº +iC );
+										cube = SvPVbyte(	sv³,  CS );
 		pq=								cube +16;
 						zc = zcOf(		cube );
 		for(	ic=0;  ic<=	zc; ++ic ){	 deICE(	cube[ ic ], Ac, Bc, Lc );
@@ -427,8 +609,11 @@ void	_toHash(){					hvOut = newHV();
 				printf("\r...	_toHash(): cube %lld.%lld	hv_store( hvOut, \"%lld\", %d, &PL_sv_undef, 0)  returns SV** addr %llX\n", iC, ic, *( (ui64*) key), s, &**src);	
 
 		}	}	}
-
 	}
+
+
+
+#ifdef EXPERIMENTAL_ENABLE
 void	_filterHV(){
 //	hvArg is set already
 	N=hv_iterinit( hvArg );
@@ -439,14 +624,14 @@ void	_filterHV(){
 			*	cube,
 			*	pq;
 	SV		**	sviC0  =	AvARRAY(  	avICE ),
-			*	sv;
+			*	sv³;
 	STRLEN		CS, s;
 
 	long long int	iC, zC  =	AvFILLp(  	avICE );
 	printf("\r_filterHV(): avICE has %d+1 element[s]\n	hvArg has (%d) key[s]\n\n", zC, N);
 
-	for(		iC=0; iC<= zC;  ++iC ){								sv = *( sviC0 +iC );
-										cube = SvPVbyte(	sv,  CS );
+	for(		iC=0; iC<= zC;  ++iC ){							sv³ = *( sviC0 +iC );
+										cube = SvPVbyte(	sv³,  CS );
 		pq=								cube +16;
 						zc = zcOf(		cube );
 		for(	ic=0;  ic<=	zc; ++ic ){	deICE(	cube[ ic ], Ac, Bc, Lc );
@@ -454,10 +639,10 @@ void	_filterHV(){
 			for(	Ec	=	*( (ui64*)  	key ) +Bc;
 						*( (ui64*)  	key )< Ec;
 					++	*( (ui64*)  	key ) ){	//s =ncOf( *( (ui64*)  key ) );
-				sv= hv_delete( hvArg,	key,		8, 0 );
-				if( &*sv ) --N;
+				sv³= hv_delete( hvArg,	key,		8, 0 );
+				if( &*sv³ ) --N;
 
-				printf("\r...	_filterHV(): cube %lld.%lld	hv_delete( hvArg, \"%lld\", %d, 0)  returns SV addr %llX	\n", iC, ic, *( (ui64*) key), s, &*sv );	
+				printf("\r...	_filterHV(): cube %lld.%lld	hv_delete( hvArg, \"%lld\", %d, 0)  returns SV addr %llX	\n", iC, ic, *( (ui64*) key), s, &*sv³ );	
 		}	}	}
 	printf("\r...	_filterHV() %d key[s] remain\n", N );
 	}
@@ -466,24 +651,37 @@ void	_filterHV(){
 #endif
 
 /*
-I am writing a Perl/XS module in C called ICEPack.  I have a series of macros with a very carefully curated naming convention inspired by Latin, and occasionally I must come up with another thoughtful variant name for a specific edge case.  Currently, there are (10) of these macros, but before I name them and attempt to describe the nuances of what they each do differently, I must provide some context about the program architecture.
+Hello, Claude!
 
-These macros are called within my methods as an abstraction of the underlying encoding/fragmentation/re-balancing layer.  Each of these macros is suffixed as "LOC" (for the latin root word LOCUS) as they each locate a given argument (value of x) and position the decode cursor within the relevant fragment (or "cube") relative to the previous argument in the arguments list (which has already been decoded, operated on, and buffered, pending re-encoding of the entire batch at once, after all arguments in any one cube run have been buffered).  These macros help make the methods' source code easier to read, as there is much to do with navigating the compressed data fragments which doesn't need to be reviewed there.  Not only does the "LOC" suffix characterize them as a related set of procedures, but the use of Latin distinguishes them strongly from any other set of macros.  I chose to use Latin because it allows me to describe combinations of unique spatial relationships both within the logical namespace of these data points and the allocation space of the fragments which contain them, concisely, as compound nouns.
+I am writing a Perl/XS module in C called ICEPack.  I have a series of macros with a carefully articulated naming convention inspired by Latin, and occasionally I must come up with another descriptive and apt name for another edge case variant.  Currently, there are (11) of these macros, but before I ask your opinion about the newest addition, I feel I must provide some context about the program architecture, then list and explain each existing macro.
 
-To give you an idea of what these macros handle, each setter supports batch arguments, and in order to implement re-balancing of the structure, it is necessary to vector map the continuous run of decoded coordinates of any straight run of cubes (for any straight run of arguments spanning them) in order to re-distribute them optimally across a new run of cubes and re-encode them all at once.  As such, these macros also manage the mark-in and mark-out of continuous cube runs, for which there is a run-intializing as well as a run-continuing category.  To further differentiate them, each operation needs to modify two adjacent encode units at once (addressed as vectors [u, v] in the main buffer) which are usually both in the same cube, but are often bridging two adjacent cubes; as such, there is an intra-local as well as an inter-local category.  What's more, if the data points run past the end of the object, that's referred to as the epi-local context.
 
-Here are their names, as well as brief descriptions of what they do:
+Architecture
+These macros are called within my methods as an abstraction of the lower encoding/fragmentation/re-balancing layer.  Each of these macros is suffixed as "LOC" (for the latin root word LOCUS) as they each locate a given key (value of x) and position the decoder's cursor within the containing fragment (or "cube") relative to the previous key in the arguments list (which has already been decoded, operated on, and buffered, pending re-encoding of the entire batch at once, after all arguments in any one cube run have been buffered).  The macros are named to describe the shift in focus from one key to the next: if they are both in the same cube, a locator prefixed with "Co" will be called; if they are in separate but adjacent cubes, a locator prefixed with "Re" should handle that focus change.  These macro names help make the methods' source code easier to read, without detracting from the intelligibility of the algorithm.  Not only does the "LOC" suffix characterize them as a related set of procedures, but the use of Latin distinguishes them strongly from anything else in the entire library.  I chose to use Latin because it allows me to describe these unique spatial relationships as shortened compound nouns, almost to the point of sounding terse.
 
-ANTELOC and INTERLOC are the only two which handle vectors [u, v] separately.  They handle the "inter-local" context where vector u focuses on the last encode unit of the left- ("ante-") cube, and vector v focuses on the first encode unit of the right- ("dextra-") cube.  If, upon entering the ANTELOC context, we encounter the end of the object, we simply do not call INTERLOC, and instead proceed to EPILOC.
+To give you a clear idea of what these macros handle, each setter supports batch arguments, and in order to implement re-balancing of the overall structure of compressed fragments, it is necessary to vector map any continuous run of decoded cubes (incident a straight run of keys) in order to re-distribute the keys evenly and re-encode them all at once for efficiency.  As such, another differentiating nuance is that some -LOC macros initialize the run whereas others continue it.  To further differentiate, each operation needs to modify two adjacent encode units at once (indexed in the decoding buffer as [u, v] ) which are usually both in the same cube, but are often bridging two adjacent cubes; as such, there is an intra-local as well as an inter-local context.  Furthermore, if the data points run past the end of the object, I refer to that context as epi-local, or "—EPILOC".
 
-CoANTELOC and ReINTERLOC do the same thing, except in continuing a run instead of initializing one.
 
-INTRALOC and CoINTRALOC initialize / continue a cube run in the intra-local context (both located within one cube).
 
-INTRALOC1up is a minor variant of INTRALOC to handle the same locus, for when the search loop breaks one cube too low.
+Current List of Macros
+Here is the complete list so far, as well as brief descriptions of what they do:
 
-EPILOC and CoEPILOC initialize / continue buffering to the end of the last cube in the object, preparing to append remaining args.
+ANTELOC, INTERLOC:	The former handles vector [u], and the latter handles vector [v].  Together, they handle the "inter-local" context where vector u focuses on the last encode unit of the left- ("ante-") cube, and vector v focuses on the first encode unit of the right- (technically "dextra-") cube.  If, upon entering the ANTELOC context, we encounter the end of the object, we simply do not call INTERLOC, and instead proceed to EPILOC.  INTERLOC is not called DEXTRALOC, because it does not operate independently of ANTELOC, but is rather an extension of it, upgrading the ANTELOC into an INTERLOC only after the integrity of the fragment structure has been validated.
 
-The newest addition is PRIMOLOC, which is a special case for marking-in a cube run starting at the 0th cube.
+CoANTELOC, ReINTERLOC: These do the same thing, except continuing a cube run instead of initializing one.
+
+INTRALOC, CoINTRALOC: These initialize and continue a cube run (respectively) in the intralocal context, where both adjacent encoding units are located within the same one cube.
+
+PRIMOLOC:			A special variant of INTRALOC just for starting a cube run at the 0th cube, where there is no preceding cube to base any relative coordinates on.
+
+INTRALOC1up:  A minor variant of INTRALOC to handle the same locus, for when the search loop breaks one cube too low.
+
+EPILOC, CoEPILOC:	Initialize / continue the run to the end of the last cube in the object, then branch to a whole separate internal state for appending all remaining keys.
+
+DeEPILOC:		A variant of EPILOC which, instead of positioning the cursor at the end of the object, discards that remaining data, effectively bringing the end of the object to the cursor rather than the other way around.
+
+
+
 
 */	
+//...,...

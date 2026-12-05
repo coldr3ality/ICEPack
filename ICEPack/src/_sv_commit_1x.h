@@ -15,6 +15,16 @@
 #include	"_ICE.h"
 
 #ifdef DEBUG_SvCOMMIT_L1X
+	#define dBUG_1X0	{ cS =sprintf( aString, "\n_sv_commit_1x(%3d):	locus : %3lld.%d..%lld.%-3d	 CS: %-3lld bytes\n",	\
+												xcª,			iCI, icI,		iC, icO,		 CS );				\
+						cS+=sprintf( aString +cS,	"\t\x9Fsub 1X0	matrix: %5d..%-5d	\10	\10	oCS: %-3d bytes	O[inM]: %-3d\n",	\
+															ixM, izM,					oCS,			O[inM]		);	\
+						cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	\n",		\
+															oc,		xc					);	\
+						cS+=sprintf( aString +cS,		"			oc\xA6/xc\xA6: %5d/%-5d	\n\n",	\
+															ocª,		xcª					);	\
+						AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase);					\
+						}
 	#define dBUG_1X1	{cS =sprintf( aString, "\n_sv_commit_1x(%3d):	locus : %3lld.%d..%lld.%-3d	 pre_c: %3d+1	\10	\10	 pre_q: %3d	 CS: %-3lld bytes\n",	\
 												xcª,			iCI, icI,		iC, icO,		pre_xc,				 pre_q,		 CS );				\
 						cS+=sprintf( aString +cS,	"\t\x9Fsub 1X1	matrix: %5d..%-5d	\10	\10	post_c: %3d+1	\10	post_q: %3d	oCS: %-3lld bytes	O[inM]: %-3d\n",	\
@@ -98,6 +108,17 @@
 						}
 #else
 	#ifdef DEBUG_SvCOMMIT_L1
+	#define dBUG_1X0	{ cS =sprintf( aString, "\n_sv_commit_1x(%3d):	locus : %3lld.%d..%lld.%-3d	 CS: %-3lld bytes\n",	\
+												xcª,			iCI, icI,		iC, icO,		 CS );				\
+						cS+=sprintf( aString +cS,	"\t\x9Fsub 1X0	matrix: %5d..%-5d	\10	\10	oCS: %-3d bytes	O[inM]: %-3d\n",	\
+															ixM, izM,					oCS,			O[inM]		);	\
+						cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	\n",		\
+															oc,		xc					);	\
+						cS+=sprintf( aString +cS,		"			oc\xA6/xc\xA6: %5d/%-5d	\n\n",	\
+															ocª,		xcª					);	\
+						AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase);					\
+						}
+
 	#define dBUG_1X1	{ cS =sprintf( aString, "\n_sv_commit_1x(%3d):	locus : %3lld.%d..%lld.%-3d	 CS: %-3lld bytes\n",	\
 												xcª,			iCI, icI,		iC, icO,		 CS );				\
 						cS+=sprintf( aString +cS,	"\t\x9Fsub 1X1	matrix: %5d..%-5d	\10	\10	oCS: %-3d bytes	O[inM]: %-3d\n",	\
@@ -172,6 +193,7 @@
 						}
 	#else
 		#ifdef DEBUG_SvCOMMIT_L1F
+			#define dBUG_1X0		cS=sprintf( aString, "10 \r");		AvDBUG_PUSH( aString, cS );
 			#define dBUG_1X1		cS=sprintf( aString, "11 \r");		AvDBUG_PUSH( aString, cS );
 			#define dBUG_1X2L	cS=sprintf( aString, "1L \r");		AvDBUG_PUSH( aString, cS );
 			#define dBUG_1X2H	cS=sprintf( aString, "1H \r");	AvDBUG_PUSH( aString, cS );
@@ -179,6 +201,7 @@
 			#define dBUG_1X3		cS=sprintf( aString, "13 \r");		AvDBUG_PUSH( aString, cS );
 			#define dBUG_1X4		cS=sprintf( aString, "14 \r");		AvDBUG_PUSH( aString, cS );
 		#else
+			#define dBUG_1X0
 			#define dBUG_1X1
 			#define dBUG_1X2L
 			#define dBUG_1X2H

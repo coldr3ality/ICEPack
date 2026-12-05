@@ -24,6 +24,7 @@
 #define	EC(  	$iC 		) 	( (ui64*) SvPVbyte_nolen( *( Aº+ $iC ) )+1);
 
 #define	zOf( 	$a)		7-( 	__builtin_clzll(			 $a		) >>3)
+#define	nOf( 	$a)		8-( 	__builtin_clzll(			 $a		) >>3)
 #define	zcOf(	$cube)	7-( 	__builtin_clzll( *( (ui64*)	$cube)	) >>3)
 #define	ncOf(	$cube)	8-( 	__builtin_clzll( *( (ui64*)	$cube)	) >>3)
 
@@ -194,8 +195,8 @@
 #define	deICE_(					$K,				$A,		$B,		$L )		\
 		_deICE(	cubeΩ,	CSΩ,	$K,		pq,		$A,		$B,		$L )
 
-#define deICE_E(					$K,				$A,		$B,		$L,		$E )		\
-		_deICE(	cube,	CS,		$K,		pq,	 	$A,		$B,		$L ); 	$E+=$A+$B;
+#define deICE_v(					$K,		$v )		\
+		_deICE(	cube,	CS,		$K,		pq,	 	A[ v ],		B[ v ],		L[ v ] );
 
 #define deICEzc_KE(	$zc		)										deICEr( cube[ $zc ],	Ac, Bc, Qc );			Ec =*( (ui64*) cube+1);
 

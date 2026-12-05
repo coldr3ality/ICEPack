@@ -15,6 +15,7 @@
 #include	"_ICE.h"
 #include "_AvMOD.h"
 
+#define $void
 #define vOK		RW[ v ] = ok;
 #define uMOD0	RW[ 0 ] = mod;
 #define tMOD	RW[ t ] = mod;
@@ -22,6 +23,7 @@
 #define uDEL		RW[ u ] = del;
 #define uMOD	RW[ u ] = mod;
 #define vMOD	RW[ v ] = mod;
+#define uEPI		RW[ u ] = epi;
 #define vEPI		RW[ v ] = epi;
 #define uvMOD	RW[ u ] = \
 				RW[ v ] = mod;
@@ -46,6 +48,7 @@
 	#define GI		dBUG_2A("\ngoto _inter 		%s	line %d\n",	 	__FILE__, __LINE__ );
 	#define GE		dBUG_2A("\ngoto _epiloc		%s	line %d\n",	 	__FILE__, __LINE__ );
 	#define GcE		dBUG_2A("\ngoto _co_epiloc		%s	line %d\n",	 	__FILE__, __LINE__ );
+	#define GdE		dBUG_2A("\ngoto _de_epiloc		%s	line %d\n",	 	__FILE__, __LINE__ );
 	#define GS		dBUG_2A("\ngoto _search		%s	line %d\n",	 	__FILE__, __LINE__ );
 	#define GL		dBUG_2A("\ngoto _loca  		%s	line %d\n",	 	__FILE__, __LINE__ );
 	#define GA		dBUG_2A("\ngoto _ante 		%s	line %d\n",	 	__FILE__, __LINE__ );
@@ -66,6 +69,7 @@
 	#define GI
 	#define GE
 	#define GcE
+	#define GdE
 	#define GS
 	#define GL
 	#define GA
@@ -82,18 +86,86 @@
 	#define G$($SYM)
 #endif
 
-#define INIT_MxRACK( $0LL )		RW[ 0 ] =null;	u= v= w= izM =0;		ixM=0xFF; /*<— how we know there's nothing to commit	*/	\
+#ifdef DEBUG_ACCESS_L0			//	audit nominal activity
+//set
+	#define Op0		cS=sprintf(aString, "\r=+|_	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d 	u=%d	=+|_ 	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op1 		cS=sprintf(aString, "\r!|+=	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	!|+= 	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op2		cS=sprintf(aString, "\r=|+=	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	=|+= 	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op3		cS=sprintf(aString, "\r=+|$	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	=+|$ 	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op4		cS=sprintf(aString, "\r=+_ 	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	=+_  	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op5		cS=sprintf(aString, "\r=+= 	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	=+=  	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op6		cS=sprintf(aString, "\r_+_	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	_+_  	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op7		cS=sprintf(aString, "\r_+=	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	_+=  	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op8		cS=sprintf(aString, "\r===	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	===  	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define Op9		cS=sprintf(aString, "\r=|==	x[%lld]: %lld ( 0x%llX )	=|==  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define Op10 	cS=sprintf(aString, "\r=!= 	x[%lld]: %lld ( 0x%llX )	=!=   	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpEu		cS=sprintf(aString, "\r$=+	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	$=+  	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+	#define OpEv		cS=sprintf(aString, "\r$_+	x[%lld]: %lld ( 0x%llX )	cube #%lld ic#%d	u=%d	$_+  	\n\t", a, x, x, iC, ic, u );	AvDBUG_PUSH( aString, cS );
+//unset
+	#define OpA0	cS=sprintf(aString, "\r=|x=	x[%lld]: %lld ( 0x%llX )	=|x=  	! ! ! A==0 ic#%d cube #%lld \n\t",	a, x, x, ic, iC	); AvDBUG_PUSH( aString, cS );
+	#define OpB0	cS=sprintf(aString, "\r=|x!	x[%lld]: %lld ( 0x%llX )	=|x=  	! ! ! B==0 ic#%d cube #%lld \n\t",	a, x, x, ic, iC	); AvDBUG_PUSH( aString, cS );
+	#define OpA		cS=sprintf(aString, "\r=x|_ 	x[%lld]: %lld ( 0x%llX )	=x|_   	\n\t", a, x, x );  AvDBUG_PUSH( aString, cS );
+	#define OpAz		cS=sprintf(aString, "\r=x|$ 	x[%lld]: %lld ( 0x%llX )	=x|$  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpB		cS=sprintf(aString, "\r_x|_ 	x[%lld]: %lld ( 0x%llX )	_x|_   	\n\t", a, x, x );  AvDBUG_PUSH( aString, cS );
+	#define OpBz		cS=sprintf(aString, "\r_x|$ 	x[%lld]: %lld ( 0x%llX )	_x|$  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpZ		cS=sprintf(aString, "\r|x|_ 	x[%lld]: %lld ( 0x%llX )	|x|_   	\n\t", a, x, x );  AvDBUG_PUSH( aString, cS );
+	#define OpZz		cS=sprintf(aString, "\r|x|$ 	x[%lld]: %lld ( 0x%llX )	|x|$  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpC		cS=sprintf(aString, "\r=x= 	x[%lld]: %lld ( 0x%llX )	=x=  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpD 		cS=sprintf(aString, "\r=x_ 	x[%lld]: %lld ( 0x%llX )	=x_  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpDz		cS=sprintf(aString, "\r=x|$ 	x[%lld]: %lld ( 0x%llX )	=x|$  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpE		cS=sprintf(aString, "\r_x= 	x[%lld]: %lld ( 0x%llX )	_x=  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpF		cS=sprintf(aString, "\r_x_ 	x[%lld]: %lld ( 0x%llX )	_x_  	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpX		cS=sprintf(aString, "\r___	x[%lld]: %lld ( 0x%llX )	___   	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+	#define OpH		cS=sprintf(aString, "\r_!_ 	x[%lld]: %lld ( 0x%llX )	_!_   	\n\t", a, x, x );	 AvDBUG_PUSH( aString, cS );
+#else
+//set
+	#define Op0
+	#define Op1 
+	#define Op2
+	#define Op3
+	#define Op4
+	#define Op5
+	#define Op6
+	#define Op7
+	#define Op8
+	#define Op9
+	#define Op10
+	#define OpEu
+	#define OpEv
+//unset
+	#define OpA0
+	#define OpB0
+	#define OpA
+	#define OpAz
+	#define OpB
+	#define OpBz
+	#define OpZ
+	#define OpZz
+	#define OpC 
+	#define OpD
+	#define OpDz
+	#define OpE
+	#define OpF
+	#define OpX
+	#define OpH
+	#define OpS1
+#endif
+#define INIT_MxRACK( $0LL )		ixM=0xFF;	/* RW[ 0 ] =null;	u= v= w= izM =0; */	\
+	/*	this loop is brutal, clearing the entire RW[] array every time.												*/	\
+	/*	An efficient re-initializer would be integrated with the HARD_RESET macros, which already evaluate buffer capacity.	*/	\
 		ui08	i = 0;	do{	*( (ui64*) RW + i )=0;	} while( ++i != $0LL );	
 
 #define INIT_AvCOMMIT	rSeqCut[0]= rSeqIns[0]= rel_iC= step_iC= dsc=	0;	\
-						rSeq_iR[0]= iR=							-1;
+						rSeq_iR[0]= iR=							-1;	Aº = AvARRAY( avICE );
 
 #ifdef DEBUG_ACCESS_L1X			//	audit nominal activity verbosely
-	#define dBUGinit_mx			_init_mx();
+	#define dBUGinit_mx			_init_mx( xcª, oc, ocª);
 	#define dBUG_ReICEΩz( $v )													cS=sprintf(aString, "\nReICEΩz( %d ) line %d\n", $v, __LINE__);						AvDBUG_PUSH( aString, cS );
 							/*	if( (ui08*) cubeΩ != (ui08*) SvPVbyte_nolen( svΩ ) ){	cS=sprintf(aString, "\nReICEΩz( %d ): cubeΩ [was] out of sync with svΩ!\n", $v );			AvDBUG_PUSH( aString, cS );\
 																			cubeΩ= (ui08*) SvPVbyte_nolen( svΩ );	\
 																			}	*/
+	#define dBUG_TRUNC				cS=sprintf( aString, "\n>>	[TRUNC]	iC: %lld	ix\xA7: %d\n	oCS: %d\n	oc/oc\xA6: %d/%d\n	xc/xc\xA6: %d/%d\n	O[ oc\xA6]: %d	%s line %d\n\n",	\
+																	iC,		ixº,			oCS,		oc, ocª,				xc, xcª,				O[ocª],			__FILE__, __LINE__ );	 AvDBUG_PUSH( aString, cS);
 	#define dBUG_TRACK				cS=sprintf( aString, "\n>>	[TRACK]	iC: %lld	ix\xA7: %d\n	oCS: %d\n	oc/oc\xA6: %d/%d\n	xc/xc\xA6: %d/%d\n	O[ oc\xA6]: %d	%s line %d\n\n",	\
 																	iC,		ixº,			oCS,		oc, ocª,				xc, xcª,				O[ocª],			__FILE__, __LINE__ );	 AvDBUG_PUSH( aString, cS);
 	#define dBUG_RACK				cS=sprintf( aString, "\n>>	[RACK]	iC: %lld	ix\xA7: %d\n	oCS: %d\n	oc/oc\xA6: %d/%d\n	xc/xc\xA6: %d/%d\n	O[ oc\xA6]: %d	%s line %d\n\n",	\
@@ -101,6 +173,7 @@
 #else
 	#define dBUGinit_mx
 	#define dBUG_ReICEΩz( $v )
+	#define dBUG_TRUNC
 	#define dBUG_TRACK
 	#define dBUG_RACK
 #endif
@@ -111,59 +184,67 @@
 #else
 	#define	dBUG_OVERRUN
 #endif
-#ifdef		DEBUG_SvCOMMIT_L0X_
-	#define	dBUG_OVERRUN_SOFT($LIM)	{ dBUG_4A("\n	(xc\xA6: %d) >= %d:	vmap soft-flushed...	%s line %d\n", xcª, $LIM, __FILE__, __LINE__);	dBUG_OVERRUN; }
-	#define	dBUG_OVERRUN_HARD($LIM)	{ dBUG_4A("\n	(xc\xA6: %d) >= %d:	vmap hard-flushed...	%s line %d\n", xcª, $LIM, __FILE__, __LINE__);	dBUG_OVERRUN; }
+#ifdef		DEBUG_SvCOMMIT_L0X
+	#define	dBUG_SOFT_FLUSH(	$MAX ){ dBUG_4A("\n	(xc\xA6: %d) >= %d:	vmap soft-flushed...	%s line %d\n", xcª, $MAX, __FILE__, __LINE__);	dBUG_OVERRUN; }
+	#define	dBUG_HARD_FLUSH(	$MAX ){ dBUG_4A("\n	(xc\xA6: %d) >= %d:	vmap hard-flushed...	%s line %d\n", xcª, $MAX, __FILE__, __LINE__);	dBUG_OVERRUN; }
 #else
-	#define	dBUG_OVERRUN_SOFT
-	#define	dBUG_OVERRUN_HARD
+	#define	dBUG_SOFT_FLUSH(	$MAX )
+	#define	dBUG_HARD_FLUSH(	$MAX )
 #endif
-
-#define	xcª_SOFT_OVERRUN_PROTECT	\
-	\
-	if( xcª >=	240	)	{	SvCOMMIT;		lo	=	iC;	hi =nC;	iC= ( lo+hi )>>1;	dBUG_OVERRUN_SOFT(240);	\
-					GS	goto _search;	\
+/*		xcª_SOFT_RESET(			$MAX )	*/
+#define	xcª_SOFT_RESET(			$MAX ) \
+	if(	xcª >= $MAX )	{	SvCOMMIT;	lo = iC;	hi = nC;	iC = ( lo+hi )>>1;									dBUG_SOFT_FLUSH(	$MAX);	\
+						goto _search;	\
 					}
-#define	xcª_HARD_OVERRUN_PROTECT		if( xcª >=	224	)	{	SvCOMMIT;									dBUG_OVERRUN_HARD(224);	\
-															if( dsc || rSeqIns[0] || rSeqCut[0] ) 		_av_commit();	\
-															if( za != a ){	x = ARG( ++a );	INIT_MxRACK(64);	goto _start;	\
-															}else{								RT	return;	\
-														}		}
-#define	xcª_HARD_OVERRUN_PROTECT_EA	if( xcª >=	224	)	{	SvCOMMIT;												dBUG_OVERRUN_HARD(224);	\
-															if( dsc || rSeqIns[0] || rSeqCut[0] )	{_av_commit();	Aº = AvARRAY( avICE );	\
-																						INIT_MxRACK( xcª );	\
-																						}	*ctx=0;		RT	return;	\
-														}
+/*		xcª_SOFT_OVERRUN_PROTECT( $MAX )	*/
+#define	xcª_SOFT_OVERRUN_PROTECT( $MAX ) xcª_SOFT_RESET(			$MAX ) \
 
-#define	xcª_HARD_OVERRUN_PROTECT_EXPERIMENTAL	\
-	\
-	if( xcª >=	224	)	{	SvCOMMIT;											dBUG_OVERRUN_HARD(224);	\
-						if( dsc || rSeqIns[0] || rSeqCut[0] )		_av_commit();				\
-						if( za != a )	{	x = ARG( ++a );	INIT_AvCOMMIT;		\
-												Aº	= AvARRAY(	avICE );		\
-										lo	=	zC;							\
-										zzC=(	zC	= AvFILLp(	avICE ) )-1;	\
-										hi = nC = 	zC+1;	ixM=0xFF;			\
-										iC= ( lo+hi )>>1;	\
-										GS	goto _search;	\
-						}else			{									RT	return;		\
-					}					}
-#define EPI_NX_OVERRUN_PROTECT( $u, $v )	\
-	\
-	if(	xcª >=224 )	{						O[ $v	]=oCS+CS-16;			ReICEuOx( $u, $v );				dBUG_OVERRUN_HARD(224);	\
-						MkOutZ(0);			Oª[ $v+1	]=Oª[ $v ]+L[ $v ];										\
-						if( bal_iC && iCI!=iC ) _sv_commit_nx();  else _sv_commit_1x();	ixM=0xFF;					\
-						if( dsc || rSeqIns[0] || rSeqCut[0] ) 	_av_commit();										\
-						if( za!=a )	{		x =ARG( ++a );								GSt	goto	_start;	\
-						} return;	}																		\
+/*		xcª_SOFT_RESET_EA(		$MAX, $RV )	*/
+#define	xcª_SOFT_RESET_EA(		$MAX, $RV ) \
+	if(	xcª >= $MAX )	{	SvCOMMIT;	lo = iC;	hi = nC;	iC = ( lo+hi )>>1;									dBUG_SOFT_FLUSH(	$MAX);	\
+																		ea->loc=4;				RT	return $RV;	\
+					}
+/*		xcª_HARD_RESET(			$MAX, $RV )	*/
+#define	xcª_HARD_RESET(			$MAX, $RV ) \
+	if(	xcª >= $MAX )	{	SvCOMMIT;																	dBUG_HARD_FLUSH(	$MAX );	\
+						if( za != a )	{	x = ARG( ++a );				\
+										if( dsc || rSeqIns[0] || rSeqCut[0] )	{	_av_commit();	INIT_AvCOMMIT;	\
+																	}								goto _start;	\
+						}else			if( dsc || rSeqIns[0] || rSeqCut[0] )		_av_commit();				RT	return $RV;		\
+					}
+/*		xcª_HARD_RESET_EA(		$MAX, $RV ) */
+#define	xcª_HARD_RESET_EA(		$MAX, $RV ) \
+	if(	xcª >= $MAX )	{	SvCOMMIT;																	dBUG_HARD_FLUSH(	$MAX );	\
+										if( dsc || rSeqIns[0] || rSeqCut[0] )	{	_av_commit();	INIT_AvCOMMIT;	\
+																	}	ea->loc=0;				RT	return $RV;	\
+					}
+/*		xcª_HARD_OVERRUN_PROTECT_EA($MAX, $RV )	*/
+#define	xcª_HARD_OVERRUN_PROTECT_EA($MAX, $RV )		xcª_HARD_RESET_EA(		$MAX, $RV )
 
-#define	xcª_HARD_OVERRUN_PROTECT_EA	if( xcª >=	224	)	{	SvCOMMIT;												dBUG_OVERRUN_HARD(224);	\
-															if( dsc || rSeqIns[0] || rSeqCut[0] )	{_av_commit();	Aº = AvARRAY( avICE );	\
-																						INIT_MxRACK( xcª );	\
-																						}	*ctx=0;		RT	return;	\
-														}
+/*		xcª_HARD_RESET_EPI(		$MAX, $RV ) 	*/
+#define	xcª_HARD_RESET_EPI(		$MAX, $RV ) \
+	if(	xcª >= $MAX )	{	O[	v	]=oCS+CS-16;															dBUG_HARD_FLUSH(	$MAX );	\
+						Oª[	v+1	]=Oª[ v ]+L[ v ];			ReICEuOx( u, v );				MkOutZ(0);		\
+						if( bal_iC && iCI!=iC ) _sv_commit_nx();  else _sv_commit_1x();			ixM=0xFF;		\
+						if( za != a )	{	x = ARG( ++a );				\
+										if( dsc || rSeqIns[0] || rSeqCut[0] )	{	_av_commit();	INIT_AvCOMMIT;	\
+																	}								goto _start;	\
+						}else			if( dsc || rSeqIns[0] || rSeqCut[0] )		_av_commit();				RT	return $RV;		\
+					}
 
+/*		xcª_HARD_OVERRUN_PROTECT_EPI( $MAX, $RV )	*/
+#define	xcª_HARD_OVERRUN_PROTECT_EPI( $MAX, $RV )	xcª_HARD_RESET_EPI(		$MAX, $RV )
 
+/*		xcª_HARD_RESET_EA_EPI(	$MAX, $RV ) */
+#define	xcª_HARD_RESET_EA_EPI(	$MAX, $RV ) \
+	if(	xcª >= $MAX )	{	O[	v	]=oCS+CS-16;															dBUG_HARD_FLUSH(	$MAX );	\
+						Oª[	v+1	]=Oª[ v ]+L[ v ];			ReICEuOx( u, v );				MkOutZ(0);		\
+						if( bal_iC && iCI!=iC ) _sv_commit_nx();  else _sv_commit_1x();			ixM=0xFF;		\
+										if( dsc || rSeqIns[0] || rSeqCut[0] )	{	_av_commit();	INIT_AvCOMMIT;	\
+																	}	ea->loc=0;				RT	return $RV;	\
+					}
+/*		xcª_HARD_OVERRUN_PROTECT_EA_EPI( $MAX )		*/
+#define	xcª_HARD_OVERRUN_PROTECT_EA_EPI( $MAX )	xcª_HARD_RESET_EA_EPI(	$MAX, $RV )
 
 #ifdef DEBUG_SvCOMMIT_L0
 	#define dBUG_MkIn		cS=sprintf( aString, "\r^MkIn  		%s line: %d	ixM: %d \n", 						__FILE__, __LINE__, ixM );		AvDBUG_PUSH( aString, cS );
@@ -183,10 +264,10 @@
 	#define	dBUG_LOCUS( $NAME)		if( AvFILLp( avICE ) >-1 && iC>-1 && iC <= AvFILLp( avICE ) && SvPOK( *(AvARRAY( avICE )+iC ) ) && SvCUR( *(AvARRAY( avICE )+iC ) ) >=16){	\
 											Ec = *Edge( SvPVbyte_nolen( *( AvARRAY( avICE ) +iC ) ) );	\
 									}else{	Ec = 0xBAD;	}	\
-										cS =	sprintf( aString,		"\r<%-16s>	cubes %3lld..%-3lld	ic/zc: %d/%d	*Edge( cube ): %-5llu ( 0x%llX) 	x: %5llu ( 0x%llX )	 in %s line %d\n\t",		\
-																$NAME,		iCI, iC,			ic, zc,		Ec, Ec,						x,		x,		__FILE__, __LINE__ );	\
+										cS =	sprintf( aString,		"\n<%-16s>	cubes %3lld..%-3lld	ic/zc: %d/%d	*Edge( cube ): %-5llu ( 0x%llX) 	x: %5llu ( 0x%llX )	 in %s line %d\n\t",		\
+																#$NAME,	iCI, iC,			ic, zc,		Ec, Ec,						x,		x,		__FILE__, __LINE__ );	\
 																				AvDBUG_PUSH( aString, cS );
-	#define	dBUG_LOCUS_CLOSE(	$NAME )	cS=sprintf( aString, "\n\t	</%-16s>\n", $NAME);	AvDBUG_PUSH( aString, cS );
+	#define	dBUG_LOCUS_CLOSE(	$NAME )	cS=sprintf( aString, "\n\t	</%-16s>\n", #$NAME);	AvDBUG_PUSH( aString, cS );
 
 	#define		dBUG_ReLOC(		$NAME )	dBUG_LOCUS(		$NAME )
 	#define		dBUG_ReLOC_CLOSE(	$NAME )	dBUG_LOCUS_CLOSE(	$NAME )
@@ -247,9 +328,9 @@
 	*/
 #ifdef DEBUG_ACCESS_L2XX
 	#ifdef DEBUG_ACCESS_L0
-		#define dBUG_ƒSUB( $case )	ƒloc= $case;	 cS = sprintf( aString, "\r                      \x9FSUB: %d\n", $case );	AvDBUG_PUSH( aString, cS );
+		#define dBUG_ƒSUB( $case )	ƒloc= $case;	 cS = sprintf( aString, "\n	\x9FSUB: %d\n", $case );	AvDBUG_PUSH( aString, cS );
 	#else
-		#define dBUG_ƒSUB( $case )				 cS = sprintf( aString, "\r                      \x9FSUB: %d\n", $case );	AvDBUG_PUSH( aString, cS );
+		#define dBUG_ƒSUB( $case )				 cS = sprintf( aString, "\n	\x9FSUB: %d\n", $case );	AvDBUG_PUSH( aString, cS );
 	#endif
 	#define dBUG_RT0		cS = sprintf( aString, "\rRUN_iC: TRACK	\10	\10	%s line %d\n", __FILE__, __LINE__ );	AvDBUG_PUSH( aString, cS ); 
 	#define dBUG_RT1		cS = sprintf( aString, "\rRUN_iC: MkIn+TRACK	%s line %d\n", __FILE__, __LINE__ );	AvDBUG_PUSH( aString, cS ); 
@@ -344,6 +425,10 @@
 /*		TRACK_iC		advance vector map tracking coordinates to align with the next cube— creating or extending a run	*/
 #define	TRACK_iC		bal_iC=1; 	oc=	xc +	1;	xc	+= zc +1;					oCS += CSΩ -	16;			\
 									ocª=	xcª+	1;	xcª	+= zc +1;								dBUG_TRACK
+/*		TRUNC_iC		advance vector map tracking coordinates to align with the next cube— creating or extending a run	*/
+#define	TRUNC_iC		bal_iC=1; 	oc=	xc +	1;	xc	+= zc +1;											\
+									ocª=	xcª+	1; 	xcª	+= ic¹;								dBUG_TRUNC
+
 
 /*		RUN_iC			RACK or TRACK, keeping unmodified cubes trimmed off the start of the cube run.				*/
 #define	RUN_iC	\
@@ -351,38 +436,46 @@
 		else if(	RW[ u ] >ok )	{	MkIn;	ReICEuO( u, v );	TRACK_iC;	O[ v ] =oCS;	dBUG_RT1	}	\
 		else					{							RACK_iC;		O[ v ] =16;	dBUG_RT2	}	
 
-#define	ReABLOC																		dBUG_ReLOC( "ReABLOC")	\
+#define	ReABLOC																		dBUG_ReLOC(  ReABLOC )	\
  		ic=-1;			cube = SvPVbyte(						sv	= *(++	iC +Aº ),	CS	);				\
 		pq	=			cube +16;														\
-		zc	=	zcOf(	cube	);														dBUG_ReLOC_CLOSE( "ReABLOC")	\
+		zc	=	zcOf(	cube	);														dBUG_ReLOC_CLOSE( ReABLOC )	\
 
-#define	ReABLOC_nocube																	dBUG_ReLOC( "ReABLOC_nocube")	\
+#define	ReABLOC_nocube																	dBUG_ReLOC( ReABLOC_nocube )	\
 		ic=-1;									CS = SvCUR(	sv	= *(++	iC +Aº ) );		\
 		pq	=			cube +16;														\
-		zc	=	zcOf(	cube	);														dBUG_ReLOC_CLOSE( "ReABLOC_nocube")
+		zc	=	zcOf(	cube	);														dBUG_ReLOC_CLOSE( ReABLOC_nocube )
 
 #define	PRIMOLOC		/*	Vectors [u, v] intralocate cube 0							*/	\
-	/*	MxINIT;	*/	cubeΩ =	nube;						CS = SvCUR(	sv=*Aº );		oCS	=	16;					\
-		zcΩ = -1;				CSΩ=16;		svΩ=NULL; 							iC=	iCI	=	0;					dBUG_LOCUS("PRIMOLOC");
+	/*	MxINIT;	*/	cubeΩ =	nube;						CS = SvCUR(	sv=*Aº );		oCS	= 16;					\
+		zcΩ = -1;				CSΩ=16;		svΩ=NULL; 							iC=	iCI	= 0;	dBUG_LOCUS( PRIMOLOC );	\
+		oc=ocª=0;	\
+		if( *Edge( cubeΩ ) !=0 ){	printf( lightning ); printf("\n!	 the nube is Rube\n"); }
 
 
 /*		ANTELOC		/*	Vector [u] locates the left cusp of cube iC and iC+1			*/
 #define	ANTELOC		/*	Vector [u] locates the left cusp of cube iC and iC+1			*/	\
-		MxINIT;				DeICEz_uKE_( 255 ); 									oCS	=	16;					dBUG_LOCUS("ANTELOC");
+		MxINIT;				DeICEz_uKE_( 255 ); 									oCS	=16;	dBUG_LOCUS( ANTELOC );
 		/*					^dependent on CS being up to date with SvCUR( cube )		*/
 
+#define	ReANTELOC																		dBUG_ReLOC( ReANTELOC )	\
+		ic	=-1;			cubeΩ =	SvPVbyte(	svΩ	= *( Aº+	iC -1 ),	CSΩ );					\
+		zcΩ	=	zcOf(	cubeΩ );									CS = SvCUR( sv );			\
+		zc	=	zcOf(	cube );															\
+		pq	=			cube +16;														dBUG_ReLOC_CLOSE( ReANTELOC )	\
 
-#define	ReINTERLOC¹																		dBUG_ReLOC( "ReINTERLOC1")	\
-		ic	=-1;	cubeΩ =	cube;		svΩ	=	sv;			CSΩ =	CS;						\
-		zcΩ	=	zc;		cube =	cube¹;		sv	= *(++	iC +Aº );	CS = SvCUR( sv );			\
-				zc =zcOf(	cube );															\
-		pq	=			cube +16;														dBUG_ReLOC_CLOSE( "ReINTERLOC1")	\
-
-#define	ReINTERLOC																		dBUG_ReLOC( "ReINTERLOC")	\
+#define	ReINTERLOC																		dBUG_ReLOC(  ReINTERLOC )	\
 		ic	=-1;	cubeΩ =	cube;		svΩ	=	sv;			CSΩ =	CS;						\
 		zcΩ	=	zc;		cube =	SvPVbyte(	sv	= *(++	iC +Aº ),	CS	);					\
 				zc =zcOf(	cube );															\
-		pq	=			cube +16;														dBUG_ReLOC_CLOSE( "ReINTERLOC")	\
+		pq	=			cube +16;														dBUG_ReLOC_CLOSE( ReINTERLOC )	\
+
+#define	ReINTERLOC¹																		dBUG_ReLOC( ReINTERLOC1 )	\
+		ic	=-1;	cubeΩ =	cube;		svΩ	=	sv;			CSΩ =	CS;						\
+		zcΩ	=	zc;		cube =	cube¹;		sv	= *(++	iC +Aº );	CS = SvCUR( sv );			\
+				zc =zcOf(	cube );															\
+		pq	=			cube +16;														dBUG_ReLOC_CLOSE( ReINTERLOC1 )	\
+
 
 
 /*		INTERLOC( $0, $1)		Vectors [u, v] interlocate the cusp of cubes iC-1 and iC			*/
@@ -390,27 +483,27 @@
 	v=$1; K[ u = $0 ] =	cube[ 0 ];	DeICE0u(   	$0,	$1	);	E[ $0 ] =	*Edge( cubeΩ )	+A[$0] +B[$0];						\
 	xcª= xc= zc =zcOf(	cube );										CS = SvCUR(	sv );	oCS	=	16;					\
 	ocª= oc= ixº= 0;			bal_iC=0;	\
-	I[$0] =ic =0;				RW[ $0  ]= mod;										iCI	=	iC;					dBUG_LOCUS("INTERLOC");	\
+	I[$0] =ic =0;				RW[ $0  ]= mod;										iCI	=	iC;					dBUG_LOCUS( INTERLOC );	\
 
 /*		INTERLOC_NX			Vectors [0, 1] interlocate the cusp of cubes iC-1 and iC			*/
 #define	INTERLOC_NX		/*	Vectors [0, 1] interlocate the cusp of cubes iC-1 and iC			*/	\
 	xcª= xc= zc = zcOf( cube );								CS = SvCUR(	sv );			oCS	=	16;	bal_iC=0;			\
 	ocª= oc= ixº= 0;			I[0] =ic =0;				RW[ 0  ]= mod;				iCI	=	iC;					\
-	u=0; v=1; K[0] = cube[ 0];	DeICE0u(   	0,	1	);	E[ 0 ] =	*Edge( cubeΩ )	+A[0] +B[0];						dBUG_LOCUS("INTERLOC");	\
+	u=0; v=1; K[0] = cube[ 0];	DeICE0u(   	0,	1	);	E[ 0 ] =	*Edge( cubeΩ )	+A[0] +B[0];						dBUG_LOCUS( INTERLOC);	\
 
 
-/*		INTERLOC_EA				Vectors [0, 1] interlocate the cusp of cubes iC and iC+1		*/
-#define	INTERLOC_EA			/*	Vectors [0, 1] interlocate the cusp of cubes iC and iC+1		*/	\
+/*		INTERLOCea			Vectors [0, 1] interlocate the cusp of cubes iC and iC+1		*/
+#define	INTERLOCea		/*	Vectors [0, 1] interlocate the cusp of cubes iC and iC+1		*/	\
 	xcª= xc= zc = zcOf( cube );								CS = SvCUR(	sv );			oCS	=	16;	bal_iC=0;			\
 	ocª= oc= ixº= 0;			I[0] =ic =0;				RW[ 0  ]= mod;				iCI	=	iC+1;				\
-	u=0; v=1; K[0] = cube[ 0];	DeICE0u(   	0,	1	);	E[ 0 ] =	*Edge( cubeΩ )	+A[0] +B[0];						dBUG_LOCUS("INTERLOC");	\
+	u=0; v=1; K[0] = cube[ 0];	DeICE0u(   	0,	1	);	E[ 0 ] =	*Edge( cubeΩ )	+A[0] +B[0];						dBUG_LOCUS( INTERLOC );	\
 
 
-/*		INTERLOC_1X				Vectors [0, 1] interlocate the cusp of cubes iC and iC+1		*/
-#define	INTERLOC_1X			/*	Vectors [0, 1] interlocate the cusp of cubes iC and iC+1		*/	\
+/*		INTERLOC_1X			Vectors [0, 1] interlocate the cusp of cubes iC and iC+1		*/
+#define	INTERLOC_1X		/*	Vectors [0, 1] interlocate the cusp of cubes iC and iC+1		*/	\
 	xcª=/*xc=*/zc = zcOf( cube );								CS = SvCUR(	sv );		/*	oCS	=	16;	bal_iC=0;	*/		\
 /*	ocª= oc=	ixº= 0;	*/		I[0] =ic =0;				RW[ 0  ]= mod;				iCI	=	iC;					\
-	u=0; v=1; K[0] = cube[ 0];	DeICE0u(   	0,	1	);	E[ 0 ] =	*Edge( cubeΩ )	+A[0] +B[0];						dBUG_LOCUS("INTERLOC");
+	u=0; v=1; K[0] = cube[ 0];	DeICE0u(   	0,	1	);	E[ 0 ] =	*Edge( cubeΩ )	+A[0] +B[0];						dBUG_LOCUS( INTERLOC );
 
 
 
@@ -419,25 +512,25 @@
 #define	INTRaLOC		/*	Vectors [u, v] intralocate cube iC							*/	\
 		zcΩ = zcOf(	cube );				svΩ = *( AvARRAY( avICE) +( iC -1 ) );			oCS	=	16;					\
 					cubeΩ = SvPVbyte(	svΩ, CSΩ );															\
-		zcΩ = zcOf(	cubeΩ );								CS = SvCUR(	sv );			iCI	=	iC;					dBUG_LOCUS("INTRaLOC");	\
+		zcΩ = zcOf(	cubeΩ );								CS = SvCUR(	sv );			iCI	=	iC;					dBUG_LOCUS( INTRaLOC );	\
 
 /*		INTRaLOC1Up		Vectors [u, v] intralocate opscope of x as cycla (ic-1, ic) in cube iC+1						*/
 #define	INTRaLOC1Up	/*	Vectors [u, v] intralocate opscope of x as cycla (ic-1, ic) in cube iC+1						*/	\
 	if(	zC 	!= iC ){	cubeΩ =	cube;		svΩ			=				sv;			oCS	=	16;					\
 		zcΩ = zcOf(	cubeΩ );	CSΩ=SvCUR(	svΩ );  cube	=	SvPVbyte(	sv =*( Aº +(	iCI=	++	iC ) ), CS	);			\
 	}else{			cubeΩ = (ui08*) SvPVbyte_nolen( *( Aº+iC-1) ); CS=SvCUR(	sv =*( Aº +(	iCI=		zC ) )	); GE	goto	_epiloc;		\
-		}																									dBUG_LOCUS("INTRaLOC1Up");
+		}																									dBUG_LOCUS( INTRaLOC1Up );
 	
 /*		INTRaLOC1Up_EX		Vectors [u, v] intralocate opscope of x as cycla (ic-1, ic) in cube iC+1  (exclusion op ver.)		*/
 #define	INTRaLOC1Up_EX	/*	Vectors [u, v] intralocate opscope of x as cycla (ic-1, ic) in cube iC+1  (exclusion op ver.)		*/	\
 	if(	zC != iC ){	cubeΩ =	cube;		svΩ			=				sv;			oCS	=	16;					\
 		zcΩ = zcOf(	cubeΩ );	CSΩ=SvCUR(	svΩ );  cube	=	SvPVbyte(	sv =*( Aº +(	iCI=	++	iC ) ), CS	);	\
 	}else{	miss+=1+za-a;								CS = SvCUR(	sv );			iCI=		zC;		G2	goto	_exit_2;		\
-		}																									dBUG_LOCUS("INTRaLOC1Up_EX");
+		}																									dBUG_LOCUS( INTRaLOC1Up_EX );
 
 /*		CoINTRaLOC_IMPL(		$x, φ )		Vectors [u, v] intralocate opscope of next x as cycla (ic-1, ic) in current cube (iC)		*/
 #define	CoINTRaLOC_IMPL(		$x, φ )	/*	Vectors [u, v] intralocate opscope of next x as cycla (ic-1, ic) in current cube (iC)		*/		\
-	if(							$x φ E[ u ] ){																	dBUG_CoLOC( "CoINTRaLOC")		\
+	if(							$x φ E[ u ] ){																	dBUG_CoLOC( CoINTRaLOC )		\
 		if( ixM == 0xFF){		/*	MkIn possible	*/																\
 			if(		RW[ v ] >ok ){	MkIn;		ReICEuO(	u, v );										u=v++;	dBUG_ƒSUB( 1 );	\
 				if(				$x φ E[ u ] ){	ReICEuOx(	u, v ); 					deIce_vKEI();			u=v++;	\
@@ -458,7 +551,7 @@
 		\
 		}else		{						Oª[ v ] =Oª[ u ] +L[ u ];	if( RW[ v ] == null )	deIce_vKEI();			u=v++;	dBUG_ƒSUB( 13 );	\
 					while(		$x φ E[ u ] ){	Oª[ v ] =Oª[ u ] +L[ u ];					DeICE_vKEI( u, v );		u=v++; }	\
-		}			}																						dBUG_CoLOC_CLOSE( "CoINTRaLOC")
+		}			}																						dBUG_CoLOC_CLOSE( CoINTRaLOC )
 
 #define											φ_gt  	>
 #define	CoINTRaLOC(    	$x )	CoINTRaLOC_IMPL( $x,	φ_gt  	)
@@ -467,7 +560,7 @@
 
 
 /*		CoANTELOC(  )		 	Vectors [u, v] interlocate opscope of next x, bridging cubes ( iC, iC+1 ).				*/
-#define	CoANTELOC(  )		 /*	Vectors [u, v] interlocate opscope of next x, bridging cubes ( iC, iC+1 ).				*/	dBUG_CoLOC("CoANTELOC");				\
+#define	CoANTELOC(  )		 /*	Vectors [u, v] interlocate opscope of next x, bridging cubes ( iC, iC+1 ).				*/	dBUG_CoLOC( CoANTELOC ); \
 	if(							ic< zc	){																	\
 		if( ixM != 0xFF ){			/*	MkIn already on.	*/														\
 			if(		RW[ v ] >ok )	{			ReICEuOx(	u, v );										u=v++;	\
@@ -493,12 +586,12 @@
 	/*	2026-10-02:	A whole branch was deleted here, refer to backups.  Partially restored in "CoANTELOC2"	*/				dBUG_ƒSUB(13);	\
 			}						}		\
 	}else						{			/*	case 23: absolutely nothing to do		*/							dBUG_ƒSUB(23);	\
-								}			O [ v ] = O [ u ] +L[ u ];		/*	I[ v ] = I[ u ] +1;	*/					dBUG_CoLOC_CLOSE("CoANTELOC");
+								}			O [ v ] = O [ u ] +L[ u ];		/*	I[ v ] = I[ u ] +1;	*/					dBUG_CoLOC_CLOSE( CoANTELOC );
 
 
 
 /*		CoANTELOC2(  )		 	Vectors [u, v] interlocate opscope of next x, bridging cubes ( iC, iC+1 ).				*/
-#define	CoANTELOC2(  )		 /*	Vectors [u, v] interlocate opscope of next x, bridging cubes ( iC, iC+1 ).				*/	dBUG_CoLOC("CoANTELOC2");				\
+#define	CoANTELOC2(  )		 /*	Vectors [u, v] interlocate opscope of next x, bridging cubes ( iC, iC+1 ).				*/	dBUG_CoLOC( CoANTELOC2 );	\
 	if(							ic< zc	){																	\
 		if( ixM != 0xFF ){			/*	MkIn already on.	*/														\
 			if(		RW[ v ] >ok )	{			ReICEuOx(	u, v );										u=v++;	\
@@ -530,7 +623,7 @@
 				} while(	u< xcª );																				dBUG_ƒSUB(22);	\
 			}								Oª[ v ] =Oª[ u ] +L[ u ];			\
 	}else					{				/*	case 23: absolutely nothing to do		*/							dBUG_ƒSUB(23);	\
-							}																				dBUG_CoLOC_CLOSE("CoANTELOC2");
+							}																				dBUG_CoLOC_CLOSE( CoANTELOC2 );
 
 #define EPILOC( $u, $v )	iCI= iC;	/*	E []			A []			B []		O/I []	*/							\
 								E[$v] =x+1;	A[$v]=x-E[$u];	B[$v]=1;	I[$v]=zc;		/* init coordinates of first ic	*/	\
@@ -539,7 +632,7 @@
 
 
 /*		CoEPILOC				Vectors [u, v] epilocate opscope of next x, crossing the End Of Object vmap boundary.	*/
-#define	CoEPILOC_IMPL( $END ) /*	Vectors [u, v] epilocate opscope of next x, crossing the End Of Object vmap boundary.	*/	dBUG_LOCUS("CoEPILOC");	\
+#define	CoEPILOC_IMPL( $END ) /*	Vectors [u, v] epilocate opscope of next x, crossing the End Of Object vmap boundary.	*/	dBUG_LOCUS( CoEPILOC );	\
 	if(							ic< zc	){	/*	re-encode the mod range up to end-of-cube (ic==zc).				*/	\
 	/*	MkIn:	already on, continue run.	*/	\
 		if( ixM != 0xFF ){																						\
@@ -587,37 +680,44 @@
 											Oª[ v ] =O [ u ] +L[ u ];												\
 	}else						{			Oª[ v ] =Oª[ u ] +L[ u ];												dBUG_ƒSUB(16);	\
 								}			\
-	$END:									O [ v ] =O [ u ] +L[ u ];				I[ v ] = I[ u ] +1;					dBUG_LOCUS_CLOSE("CoEPILOC");
+	$END:									O [ v ] =O [ u ] +L[ u ];				I[ v ] = I[ u ] +1;					dBUG_LOCUS_CLOSE( CoEPILOC );
 
 #define	CoEPILOC()	CoEPILOC_IMPL( SYM( CoEPI_END, __LINE__ ) )
 
 
 
 /*		ReINTRaLOC			Vectors [u, v] intralocate opscope of next x as cycla (ic-1, ic) in following cube (++iC)			*/
-#define	ReINTRaLOC		/*	Vectors [u, v] intralocate opscope of next x as cycla (ic-1, ic) in following cube (++iC)			*/	dBUG_LOCUS("ReINTRaLOC (not implemented)");
+#define	ReINTRaLOC		/*	Vectors [u, v] intralocate opscope of next x as cycla (ic-1, ic) in following cube (++iC)			*/	//dBUG_LOCUS( ReINTRaLOC (not implemented) );
 		//not implemented
 
 
 
-#define EPIGEN( $u, $v,			$OvR_PRO )																		dBUG_LOCUS("EPIGEN");	\
+#define EPIGEN( $u, $v,		$xcª_MAX, $RV )																	dBUG_LOCUS( EPIGEN );	\
 	if( ixM==0xFF )				w = $v;							RW[ $u ]=epi;								\
 	do	{ /*		E[]				I []		A []		O []		B []		RW []		*/							\
 		if(		E[ $u ]<	x )	{ 	I[$v]=xc;							RW[ $v ]=epi;								\
 		++	xcª;	E[ $v ] =	x+1;				A[ $v ]=x-E[ $u ];	B[ $v ]=1;			ReICEuOx( $u, $v ); $u=$v++;	\
-							$OvR_PRO( $u, $v );															\
+			$xcª_MAX( 255, $RV );																			\
 		}else if(	E[ $u ]==	x )	{						  ++	B[ $u];											\
 			++	E[ $u ];		}																			\
 		if( za!=a )			x =ARG( ++a ); else	break; 															\
 		} while( 1 );								O[ $v	]=oCS+CS-16;			ReICEuOx( $u, $v );			\
 	MkOutZ(0);									Oª[ $v+1	]=Oª[ $v ]+L[ $v ];		\
 /*	cS=sprintf( aString, "\nEPIGEN: O[ v: %d]: %d )=(oCS: %d)+(CS:%d)-16;\n\n", $v, O[$v], oCS, CS );	AvDBUG_PUSH(aString, cS);	*/	\
-	if( bal_iC && iCI!=iC ) _sv_commit_nx();  else _sv_commit_1x();		ixM=0xFF;										dBUG_LOCUS_CLOSE("EPIGEN");
+	if( bal_iC && iCI!=iC ) _sv_commit_nx();  else _sv_commit_1x();		ixM=0xFF;										dBUG_LOCUS_CLOSE( EPIGEN );
+			/*					Op#		E []				A []			B []				RW []	O/I []		L []	*/
+#define EPI_EA( $RV)	\
+		if(		x > E[ u ] ){					E[ v ] = x+1;		A[ v ]=x-E[ u ];	B[ v ]=1;			vNEW;	I[ v ]=xc;	\
+					++	xcª;		OpEv				ReICEuOx(	u, v ); 	u=v++;		\
+						xcª_HARD_RESET_EA_EPI( 255, $RV);					\
+		}else if(	x ==E[ u ] ){		OpEu	++	E[ u ];					  ++	B[ u ];		}
 
 
+#define NOTHING_1A( $1 )
 #define NOTHING_2A( $1, $2 )
 
-#define EPIGEN_1X( $u, $v )	EPIGEN( $u, $v, NOTHING_2A					)
-#define EPIGEN_NX( $u, $v )	EPIGEN( $u, $v, EPI_NX_OVERRUN_PROTECT		)
+#define EPIGEN_1X( $u, $v, $RV )	EPIGEN( $u, $v, NOTHING_2A,		$RV	)
+#define EPIGEN_NX( $u, $v, $RV )	EPIGEN( $u, $v, xcª_HARD_RESET_EPI,	$RV		)
 
 
 
@@ -647,7 +747,7 @@
 
 
 /*		SvCOMMIT		Mark-out the modification range and call _sv_commit...() to re-balance the SV[s]				*/
-#define	SvCOMMIT	/*	Mark-out the modification range and call _sv_commit...() to re-balance the SV[s]				*/	dBUG_LOCUS( "SvCOMMIT" );	\
+#define	SvCOMMIT	/*	Mark-out the modification range and call _sv_commit...() to re-balance the SV[s]				*/	dBUG_LOCUS( SvCOMMIT );	\
 	if( ixM == 0xFF ){	/* envelope not marked in yet 	*/											\
 		if(		RW[ v ] >ok	)	{	MkIn;			ReICEuO( u, v );	u=v++; ReICEuOx( u, v );	MkOut(1);	if( bal_iC && iCI< iC ) _sv_commit_nx();  else _sv_commit_1x();	ixM=0xFF;	\
 		}else if(	RW[ u ] >ok	)	{	MkIn;			ReICEuO( u, v );							MkOut(2);	if( bal_iC && iCI< iC ) _sv_commit_nx();  else _sv_commit_1x();	ixM=0xFF;	\
@@ -667,7 +767,7 @@
 
 
 /*		SvCOMMIT1x		Mark-out the modification range and call function to re-balance the SV[s]					*/
-#define	SvCOMMIT1x	/*	Mark-out the modification range and call function to re-balance the SV[s]					*/	dBUG_LOCUS( "SvCOMMIT" );	\
+#define	SvCOMMIT1x	/*	Mark-out the modification range and call function to re-balance the SV[s]					*/	dBUG_LOCUS(  SvCOMMIT );	\
 	if( ixM == 0xFF ){	/* envelope not marked in yet 	*/											\
 		if(		RW[ v ] >ok	)	{	MkIn;			ReICEuO( u, v );	u=v++; ReICEuOx( u, v );	MkOut(1);	_sv_commit_1x();	ixM=0xFF;	\
 		}else if(	RW[ u ] >ok	)	{	MkIn;			ReICEuO( u, v );							MkOut(2);	_sv_commit_1x();	ixM=0xFF;	\

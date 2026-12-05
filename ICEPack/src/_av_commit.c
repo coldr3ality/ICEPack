@@ -161,6 +161,7 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 
 	if( juke==0)	printf("\n?	2026-09-21 experiment: does it break anything?	in %s line %d\n", __FILE__, __LINE__);
 //							2026-11-10: this seems to have never fired
+//							2026-11-30: still
 
 	do		{	/*	as-needed reversal of normally-descending processing order	("juke" action)	*/
 		if( juke )	/*	2026-09-21 in response to precursor #111 w/ ReBAL_ENABLE defined		*/
@@ -172,12 +173,12 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 						}
 				if( dst -$insD != src )	{	  *(	dst-$insD)= *	src;	/*	the oft-erratic ctrl index	*/	dBUGlocD;	}
 				while(	$insD--	)	{	  *	dst-- 	=	rSeq_SV[	rSeq_iR[ dsc ]--];			dBUGinsD;	}
-				if(		$cutD	)	{					src -=$cutD +1;	$cutD=0;			}
+				if(		$cutD	)	{					src -=$cutD +1;	$cutD=0;			dBUGcutD;	}
 				else									--	src;
 										--	dst;
 	--dsc;		} while( --juke >0 );	if( dsc< 0) break;
 
-	_edge:	if( src != dst )	{	pmo = (src-Aº) -$srcD;			/*	finish to zero-crossing	*/	dBUG_PMv("_edge");
+	_edge:	if( src != dst )	{	pmo = (src-Aº) -$srcD;				/*	finish to zero-crossing	*/	dBUG_PMv("_edge");
 						if(0<	pmo ) do { 	*	dst--	= *	src--;							dBUGpmvE;	} while( -- pmo );
 						}
 			asc	= dsc;										/*	seek asc start index 	*/
@@ -186,8 +187,8 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 				}	src= Aº+$srcD;	dst=Aº+$dstD;		juke = asc -dsc;	asc=1+	dsc;		dBUGriniA;
 
 	_asce:	do	{											/*	ascending compaction	*/	dBUGascDIR;
-				if(	$cutA ){	pmo=( $srcA -$cutA )		-	(src -Aº);		$cutA=0;			}
-				else			pmo= $srcA				-	(src -Aº);						dBUG_PMv("_asce");
+				if(	$cutA ){	pmo=( $srcA -$cutA )		-	(src -Aº);		$cutA=0;				dBUGcutA;	}
+				else			pmo= $srcA				-	(src -Aº);							dBUG_PMv("_asce");
 					
 				if(0<	pmo ) if ( src!=dst )	{ do	{ *	dst++	= *	src++;/*	peristaltic move down  	*/	dBUGpmvA; } while( -- pmo );
 						}else  		{		dst += pmo;									}
@@ -216,7 +217,7 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 			/*		Furthermore, while all (3) blocks evaluate the breaking point for the main loop,	*/
 			/*		the main loop logically breaks a litte earlier here:							*/
 			if(	dsc==0 ) break;			--	dst;
-				if(		$cutD	)	{					src =Aº +($srcutD) -1;	$cutD=0; }
+				if(		$cutD	)	{					src =Aº +($srcutD) -1;	$cutD=0; 	dBUGcutDx;	}
 				else										src =Aº +$srcD -1;
 
 	--dsc;	} while( 1 ); /*main loop */														dBUG_AvCOMMIT_SCHED_POST
@@ -224,14 +225,14 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 
 	if( AvFILLp( avICE ) != post_zC ) AvFILLp( avICE ) = post_zC;
 
-/*	for(; zsc>=0; --zsc ){
-		rSeq_iR[	zsc ]=-1;
+/*	for(; zsc>=0; --zsc ){		// zeroing entire rSeq* matrix is only needed for debugging purposes.
+		rSeq_iR[	zsc ]=-1;		//  INIT_AvCOMMIT() resets only (3) necessary cells of the first row.
 		rSeqIns[	zsc ]=0;
 		rSeqCut[	zsc ]=0;
 		rSeqSrc[ 	zsc ]=0;
 		rSeqDst[	zsc ]=0;
 		rSeq_SV[	zsc ]=NULL;
-		}	*/
+		}	*/				
 //	if( xcª -ixº <1 ){ printf( "\r	_av_commit() exit	%s %s line %d\n", __FUNCTION__, __FILE__, __LINE__ ); }
 	}
 

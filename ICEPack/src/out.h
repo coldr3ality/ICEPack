@@ -1,4 +1,5 @@
 #include	"_ICE.h"
+
 extern char	* cube_err[],
 			* svtype_err,
 			* malloc_err,
@@ -12,6 +13,9 @@ extern AV	*	avArg;		extern long long int	a, za; 					//	a list of integer value[
 extern char		aString[];
 extern const char	*svtype_names[],
 				*svtype_names_ref[];
+#define SvTYPE_STRING(		$SvT )			$SvT< svtype_cnt? svtype_names[	$SvT ]: "UNKNOWN"
+#define SvTYPE_STRING_REF(	$SvT )			$SvT< svtype_cnt? svtype_names_ref[	$SvT ]: "UNKNOWN"
+
 extern ui08		svtype_cnt;
 
 extern char *	opStat[];

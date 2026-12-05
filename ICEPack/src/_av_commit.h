@@ -103,3 +103,8 @@
 	#define dBUGdscDIR
 	#define dBUGascDIR
 #endif
+
+
+#define dBUGcutA
+#define dBUGcutD
+#define dBUGcutDx

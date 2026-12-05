@@ -100,7 +100,7 @@ extern	unsigned short 	subcase;
 			cS =sprintf( aString,	"\r%c	re-flow  (%3d) byte[s]:	%s[	\10	%3d..%-3d] 	\10	=	%s[%3d..%-3d]	\10	\10	\10	\10	(%+3d) expansion\n",	\
 								175,				byte$,		#ºcube,	ix-byte$,	ix-1,			#ºcube,	iz-byte$,	iz-1,				rel$		);	if( ix-iz != rel$ )  cS+=sprintf( aString+cS, "\r!!!	ERROR: src-dst offset (%+d) does not equal specified shift (%+d)!\n\n", ix-iz, rel$ );	\
 																																	AvDBUG_PUSH( aString, cS);
-#else																																				
+#else
     #define	dBUG_XLOAD(	/*	X		*/		byte$,		dºcube,	dºq,		/*n/a*/		sºcube,	sÌ		/*n/a*/			/*n/a*/	)
     #define	dBUG_XLOADi(	/*	X		*/		byte$,		dºcube,	dºq,		/*n/a*/		sºcube,	sÌ,		sÌz				/*n/a*/	)
     #define	dBUG_ICEPACK(	/*	(251)	/*	/*	(q)	*/		dºcube,	dºq,		/*n/a*/		/**/ 	sÌ,		sÌz				/*n/a*/	)
@@ -144,6 +144,11 @@ extern	unsigned short 	subcase;
 	#define	dBUG_XL1
 #endif
 
+#ifdef DEBUG_SvCOMMIT_L3
+    #define	dBUGmx( $depth, $mkIn, $mkOut )		_print_mx( $depth, $mkIn, $mkOut );
+#else
+    #define	dBUGmx( $depth, $mkIn, $mkOut )
+#endif
 																									
 #define	XLOAD( dºq, sÌ, byte$, sºcube, dºcube )							p_ = sºcube +sÌ;						dBUG_XLOAD( byte$, dºcube, dºq,	sºcube, sÌ	);	\
 	while( byte$ >7 ){ *( (ui64*)	dºq ) = *( (ui64*)	p_ ); dBUG_XL8		dºq +=8;  	p_+=8;  		byte$-=8;	}	\
@@ -266,15 +271,14 @@ extern	unsigned short 	subcase;
 
 
 
-#ifdef DEBUG_SvCOMMIT_L3		//	paranoid integrity checks which are silent until there's a problem
-	#define dBUGmx( $depth, $mkIn, $mkOut )		_print_mx( $depth, $mkIn, $mkOut );
-	#define dBUGrackCALL($FRAG_LEV)					if( ixM		==	0xFF			){						printf("\n!	_sv_commit(%d):	nothing to commit\n",									$FRAG_LEV);	return;	}\
-		STRLEN	CS_;									if( Aº    	!=	AvARRAY( avICE )	){ Aº=AvARRAY( avICE );	printf( "\r!	_sv_commit(%d): 	(SV**) \"Aº)\" was out of sync with *AvARRAY( avICE )!\n",	$FRAG_LEV);	}\
+#ifdef DEBUG_SvCOMMIT_ARCHXX		//	paranoid integrity checks which are silent until there's a problem
+	//CS is altered by epigen by design.  Enforcing constancy will break it.
+	#define dBUGrackCALL($FRAG_LEV)					if( ixM		==	0xFF		){					printf("\n!	_sv_commit(%d):	nothing to commit\n",									$FRAG_LEV);	return;	}\
+		STRLEN	CS_;									if( Aº  !=	AvARRAY( avICE )	){ Aº=AvARRAY( avICE );	printf( "\r!	_sv_commit(%d): 	(SV**) \"Aº)\" was out of sync with *AvARRAY( avICE )!\n",	$FRAG_LEV);	}\
 		SV*		sv_ 		= *(Aº +iC);					if( &*sv   	!=	&*sv_		){ sv= sv_;			printf( "\r!	_sv_commit(%d): 	(SV*) \"sv\" was out of sync with *( AvARRAY( avICE ) +iC )!\n",	$FRAG_LEV);	}\
 		ui08*	cube_	= SvPVbyte( sv, CS_ );		 	if( cube		==	NULL		){ cube=cube_;		printf("\n!	_sv_commit(%d):	(unsigned char*) cube was NULL!\n",						$FRAG_LEV);	}\
 												else	if( &*cube	!=	&*cube_		){ cube=cube_;		printf( "\r!	_sv_commit(%d): 	(char *) \"cube\" was out of sync with SvPVbyte( ... )! \n",		$FRAG_LEV);	}\
 													if( CS    		!=	CS_			){ CS=CS_; 			printf( "\r!	_sv_commit(%d): 	(STRLEN) \"CS\" was out of sync with SvPVbyte( ... )!\n",		$FRAG_LEV);	}
 #else
-	#define dBUGmx( $depth, $mkIn, $mkOut )
 	#define dBUGrackCALL($FRAG_LEV)
 #endif

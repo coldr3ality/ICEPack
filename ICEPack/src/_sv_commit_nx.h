@@ -18,14 +18,21 @@ extern	size_t	avdbuginx_dmarkcase;
 extern	unsigned short 	subcase;
 #endif
 
-#ifdef DEBUG_SvCOMMIT_L1X	// process audit
+#if defined( DEBUG_SvCOMMIT_L1) || defined( DEBUG_SvCOMMIT_L1X )	// process audit
+	#define dBUG_NX0	{	cS =sprintf( aString, "\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	 oCS: %-3lld bytes\n",		\
+																 iCI, icI,	iC, icO,			 oCS				);	\
+							cS+=sprintf( aString +cS,	"\t\x9Fsub NX0	 matrix: %5d..%-5d \10 \10	CS/\xEA: %3lld/%-3lld\n",	\
+																 ixM, izM,				CS, CSΩ				);	\
+							dBUG_0A( aString );	\
+							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase);					\
+						}
 	#define dBUG_NX1	/*	pre_q		= O[ inM	]	- O[ ixM ];		/* pre-op mod range q-len	*/	\
 						/*	hp_c		=	zc		-	icO;			/* high passthrough cycla	*/	\
 						/*	pre_xc		= I[	ixH-1 ]	-	I[	ixM	];	/* pre-op mod range cycla				(simplex ver., unaware of cube boundaries)	*/	\
 						/*	rel_c		=	post_xc	-		pre_xc;	/* pre-to-post mod range size difference	(simplex... just here for learning purposes)	*/	\
 						/*	postΩ_xc	=	izM		-		ocª;		/*	#5 passes but #13 doesn't (can't handle mutex wrapping) 		*/					\
-						{cS =sprintf( aString, "\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	 pre_xc: %3d	\10	 pre\xEA_xc: %3d	\10	 pre_q: %3d	\10	 pre\xEA_q: %3d	\10	oCS: %-3lld bytes\n",	\
-													tcª,			 iCI, icI,	iC, icO,			 pre_xc,			preΩ_xc,				 pre_q,			 preΩ_q,				oCS				);	\
+						{	cS =sprintf( aString, "\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	 pre_xc: %3d	\10	 pre\xEA_xc: %3d	\10	 pre_q: %3d	\10	 pre\xEA_q: %3d	\10	oCS: %-3lld bytes\n",	\
+																 iCI, icI,	iC, icO,			 pre_xc,			preΩ_xc,				 pre_q,			 preΩ_q,				oCS				);	\
 							cS+=sprintf( aString +cS,	"\t\x9Fsub NX1	 matrix: %5d..%-5d \10 \10	post_xc: %3d	\10	post\xEA_xc: %3d	\10	post_q: %3d	\10	post\xEA_q: %3d	\10	CS/\xEA: %3lld/%-3lld\n",	\
 																 ixM, izM,				post_xc,			postΩ_xc,			post_q,			postΩ_q,				CS, CSΩ			);	\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	  rel_c: %3d	\10	  rel\xEA_c: %3d	\10	 rel_q: %3d	\10	 rel\xEA_q: %3d	\n",						\
@@ -34,11 +41,11 @@ extern	unsigned short 	subcase;
 																ocª,			xcª,			   hp_c,			  lpΩ_q,				  hp_q								);	\
 							cS+=sprintf( aString +cS,		"			zc\xEA: %3d\n",	zcΩ );	\
 							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase);	\
-							}
+						}
 
 	#define dBUG_NX2L	/*	hpΩ_c	=		xc		-	I[	ixΩ	];	*/	\
-						{cS =sprintf( aString,"\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	 pre_xc: %3d	\10	 hp\xEA_c: %3d	\10	\10	 CSI/CS: %3lld/%-3lld  bytes  \n",	\
-													tcª,			 iCI, icI,	iC, icO,			pre_xc,			 hpΩ_c,					 CSI,		CS				);	\
+						{	cS =sprintf( aString,"\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	 pre_xc: %3d	\10	 hp\xEA_c: %3d	\10	\10	 CSI/CS: %3lld/%-3lld  bytes  \n",	\
+																iCI, icI,	iC, icO,			pre_xc,			 hpΩ_c,					 CSI,		CS				);	\
 							cS+=sprintf( aString +cS,	"\t\x9Fsub NX2L	 matrix: %5d..%-5d	\10	\10	post_xc: %3d			\10	\10	\10	\10	\10	CS\xA7/CS\xEA: %3d/%-3lld bytes\n", \
 																 ixM, izM,				post_xc,									Oª[ ixΩ],	CSΩ	);	\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	  rel_c: %3d	\10	rel\xEA_c: %3d	\10	\10	    oCS: %3d \n",	\
@@ -52,13 +59,13 @@ extern	unsigned short 	subcase;
 							cS+=sprintf( aString +cS,					"						  hp\xA7_q: %3d	hp\xEA_q: %3d	\n",		\
 																						  hpº_q,			hpΩ_q			);		\
 							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase); \
-							}
+						}
 
 
 	#define dBUG_NX2H	/*	hpΩ_c	=		xc		-	I[	ixΩ	];	*/	\
 						/*	preΩ_q	=	O[	inM	]	-	O[	ixM	];	*/	\
-						{cS =sprintf( aString,"\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	 pre_xc: %3d	\10	  pre_q: %3d	\10	\10	 CS: %-3d bytes	\10	oCS: %-3lld bytes	( alt CS\xEA: %-3lld )\n",	\
-													tcª,			 iCI, icI,	iC, icO,			pre_xc,			  pre_q,				 CS,					oCS,			CSⁿ	);	\
+						{	cS =sprintf( aString,"\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	 pre_xc: %3d	\10	  pre_q: %3d	\10	\10	 CS: %-3d bytes	\10	oCS: %-3lld bytes	( alt CS\xEA: %-3lld )\n",	\
+																iCI, icI,	iC, icO,			pre_xc,			  pre_q,				 CS,					oCS,			CSⁿ	);	\
 							cS+=sprintf( aString +cS,	"\t\x9Fsub NX2H	 matrix: %5d..%-5d \10 \10	post_xc: %3d	\10	post_q: %3d	\10	\10	CS\xEA: %-3d bytes	CSI: %-3lld bytes\n\t",	\
 																 ixM, izM,					post_xc,		post_q,				CSΩ,				CSI				);	\
 							cS+=sprintf( aString +cS,						"					  rel_c: %3d	\10	 rel_q: %3d\n",		\
@@ -69,8 +76,8 @@ extern	unsigned short 	subcase;
 																ocª, 			 xcª,			  hpΩ_c,			 hpΩ_q			);	\
 							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase); \
 							}
-	#define dBUG_NX2M {	cS =sprintf( aString,"\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	 pre\xEA_xc: %3d	 pre\xEA_q: %3d		\10	\10		 CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
-														tcª,		 iCI, icI,	iC, icO,			icO, 			preΩ_q,							 CS,				oCS	);				\
+	#define dBUG_NX2M 	{	cS =sprintf( aString,"\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	 pre\xEA_xc: %3d	 pre\xEA_q: %3d		\10	\10		 CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
+																 iCI, icI,	iC, icO,			icO, 			preΩ_q,							 CS,				oCS	);				\
 							cS+=sprintf( aString +cS, "\t\x9Fsub NX2M	 matrix: %5d..%-5d \10 \10 	post\xEA_xc: %3d	post\xEA_q: %3d	hp\xEA_c: %-3d	CSI: %-3d bytes\n",		\
 																 ixM, izM,				postΩ_xc,		postΩ_q,			hpΩ_c,			Oª[ixΩ]				);	\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	  rel\xEA_c: %3d	 rel\xEA_q: %3d	 hp_q: %3d	\10	CS\xEA: %-3lld bytes\n",			\
@@ -78,10 +85,11 @@ extern	unsigned short 	subcase;
 							cS+=sprintf( aString +cS,		"			oc\xA6/xc\xA6: %5d/%-5d					\10	\10	\10	\10	hp\xEA_i: %3d	\n\n",			\
 																ocª,			 xcª,											hpΩ_i					);	\
 							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase); \
-							}
-	#define dBUG_NX3	{cS =sprintf( aString,"\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	 pre\xA7_xc: %3d	  pre1_xc: %3d \10 \10	  pre\xEA_xc: %3d \10 \10	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
-													tcª,			 iCI, icI,	iC, icO,			 preº_xc,			  pre¹_xc,				  preΩ_xc,				CS,				oCS	);				\
-						cS+=sprintf( aString +cS,	"\t\x9Fsub NX3-%c%c%c\t matrix: %5d..%-5d \10 \10	post\xA7_xc: %3d	 post1_xc: %3d \10 \10	 post\xEA_xc: %3d \10 \10	CSI/1/Z: %2lld/%2lld/%2lld bytes\n", \
+						}
+	#define dBUG_NX3	{	cS =sprintf( aString,"\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	 pre\xA7_xc: %3d	  pre1_xc: %3d \10 \10	  pre\xEA_xc: %3d \10 \10	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
+																iCI, icI,	iC, icO,			 preº_xc,			  pre¹_xc,				  preΩ_xc,				CS,				oCS	);				\
+							cS+=sprintf( aString +cS,					\
+										"	\x9Fsub NX3-%c%c%c	 matrix: %5d..%-5d \10 \10	post\xA7_xc: %3d	 post1_xc: %3d \10 \10	 post\xEA_xc: %3d \10 \10	CSI/1/Z: %2lld/%2lld/%2lld bytes\n", \
 		64+(	subcase&7), 64+( (subcase>>3)&7), 64+( (subcase>>9)&7), 		 ixM, izM,				postº_xc,			 post¹_xc,			 postΩ_xc,				CSI,	CS¹, CSΩ	);	\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	  rel\xA7_c: %3d	   rel1_c: %3d \10 \10	   rel\xEA_c: %3d\n",		\
 																oc,			 xc,			  zcº-zc,			   rel¹_c,				   relΩ_c		);			\
@@ -97,15 +105,15 @@ extern	unsigned short 	subcase;
 																										    hp¹_o		);								\
 							cS+=sprintf( aString +cS,		"	ix\xA7/iz\xA7: %d/%d	ix1/iz1: %d/%d	ix\xEA/iz\xEA: %d/%d\n\n",	\
 														ixº, izº, ix¹, iz¹, ixΩ, izΩ );	\
-							\
-							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase); \
-							}
+							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase);	\
+						}
 
 	#define dBUG_DΩ_VERBOMETRY 	preΩ_q = O[ inM ] - O[ ixΩ ];
 	#define dBUG_EΩ_VERBOMETRY 	preΩ_q = preΩ_c = postΩ_c = postΩ_q=0;	relΩ_c	=	zcΩ-zc;
-	#define dBUG_NX4 { cS =sprintf( aString,"\n_sv_commit_nx(%3d):	  locus : %3d.%d..%d.%-3d	 pre\xA7_xc: %3d	\10	  pre1_xc: %3d	\10	  pre\xFD_xc: %3d \10	  pre\xEA_xc: %3d	\10	\10	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
-													tcª,			 iCI, icI,	iC, icO,			preº_xc,			 	 pre¹_xc,				  pre²_xc,				  preΩ_xc,				CS,				oCS	);				\
-						cS+=sprintf( aString +cS,	"\t\x9Fsub NX%3d-%c%c%c%c\t  matrix: %5d..%-5d	post\xA7_xc: %3d	\10	 post1_xc: %3d	\10	 post\xFD_xc: %3d \10	 post\xEA_xc: %3d	\10	\10	CSI/1/Y/Z: %2lld/%2lld/%2lld/%2lld bytes\n", \
+	#define dBUG_NX4	{	cS =sprintf( aString,"\n_sv_commit_nx():	  locus : %3d.%d..%d.%-3d	 pre\xA7_xc: %3d	\10	  pre1_xc: %3d	\10	  pre\xFD_xc: %3d \10	  pre\xEA_xc: %3d	\10	\10	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
+																 iCI, icI,	iC, icO,			preº_xc,			 	 pre¹_xc,				  pre²_xc,				  preΩ_xc,				CS,				oCS	);				\
+							cS+=sprintf( aString +cS,					\
+									"	\x9Fsub NX%3d-%c%c%c%c	  matrix: %5d..%-5d	post\xA7_xc: %3d	\10	 post1_xc: %3d	\10	 post\xFD_xc: %3d \10	 post\xEA_xc: %3d	\10	\10	CSI/1/Y/Z: %2lld/%2lld/%2lld/%2lld bytes\n", \
 						nCª+4, 64+( subcase&7),	64+( (subcase>>3)&7),		\
 							64+( (subcase>>6)&7),	64+( (subcase>>9)&7), ixM, izM,				postº_xc,				 post¹_xc,			 post²_xc,			 postΩ_xc,				CSI,	CS¹, CS², CSΩ	);	\
 							cS+=sprintf( aString +cS,		"			iCI..iC\xA6: %5d..%-5d	\10	  rel\xA7_c: %3d	\10	   rel1_c: %3d	\10	\10	   rel\xFD_c: %3d \10	   rel\xEA_c: %3d	\n",		\
@@ -128,8 +136,16 @@ extern	unsigned short 	subcase;
 							}
 #else
 	#ifdef	dBUG_SvCOMMIT_L1	
-	#define dBUG_NX1 { cS =sprintf( aString, "\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	\10	oCS: %-3lld bytes\n",	\
-													tcª,			 iCI, icI,	iC, icO,			oCS				);	\
+	#define dBUG_NX0	{	cS =sprintf( aString, "\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	 oCS: %-3lld bytes\n",		\
+																 iCI, icI,	iC, icO,			 oCS				);	\
+							cS+=sprintf( aString +cS,	"\t\x9Fsub NX0	 matrix: %5d..%-5d \10 \10	CS/\xEA: %3lld/%-3lld\n",	\
+																 ixM, izM,				CS, CSΩ				);	\
+							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase);									\
+							printf("\n dBUG_NX0 v2\n");\
+						}
+
+	#define dBUG_NX1 	{	cS =sprintf( aString, "\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	\10	oCS: %-3lld bytes\n",	\
+																 iCI, icI,	iC, icO,			oCS				);	\
 							cS+=sprintf( aString +cS,	"\t\x9Fsub NX1	 matrix: %5d..%-5d	\10	\10	CS/\xEA: %3lld/%-3lld\n",	\
 																 ixM, izM,				CS, CSΩ			);	\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	\n",					\
@@ -139,8 +155,8 @@ extern	unsigned short 	subcase;
 							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase);					\
 							}
 
-	#define dBUG_NX2L { cS =sprintf( aString,"\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	\10	 CSI/CS: %3lld/%-3lld  bytes  \n",	\
-													tcª,			 iCI, icI,	iC, icO			 CSI,		CS				);	\
+	#define dBUG_NX2L	{	cS =sprintf( aString,"\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	\10	 CSI/CS: %3lld/%-3lld  bytes  \n",	\
+																 iCI, icI,	iC, icO			 CSI,		CS				);	\
 							cS+=sprintf( aString +cS,	"\t\x9Fsub NX2L	 matrix: %5d..%-5d	\10	\10	CS\xA7/CS\xEA: %3lld/%-3lld bytes\n", \
 																 ixM, izM					Oª[ ixΩ],	CSΩ	);	\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	    oCS: %3d \n",	\
@@ -151,8 +167,8 @@ extern	unsigned short 	subcase;
 							}
 
 
-	#define dBUG_NX2H { cS =sprintf( aString,"\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d		 CS: %-3lld bytes	\10	oCS: %-3lld bytes	( alt CS\xEA: %-3lld )\n",	\
-													tcª,			 iCI, icI,	iC, icO,			 CS,					oCS,			CSⁿ	);	\
+	#define dBUG_NX2H	{	cS =sprintf( aString,"\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d		 CS: %-3lld bytes	\10	oCS: %-3lld bytes	( alt CS\xEA: %-3lld )\n",	\
+																 iCI, icI,	iC, icO,			 CS,					oCS,			CSⁿ	);	\
 							cS+=sprintf( aString +cS,	"\t\x9Fsub NX2H	 matrix: %5d..%-5d \10 \10	 CS\xEA: %-3lld bytes	CSI: %-3lld bytes\n\t",	\
 																 ixM, izM,				CSΩ,				CSI				);	\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	\n",		\
@@ -161,8 +177,8 @@ extern	unsigned short 	subcase;
 																ocª, 			 xcª			);		\
 							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase);					\
 							}
-	#define dBUG_NX2M { cS =sprintf( aString,"\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
-														tcª,		 iCI, icI,	iC, icO,			CS,				oCS	);				\
+	#define dBUG_NX2M	{	cS =sprintf( aString,"\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
+																 iCI, icI,	iC, icO,			CS,				oCS	);				\
 							cS+=sprintf( aString +cS, "\t\x9Fsub NX2M	 matrix: %5d..%-5d \10 \10 	\n",		\
 																 ixM, izM					);		\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	CS\xEA: %-3d bytes	\n",			\
@@ -171,9 +187,10 @@ extern	unsigned short 	subcase;
 																ocª,			 xcª			);		\
 							AvDBUG_RESERVATION( aString, cS, avdbuginx_dmarkcase); 					\
 							}
-	#define dBUG_NX3 { cS =sprintf( aString,"\n_sv_commit_nx(%3d):	 locus : %3d.%d..%d.%-3d	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
-													tcª,			 iCI, icI,	iC, icO,			CS,				oCS	);				\
-						cS+=sprintf( aString +cS,	"\t\x9Fsub NX3-%c%c%c\t matrix: %5d..%-5d \10 \10	CSI/1/Z: %2lld/%2lld/%2lld bytes\n", \
+	#define dBUG_NX3	{	cS =sprintf( aString,"\n_sv_commit_nx():	 locus : %3d.%d..%d.%-3d	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
+																 iCI, icI,	iC, icO,			CS,				oCS	);				\
+							cS+=sprintf( aString +cS,					\
+										"	\x9Fsub NX3-%c%c%c	 matrix: %5d..%-5d \10 \10	CSI/1/Z: %2lld/%2lld/%2lld bytes\n", \
 		64+(	subcase&7), 64+( (subcase>>3)&7), 64+( (subcase>>9)&7), 		 ixM, izM,				CSI,	CS¹, CSΩ	);	\
 							cS+=sprintf( aString +cS,		"			oc /xc : %5d/%-5d	\10	\10	\n",		\
 																oc,			 xc			);		\
@@ -186,9 +203,10 @@ extern	unsigned short 	subcase;
 
 	#define dBUG_DΩ_VERBOMETRY 	preΩ_q = O[ inM ] - O[ ixΩ ];
 	#define dBUG_EΩ_VERBOMETRY 	preΩ_q = preΩ_c = postΩ_c = postΩ_q=0;	relΩ_c	=	zcΩ-zc;
-	#define dBUG_NX4 {cS =sprintf( aString,"\n_sv_commit_nx(%3d):	  locus : %3d.%d..%d.%-3d	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
-													tcª,			 iCI, icI,	iC, icO,			CS,				oCS	);				\
-						cS+=sprintf( aString +cS,	"\t\x9Fsub NX%3d-%c%c%c%c\t  matrix: %5d..%-5d	CSI/1/Y/Z: %2lld/%2lld/%2lld/%2lld bytes\n", \
+	#define dBUG_NX4	{	cS =sprintf( aString,"\n_sv_commit_nx():	  locus : %3d.%d..%d.%-3d	CS: %-3lld bytes	oCS: %-3lld bytes\n",	\
+																 iCI, icI,	iC, icO,			CS,				oCS	);				\
+							cS+=sprintf( aString +cS,					\
+									"	\x9Fsub NX%3d-%c%c%c%c	  matrix: %5d..%-5d	CSI/1/Y/Z: %2lld/%2lld/%2lld/%2lld bytes\n", \
 						nCª+4, 64+( subcase&7),	64+( (subcase>>3)&7),		\
 							64+( (subcase>>6)&7),	64+( (subcase>>9)&7), ixM, izM,				CSI,	CS¹, CS², CSΩ	);	\
 							cS+=sprintf( aString +cS,		"			iCI..iC\xA6: %5d..%-5d	\10	\n",		\
@@ -204,13 +222,15 @@ extern	unsigned short 	subcase;
 
 	#else
 		#ifdef DEBUG_SvCOMMIT_L1F
-			#define dBUG_NX1	cS=sprintf( aString, "N1 \r");		AvDBUG_PUSH( aString, cS );
-			#define dBUG_NX2L	cS=sprintf( aString, "NL \r");	AvDBUG_PUSH( aString, cS );
-			#define dBUG_NX2H	cS=sprintf( aString, "NH \r");	AvDBUG_PUSH( aString, cS );
-			#define dBUG_NX2M	cS=sprintf( aString, "NM \r");	AvDBUG_PUSH( aString, cS );
-			#define dBUG_NX3	cS=sprintf( aString, "N3 \r");		AvDBUG_PUSH( aString, cS );
-			#define dBUG_NX4	cS=sprintf( aString, "N4 \r");		AvDBUG_PUSH( aString, cS );
+			#define dBUG_NX0	cS=sprintf( aString, "Nx0 \n");		AvDBUG_PUSH( aString, cS );	printf("\n dBUG_NX0 v3\n");\
+			#define dBUG_NX1	cS=sprintf( aString, "Nx1 \n");		AvDBUG_PUSH( aString, cS );
+			#define dBUG_NX2L	cS=sprintf( aString, "Nx2L \n");		AvDBUG_PUSH( aString, cS );
+			#define dBUG_NX2H	cS=sprintf( aString, "Nx2H \n");		AvDBUG_PUSH( aString, cS );
+			#define dBUG_NX2M	cS=sprintf( aString, "Nx2M \n");		AvDBUG_PUSH( aString, cS );
+			#define dBUG_NX3	cS=sprintf( aString, "Nx3 \n");		AvDBUG_PUSH( aString, cS );
+			#define dBUG_NX4	cS=sprintf( aString, "Nx4 \n");		AvDBUG_PUSH( aString, cS );
 		#else
+			#define dBUG_NX0
 			#define dBUG_NX1
 			#define dBUG_NX2L
 			#define dBUG_NX2H

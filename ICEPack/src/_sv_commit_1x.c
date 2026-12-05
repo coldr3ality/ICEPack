@@ -75,7 +75,7 @@ Claude Haiku 4.5:
 #include	"_sv_commit.h"
 #include	"_sv_commit_1x.h"
 #include	"_AvSEQ.h"
-#include	"SwCASE.h"	
+#include	"SwCASE.h"
 #include	"access_extern.h"
 
 void _sv_commit_1x( ){	//printf("\n_sv_commit_1x()\n");
@@ -132,10 +132,18 @@ void _sv_commit_1x( ){	//printf("\n_sv_commit_1x()\n");
 	if(		/*****	ƒsub 1X0   	*****/	tcª< 0	)		{ /* One cube is annihilated.			*/			dBUGrackCALL(	0 );
 	/*	mark element iC for deletion		*/																dBUGmx( xcª+4, ocª, ocª );
 		//get entire length of  cube # iC and  add it to the negative phase of cyclum 0 in cube iC +1
+		printAvDBUG();
+		extern AV* avICE_;
+		SV* iceB4	= newRV_inc( (SV*) avICE_ );
+		SV* dump	= toHex( iceB4 );
+		print_rvAv( dump );																				dBUG_1X0;
+
+
 		if( iC==zC ){																				/*	printf("\n\x9Fsub 1X0-Z iC#%lld		in %s line %d \n", iC, __FILE__, __LINE__ );	*/
 			oCS =CS = CSΩ =16;									/*	++iC; */	AvCUT1( iC );
 			zcΩ = -1;							svΩ=NULL;	cubeΩ =	nube;
 		}else{																						printf("\n\x9Fsub 1X0 iC#%lld		in %s line %d \n", iC, __FILE__, __LINE__ );
+
 			oCS += CS -	16;					
 			ui64			Ac	= 	*Edge(	cube );			svΩ = *(Aº+	++iC );	AvCUT1B4( iC );
 			oc =			ocª	= 0;			cube = SvPVbyte(	svΩ,	CS );
@@ -579,4 +587,4 @@ void _sv_commit_1x( ){	//printf("\n_sv_commit_1x()\n");
 //	if( xcª -ixº <1 ||trace){ trace=1;	printf( "\r	%s() exit	%s line %d\n", __FUNCTION__, __FILE__, __LINE__ ); }
 	}
 
-/* **	***	***	MEXICAN FIESTA	***	***	***	***	*** 	***	***	***	***	***	***	***	***	***	***/
+/* **	***	***	MEXICAN FIESTA	***	***	***	***	*** 	***	***	***	***	***	***	***	***	***	*** ***	**/

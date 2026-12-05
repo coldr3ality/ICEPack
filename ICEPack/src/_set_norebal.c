@@ -15,7 +15,7 @@ void	_set_norebal(){
 	ui64						x	= ARG0;				za =	AvFILLp(	avArg);	if( za ==-1){	/*	no args */	return;	}
 	_start:			zzC=(	zC	= AvFILLp(	avICE ) )-1;					if( zC ==-1){	a=E_=0;	AvICExt( x, pq, pk, buf, E_, avArg, a, za );	return;	}
 	ui64				nC = 	zC+1,					lo=0, hi=nC;		//	if( za >=247 ){	printf("!	%s: too many arguments for non-rebalancing variant (%lld > 246 )\n", __FUNCTION__, za);	return;	}
-	ixM=0xFF;			/*	^ value to reset upper boundary (hi) to	*/									
+	INIT_MxRACK(64);		/*	^ value to reset upper boundary (hi) to	*/									
 	INIT_AvCOMMIT;						cube	=	SvPVbyte_nolen(	*Aº );	// so, x is probably not in cube 0, but we handle it now to eliminate a special case within INTRaLOC, which is a search entrance.
  if( 	/*	x not in cube 0	*/	x > *Edge(	cube	) ){							iC= hi>>1;
    do	{_search:				sv=*( Aº+	iC );	cube	=	SvPVbyte_nolen(	sv );				
@@ -37,7 +37,7 @@ void	_set_norebal(){
 		}else					{	Op3;  cubeΩ	=	SvPVbyte_nolen( *( Aº +	iC-1) );							_epiloc:
 								MxINIT;												INTERLOC_1X;		_co_epiloc:
 																					CoEPILOC( );
-																					EPIGEN_1X(	u, v );
+																					EPIGEN_1X(	u, v, $void);
 								if( dsc || rSeqIns[0] || rSeqCut[0] )  						_av_commit();	return;
 								}
 	}else if(					x <	*Edge(	cube	) ){	iC=(( hi	= iC )+lo	)>>1;  if(	iC==hi ){	INTRaLOC;	goto	_loca; 	}
@@ -51,7 +51,7 @@ void	_set_norebal(){
 				long long int	d = E[u] -B[u] -x;
 /*	_+_		*/	if(			d >1	){	Op6;	E[v]=E[u];			A[ v ] = d -1;	B[ v ] = B[ u ];		vMOD;	O[ v+1 ]=O[ v ];	
 					 ++	xcª;					E[u]=x+1;			A[ u ] -= d;	B[ u ] = 1;		uNEW;	O[ v ]=O[ u ];		I[ v ] = I[ u ];	L[ v ]=0;
-					//	xcª_HARD_OVERRUN_PROTECT;	
+						xcª_HARD_RESET( 255, $void);	
 
 /*	_+=		*/	}else if(		d==1 ){	Op7;				    --	A[ u ];	   ++	B[ u ];			uMOD;/* ^mono-scalar version doesn't require "O[v]=O[u]" */		/*		in fact it might be better just to add a conditional to test: " if( RW[ ixH ] >ok ) O[ ixH ]=O[ izM ]; ", retroactively updating this when necessary */
 /*	===		*/	}else{ ++	hit;			Op8;												
@@ -105,4 +105,4 @@ U+8304
 */
 
 
-/*	cat	cat cat cat	cat	*/
+/*	cat	cat cat cat	cat cat	*/

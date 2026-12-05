@@ -1,5 +1,8 @@
+struct	EaCx { ui64 ª, º, ⁿ;	char loc;	};
+
 extern	bool	trace;
 extern	void	_av_commit(),
+			_ctx_commit(),
 			_sv_commit_1x(),
 			_sv_commit_nx(),
 			_print_mx(		unsigned char mx_max, short ix¹, short izΩ ),
@@ -9,7 +12,10 @@ extern	void	_av_commit(),
 			__init_mx(),
 			deIce_vEI(), deIce_vKE(), deIce_vKI(), deIce_vKEI(), deIce_vKEI2(),
 			reIce_uO(	ui16 u, ui16 v ),
-			reIce_uOx(	ui16 u, ui16 v );
+			reIce_uOx(	ui16 u, ui16 v ),
+			print_rvAv();
+extern SV *	toHex();
+
 
 extern AV	*	avDBUG;	
 extern AV	*	avRdx;		extern bool	bal_iC;
@@ -19,7 +25,7 @@ extern SV	**	Aº,
 			**	src,
 			**	dst,
 			*	svA,					/*	general purpose scratch SV								*/
-			*	svΩ,	 				/*	SV containing right-hand cube data	(upper fragment)		*/
+			*	svΩ, 				/*	SV containing right-hand cube data	(upper fragment)		*/
 			*	sv,					/*	SV containing pre-commit cube data	(original pre-op cube)	*/
 			*	sv0,					/*	SV containing left-hand cube data		(lower fragment)		*/
 			*	_sv_;				/*	const SV which points to const char* "nube"					*/
