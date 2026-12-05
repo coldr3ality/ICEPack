@@ -46,8 +46,8 @@ use Time::HiRes qw(gettimeofday tv_interval);
 my @avOut=();	my @precursors;	my @unset_precursors;
 my $msec0=gettimeofday; my $msec1=$msec0;
 my	( $min, $max, $nTests,	$nSamps,	$saturation	);
-my	( $window,	$Ct,		$Tsub,		$Tsub_,		$T,		$T_,	$T_stall,	$fpp,	$scale,	$scale100,	$min,	$max,	$nTx100,	$maxZ,	$pass,	$fail,	$perSec, $msec2)=
-	( 0,			0,		0,			0,			0,		-1,	0,		0,		1,		100,			0,		0,		1,		0,		0,		0		);
+my	( $window,	$Ct,		$Tsub,		$Tsub_,		$T,		$T_,	$T_stall,	$fpp,	$scale,	$scale100,	$nTx100,	$maxZ,	$pass,	$fail,	$perSec, $msec2)=
+	( 0,			0,		0,			0,			0,		-1,	0,		0,		1,		100,			1,		0,		0,		0		);
 my	$format=sprintf("%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%X..%X\r", 37, 0, 37, 37, 37, 37, 0, 37, 0, 0);
 
 sub progress(){
@@ -64,20 +64,306 @@ sub progress(){
 	$perSec =( $T + $Tsub ) /( $msec2-$msec0);
 	printf(	$format, ( $T + $Tsub ) /$nTx100,	37, $T, $fail, $perSec, $maxZ );
 	}
+my @xalloc0x7F_precursors=(
+	[ #10
+	0xDD,            0x1FF,  0x201,  0x25F,  0x2D3,  0x2F1,           undef,
+	0x2F6,           0x32B,  0x41E,  0x422,  0x4A6,  0x549,           0x590,  0x663,
+	0x66C..0x66D,    0x699,  0x6B9,  0x85C,  0x889,  0x8AC,           0x8B5,  0x8C5,
+	0xA24,           0xAAE,  0xAC9,  0xB7B,  0xBE6,  0xC2C,           0xCC7,  0xCE8,
+	0xCFB,           0xD29,  0xD90,  0xD9F,  0xDE0,  0xE7E,           0xECE,  0xF24,
+	0xFAA,           0x1061, 0x1118, 0x1156, 0x115B, 0x12FF..0x1300,  0x1342, 0x1356,
+	0x13F9,          0x157C, 0x159F, 0x15B3, 0x15EF, 0x1660,          undef,
+	0x16B4..0x16B5,  0x16F4, 0x16F7, 0x173A, 0x1759, 0x1847,          0x186F, undef,
+	0x18E6,          0x190A, 0x1916, 0x1952, 0x1A1C, 0x1A33,          0x1AE7, undef,
+	0x1C53,          0x1C93, 0x1CD4, 0x1D5B, 0x1EAF, 0x1EFA,          undef,
+	0x1F32,          0x1F55, undef,
+	], [    0x128B],        #hex
+	[ #1	OpVE incorrect A[u] calculation
+	0x113,  0x194,  0x1A4,  0x274,  0x369,  0x4D1,  0x4D8,  undef,
+	0x4F5,  0x559,  0x573,  0x5AB,  0x5AD,  0x67F,  undef,
+	0x696,  0x74C,  0x88D,  0x8AA,  0x8C0,  0x975,  undef,
+	0xA02,  0xB03,  0xB66,  0xB6D,  0xD3E,  0xD66,  0xDF5,  undef,
+	0xE34,  0xE79,  0xE7D,  0xEF5,  0xF2A,  0xF3E,  0xFE4,  undef,
+	0x1016, 0x1092, 0x10A9, 0x12F5, 0x1343, 0x1356, 0x13F5, 0x1426,
+	0x151D, 0x153C, 0x154E, 0x15F5, 0x164A, undef,
+	0x16F4, 0x1775, 0x17F5, 0x186D, 0x18D4, 0x1959, undef,
+	0x195F, 0x1988, 0x19B5, 0x1A73, 0x1A76, 0x1ACE, 0x1B79, undef,
+	0x1C1E, 0x1C44, 0x1C77, 0x1CBD, 0x1CEE, undef,
+	0x1CF7, 0x1D14, 0x1D56, 0x1DAF, 0x1E27, undef,
+	], [    0xE80], #hex
+	[ #2	needed to differentiate OpVE into OpVEu & OpVEv
+	0x4B,            0x11C,  0x14E,  0x1C5,           0x2BB,  0x2EA,  0x34C,  0x358,
+	0x3B0,           0x468,  0x47F,  0x4F0,           0x514,  0x54E,  0x563,  0x579,
+	0x5BD,           0x6AD,  0x77F,  0x7DF,           0x888,  0x971,  0xA2D,  0xA48,
+	0xAFF,           0xB0C,  0xB2C,  0xBDD,           0xBEC,  0xC23,  0xCAF,  undef,
+	0xCF0,           0xD7F,  0xDF7,  0xE4A,           0xED2,  0xF40,  0xF42,  undef,
+	0x1014,          0x1054, 0x1059, 0x10FF,          0x1160, 0x117F, 0x11CB, undef,
+	0x1290,          0x129E, 0x13F1, 0x144B..0x144C,  0x1467, 0x148A, undef,
+	0x14AA,          0x14B9, 0x14E8, 0x15B7,          0x167F, 0x16BF, 0x16FB, undef,
+	0x17EA,          0x18E1, 0x19FF, 0x1B73,          0x1B86, undef,
+	0x1BB7,          0x1BDA, 0x1C66, 0x1C79,          0x1CC4, 0x1D31, 0x1D51, 0x1E2D,
+	0x1EFF..0x1F00,  0x1F1C, 0x1F31, undef,
+	], [    0x1F3E],        #hex
+	[ #3
+	0x7C,   0x105,  0x267,  0x2FF,  0x36D,  undef,
+	0x393,  0x3D0,  0x3EF,  0x47F,  0x4F6,  0x570,  undef,
+	0x5A7,  0x5DD,  0x742,  0x747,  0x74D,  0x77A,  0xA0C,  0xA4C,
+	0xA67,  0xB4C,  0xC03,  0xCB6,  0xCC4,  0xD3D,  0xD57,  0xDFF,
+	0xE29,  0xE79,  0xE80,  0xE88,  0xF7F,  0xFB0,  undef,
+	0xFB2,  0x1016, 0x102E, 0x1071, 0x10E5, 0x1165, 0x1174, 0x11E4,
+	0x11FD, 0x1343, 0x13C2, 0x14D6, 0x14D8, 0x14EF, 0x1514, undef,
+	0x1602, 0x1612, 0x165B, 0x16AC, 0x17FC, 0x18FC, undef,
+	0x194A, 0x199E, 0x19BB, 0x1AA9, 0x1AB2, 0x1AF4, 0x1B10, undef,
+	0x1B18, 0x1B6C, 0x1C13, 0x1D00, 0x1D3F, 0x1DE4, 0x1E4B, undef,
+	0x1E78, 0x1F02, 0x1FB0, 0x1FE8, undef,
+	], [    0xE00], #hex
+	[ #4 no-rep	
+	0x2,    0x3A,   0xB7,   0x109,  0x1DC,           0x228,  0x264,  0x2B8,
+	0x2E9,  0x3EC,  0x452,  0x492,  0x4A7,           0x4B5,  0x5BD,  0x60B,
+	0x640,  0x65A,  0x6FF,  0x73E,  0x7B1,           0x7C4,  0x926,  0x984,
+	0xA0D,  0xA3F,  0xAF0,  0xDB5,  0xDE4,           0xDED,  0xE45,  undef,
+	0xE59,  0xE91,  0xEB7,  0xF60,  0xFC5,           0x10CD, 0x1110, 0x1159,
+	0x11F4, 0x120D, 0x1236, 0x1266, 0x12B7,          0x131B, 0x134C, 0x1380,
+	0x1459, 0x14D0, 0x14EC, 0x14F4, 0x14FE..0x14FF,  0x1512, 0x152F, 0x15FF,
+	0x1638, 0x16C7, 0x1724, 0x1776, 0x177E,          0x17C5, 0x17F4, 0x18AA,
+	0x1932, 0x194F, 0x1A57, 0x1B14, 0x1B42,          0x1B85, 0x1B9E, 0x1BF1,
+	0x1C9A, 0x1CC1, 0x1CD3, 0x1DED, 0x1E35,          0x1E39, 0x1E70, 0x1E91,
+	0x1F0A, 0x1F37, 0x1F4A, undef,
+	], [    0x1511],        #hex
+	[ #5 revealed to me the true complexity of the correct toHash() algorithm 
+	0x10,   0xED,   0x1AD,  0x2BE,           0x2C1,         0x36E,  0x3FF,  0x45F,
+	0x507,  0x640,  0x649,  0x71D,           0x816..0x817,  undef,
+	0x979,  0x9E1,  0xABB,  0xB28,           0xB43,         0xB55,  undef,
+	0xB72,  0xBC4,  0xBD2,  0xBDA,           0xC0D,         0xCA5,  0xCC5,  undef,
+	0xD7F,  0xDC2,  0xE11,  0xE3D,           0xE76,         0xE94,  0xFA2,  0xFB7,
+	0xFD8,  0x1040, 0x1055, 0x107E..0x1080,  0x10B0,        0x1105, 0x112A, undef,
+	0x11FF, 0x1210, 0x123E, 0x1348,          0x1389,        0x13B8, 0x13CA, undef,
+	0x147F, 0x14C2, 0x1534, 0x15D7,          0x167F,        0x16BC, 0x1731, undef,
+	0x196E, 0x1997, 0x1AFF, 0x1BA4,          0x1BDF,        0x1CBF, 0x1D2B, undef,
+	0x1DC0, 0x1DC7, 0x1DF1, 0x1E17,          0x1E55,        0x1ECF, 0x1F31, undef,
+	0x1FA3, 0x1FE1, undef,
+	], [    0x109D],        #hex
+	[ #6 in the aftermath of rewriting toHash(), I was missing the assignment "x00º=x00¹;" in the 2nd loop, at:
+	 #	if( Bc >1){ ...    if (x00¹< x00º){ ... }else{   if (x00¹< x00ⁿ ){ ... }else			/*and here it is: */	 x00º=x00¹;	} }
+	0x34,   0x56,   0xC1,   0xF1,   0x104,  0x15E,  0x163,  0x193,
+	0x1DE,  0x2AC,  0x2BC,  0x2FB,  0x37F,  0x3C0,  0x3EE,  0x44D,
+	0x594,  0x5DD,  0x5F1,  0x6B3,  0x765,  0x773,  0x7F5,  undef,
+	0x813,  0x822,  0x84F,  0x85A,  0x89C,  0x91D,  0xA60,  0xBFF,
+	0xC3B,  0xC8C,  0xC98,  0xCBB,  0xD7F,  0xDED,  0xE53,  undef,
+	0xF92,  0xFD4,  0x10C8, 0x119F, 0x11BF, 0x12F8, 0x137D, 0x13C9..0x13CA,
+	0x13D0, 0x13FB, 0x1408, 0x1450, 0x145C, 0x1491, 0x15BB, 0x165C,
+	0x1670, 0x16F6, 0x172D, 0x1734, 0x17B4, 0x17C1, 0x17FD, 0x180C,
+	0x1817, 0x1858, 0x1A2F, 0x1A62, 0x1A73, 0x1B02, 0x1C84, 0x1C98,
+	0x1CCF, 0x1D5C, 0x1DFF, 0x1E17, undef,
+	0x1E46, 0x1F19, 0x1F87, 0x1FE2, undef,
+	], [    0x13B4],        #hex
+	[ #7  in _xalloc_ea, the return value for OpV3 & OpV4 was (E[0]-1) instead of (E[0]-B[0])
+	0x17F,  0x1D2,  0x213,  0x2C7,  0x3FC,  0x422,  0x450,  undef,
+	0x46D,  0x477,  0x4AC,  0x4FD,  0x57F,  0x5FD,  0x67F,  undef,
+	0x683,  0x685,  0x6C7,  0x6D2,  0x70C,  0x71E,  0x7C2,  undef,
+	0x80D,  0x857,  0x8EA,  0x90A,  0x95C,  0xA87,  0xA8B,  0xB38,
+	0xBFF,  0xC57,  0xCFF,  0xD36,  0xDE7,  0xE0A,  undef,
+	0xE58,  0xEF9,  0x107F, 0x109B, 0x10A6, 0x110B, 0x1121, undef,
+	0x1179, 0x1251, 0x1268, 0x12E2, 0x130F, 0x167F, undef,
+	0x170D, 0x173C, 0x1793, 0x18C4, 0x197F, 0x19F9, undef,
+	0x1A22, 0x1A61, 0x1B3F, 0x1B71, 0x1B7D, 0x1C15, 0x1C80, undef,
+	0x1D5B, 0x1DFC, 0x1E99, 0x1EA3, 0x1EB1, 0x1ECE, 0x1EF1, 0x1F2D,
+	0x1F83, 0x1FD2, undef,
+	], [    0x680], #hex
+
+	);
+
+sub test_xalloc0x7F_precursors{
 
 
+	my	( $ok,	$batch,	$ICE, 	$ICE_INIT, $ICE_PRE, @ICE, @ICE_INIT,	@ICE_PRE,	$args,   @args, @args_B4,	$oracle_post, $oracle_pre, $A0x7F, %oracle_init)=
+		( 0,		0		);		$ICE_INIT =bless( \@ICE_INIT, 'ICEPack');			$args= \@args;
+	my( $i, $x, $y, $kx, $vx, $ky, $vy, $vv, $x00, $y00);
 
-sub test_xalloc0x7(	$$$$$){
-		( $min, $max, $nTests, $nSamps,	$saturation				)=@_;
+	my	(@pre_args, @post_args,	$first, $last, $found, $R, $r,	$err, $retv_err,$encv_err, $sv_err, $miss, $extra );	my $pass=0;	my $fail=0;	my $audit;
+	my $max=$#xalloc0x7F_precursors>>1;	my $nTests=$max+1;
+	if(	0<=		$#_ ){	$audit=1;
+						if( $_[0] >$max || $_[0]< 0		){	$first=0;	print("\n!	invalid argument[s] to test_xalloc0x7F_precursors()\n");
+						}else{							$first=$_[0];	}
+		if( 1<=	$#_ ){	if( $_[1] >$max || $_[0]< $first	){	$last=$first;	print("\n!	invalid argument[s] to test_xalloc0x7F_precursors()\n");
+						}else{							$last=$_[1];	}
+		}else{			$audit=0;							$last=$max;
+			}
+	}else{				$audit=0;					$first=0;	$last=$max;	}
+	my $nRun=1+$last-$first;
+	print("\ntest_xalloc0x7F_precursors(...): running $nRun of $nTests test[s].\n\n");
+		$R=$last<<1;
+	for(	$r=$first<<1;  $r<=$R;  $r+=2 ){	printf("xalloc precursor #%-3d...", $r >>1);
+		my ($ranges, $args) =@xalloc0x7F_precursors[$r..$r+1];
+		@post_args=@$args;
+		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' or $#$args==-1){	printf("\nskipping undefined precursor #%-3d... ",	$r >>1 );	next;
+			}
+
+				$ICE=av2ICE(		$ranges );	@ICE_INIT=@$ICE;
+		if(	not	$ICE->addsUp() ){	printf("\n!	ICE data is is malformed \n", $r >>1 );	exit; }
+		@ICE_INIT=@$ICE;
+		$oracle_pre=ICEPack::toHash0x7F( $ICE );	#print("\n\n", Dumper( $oracle_pre ), "\n\n");
+
+		# test against oracle
+		$x=$$args[0];	$vv = $x &0x7F;		$x00 =	$x &0xFFFFFFFFFFFFFF80;
+					$kx = sprintf("%01X",	$x00 );
+		$$oracle_pre{	$kx }+=	$vv+1;	# the addend argument (_0) is zero-based, so 0 means 1, 1 means 2, etc.
+		$$oracle_pre{	$kx } =	0x7F	if $$oracle_pre{ $kx } >0x7F;
+			ICEPack::clearAvDBUG();
+			ICEPack::snapshot(		$ICE );
+		$y=	ICEPack::xalloc0x7F_1x(	$ICE,	$x );
+
+		# check overall structural integrity
+		if( not $ICE->addsUp() or exitCode() ){		++	$sv_err;		++$err;	}
+
+		# check return value against calculated $$oracle_pre{$kx} value for this call only
+			$vy=$y & 0x7F;		
+		if(	$vy !=	$$oracle_pre{	$kx } ){		++	$retv_err;	++$err;
+											$y00=$y &0xFFFFFFFFFFFFFF80;
+							$ky=sprintf('%01X',	$y00 );
+
+			printf("\n!	serial k/v 0x(%s|%X) of return value 0x%X	!= \$\$oracle_pre{ %s }: 0x%X	\n",
+							$ky,	$vy,				$y,		$kx, $$oracle_pre{ $kx }			);		++$retv_err;
+			}
+
+		#check all encoded values against all precalculated $$oracle+pre{$kx} values
+		$oracle_post=ICEPack::toHash0x7F( $ICE );		
+
+		foreach	$kx (  sort { hex($a) <=>hex($b) } keys %$oracle_pre )	{
+			if( not exists	$$oracle_post{ $kx }	)	{	print("\n!	missing key: \$\$oracle_post{ '$kx' }\n");
+											++	$miss;		++$err;
+			}elsif(		$$oracle_pre{ $kx } !=
+						$$oracle_post{ $kx }	)	{	printf("\n!	key %s:	pre/post subkey mismatch (0x%X	!= 0x%X)\n", $kx, $$oracle_pre{ $kx }, $$oracle_post{ $kx } );
+											++	$encv_err;	++$err;
+										}	}
+		foreach	$kx (  keys	%$oracle_post )	{
+			if( not exists	$$oracle_pre{ $kx } )		{	print("\n!	extra key: \$\$oracle_post{ '$kx' }\n");
+											++	$extra;		++$err;
+										}	}
+		if( $err ){	goto fail;	}
+
+	#	if( $miss >0 ){		goto fail;				}
+	#			print("\n\n",
+	#					"init:",						@{ ICEPack::toTextX(	$ICE_INIT	)	},
+	#					"post:",						@{ ICEPack::toTextX(	$ICE		)	},	"\n\n"	);
+		print("ok\n");
+	#	print("\n\n", @{ $ICE->toTextX() }, "\n\n"); 
+		}
+	return;
+	fail:		++$fail;								printf(" precursor %-3d failed	", $r >>1); print( scalar localtime(), "\n");
+			printAvDBUG();
+			$ICE_PRE=ICEPack::getSnapshot();			print("\n snapshot AV in Perl has $#$ICE_PRE+1 elements\n");
+				print("\n\n",
+						"pre:",						@{ ICEPack::toTextX(	$ICE_PRE	)	},
+						"post:",						@{ ICEPack::toTextX(	$ICE		)	},	"\n\n"	);
+			exit;
+	}
+
+sub test_xalloc0x7F(	$$$$){
+		( $min, $max, $nTests, $nSamps	)=@_;	my $nSampsX0_5 = $nSamps>>1;
 		( $window,	$Ct,			$Tsub,	$Tsub_,	$T,		$T_,	$T_stall,	$fpp,	$scale,	$scale100,	$nTx100,		$maxZ,	$pass,	$fail	)=
 		( $max -$min,	0,			0,		0,		$nTests,	-1,	0,		0,		1,		100,			$nTests*0.01,	0,		0,		0	);
 
-	my $nRandSet	= sqrt( ($window*$saturation<<0) ); 
-
+	my	( $ok,	$batch,	$ICE, 	$ICE_INIT, $ICE_PRE, @ICE, @ICE_INIT, @ICE_PRE,	$args,   @args, @args_B4,	$xalloc_args, $oracle_post, $oracle_pre, $A0x7F, %oracle_init, @keys)=
+		( 0,		0		);		$ICE_INIT =bless( \@ICE_INIT, 'ICEPack');		$args= \@args;
+	my $KS = int( $window/0x7F);
 	$format = sprintf("%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%X..%X\r", 37, $fpp, 37, 37, 37, 37, $fpp, 37, $min, $max);
+	my $sat1Ct = int(	0.33*$KS );	my $sat2Ct = int(	0.5*$KS );	my $sat3Ct = int(	0.66*$KS );
 
-	TEST: for( $T=0; $T< $nTests; ++$T ){
+	$msec0=$msec1=gettimeofday;
+	my( $i, $a, $x, $y, $kx, $vx, $ky, $vy, $vv, $x00, $y00, $err, $retv_err,$encv_err, $sv_err, $miss, $extra );
+		printf("\ngenerating NS 0x%X to %3f%c saturation (%d keys) in set of (%d)...\n", $window, 66, 37, $sat3Ct, $nSamps);
+
+	TEST: for( $T=0; $T< $nTests; ++$T ){			$Tsub_	=$T_	=-1;	$T_stall =4;		$err=$sv_err=$retv_err=$encv_err=$miss=$extra=0;
+		$ICE=bless( [], 'ICEPack' );	$Ct =0;		$Tsub			=$batch =0;	$fpp=0;	$scale100 =( $scale =10**++$fpp )*100;
+
+#		printf("\ngenerate NS 0x%X to %3f%c saturation (%d keys) in set of (%d)...", $window, 66, 37, $sat3Ct, $nSamps);
+		while(1){	++$batch;	$args=[];
+			for( my $t =$nSamps; $t >0;  --$t ){ 	++$t if insortUV( $args,	int( rand( $window ) ) +$min );		}
+			$Ct += $nSamps -	ICEPack::set(		$ICE,	$args );
+			last if $Ct >=$sat3Ct ;
+			}
+
+		if(	not	$ICE->addsUp() ){	print("\n!	sample set for test $T does not pass checksum! \n\n\nargs: ", join(', ', @$args ), "\n\n\n");
+			for($a=1; $a<=$#$args; ++$a ){
+				if( $$args[$a]<= $$args[ $a-1 ] ){	print("\n!	arg[$a] <= arg[ $a-1]!\n");	}
+				}
+			sleep(5); next;
+			}
+		$#ICE_INIT=$#$ICE;
+		@ICE_INIT[0..$#$ICE]=@$ICE[0..$#$ICE];	#	print("\n\n",	@{ $ICE->toTextX() },	"\n\n"); 
+		$oracle_pre=ICEPack::toHash0x7F( $ICE );	#	print("\n\n",	Dumper( $oracle_pre ),	"\n\n");
+		%oracle_init=%$oracle_pre;
+
+		@keys=keys %$oracle_pre;
+		$a=-1;
+		foreach(1..$nSampsX0_5 ){	
+			++$a;				$vv = int( sqrt( sqrt( rand( 0x7F ) * rand( 0x7F ) ) * rand( 0x7F ) ) );	# an exponentially proximal random increment
+								$vv=0x7F if $vv >0x7F;
+						$kx	=  $keys[ int( rand( scalar @keys ) ) ];
+			$$oracle_pre{	$kx }+=	$vv+1;	# the addend argument (_0) is zero-based, so 0 means 1, 1 means 2, etc.
+			$$oracle_pre{	$kx } =	0x7F	if $$oracle_pre{ $kx } >0x7F;
+			$x00=hex(	$kx );			$x = $x00|$vv;		#	printf("\rarg[$a]: %X	(%6s|%X) \n", $x, $kx, $vv);
+			ICEPack::clearAvDBUG();
+			ICEPack::snapshot(		$ICE );
+		$y=	ICEPack::xalloc0x7F_1x(	$ICE,	$x );
+
+			# check overall structural integrity
+			if( not $ICE->addsUp() or exitCode() ){		++	$sv_err;		++$err;	}
+
+			# check return value against calculated $$oracle_pre{$kx} value for this call only
+				$vy=$y & 0x7F;		
+			if(	$vy !=	$$oracle_pre{	$kx } ){		++	$retv_err;	++$err;
+												$y00=$y &0xFFFFFFFFFFFFFF80;
+								$ky=sprintf('%01X',	$y00 );
+
+				printf("\r!	serial k/v 0x(%s|%X) of return value 0x%X	!= \$\$oracle_pre{ %s }: 0x%X	( \$\$oracle_init{ %s }: %d +%d )\n",
+								$ky,	$vy,				$y,		$kx, $$oracle_pre{ $kx },		$kx, $oracle_init{ $kx }, $vv );		++$retv_err;
+		#	}else{print("\rarg[$a] return OK\n");
+				}
+			#check all encoded values against all precalculated $$oracle+pre{$kx} values
+			$oracle_post=ICEPack::toHash0x7F( $ICE );		
+
+			foreach	$kx (  sort { hex($a) <=>hex($b) } keys %$oracle_pre )	{
+				if( not exists	$$oracle_post{ $kx }	)	{	print("\r!	missing key: \$\$oracle_post{ '$kx' }\n");
+													++	$miss;		++$err;
+				}elsif(		$$oracle_pre{ $kx } !=
+							$$oracle_post{ $kx }	)	{	printf("\r!	key %s:	pre/post subkey mismatch (0x%X	!= 0x%X)\n", $kx, $$oracle_pre{ $kx }, $$oracle_post{ $kx } );
+													++	$encv_err;	++$err;
+											}	}
+			foreach	$kx (  keys	%$oracle_post )	{
+				if( not exists	$$oracle_pre{ $kx } )		{	print("\r!	extra key: \$\$oracle_post{ '$kx' }\n");
+													++	$extra;		++$err;
+											}	}
+			if( $err ){	goto fail;	}
+			}
+		if( $err ){	goto fail;	}
+
+		print("\r	$T/$nTests test[s] ok	ops: "); printOps();
+	#	print("\n\n", @{ $ICE->toTextX() }, "\n\n"); 
 		}
+	return;
+
+	fail:			++$fail;								print("\n\ntest $T failed	 ", scalar localtime(), "\n");
+				print(	"\n\n",
+							"	($retv_err)	return value error[s]\n",
+							"	($encv_err)	encoded value error[s]\n",
+							"	($sv_err)	\10	structural integrity error[s]\n",
+							"	($miss)	\10	missing key[s]\n",
+							"	($extra)	\10	extra key[s]\n"	);
+					
+				printAvDBUG();
+				$ICE_PRE=ICEPack::getSnapshot();		print("\n snapshot AV in Perl has $#$ICE_PRE+1 elements\n");
+
+				print("\n...\n",
+						"init:",						@{ ICEPack::toTextX(	$ICE_INIT	)	},
+						"pre:",						@{ ICEPack::toTextX(	$ICE_PRE	)	},
+						"post:",						@{ ICEPack::toTextX(	$ICE		)	},	"\n\n"	);
+				print(	"#precursor: \n\n[ #", scalar @xalloc0x7F_precursors >>1, "\n",
+													@{ ICEPack::toHex(	$ICE_PRE		)	},
+						"], [	", sprintf("0x%X", $x), "],	#hex\n\n"	);
+				exit;
+	
 	}
 sub test_xalloc0x7_recursively($$$){	my( $start_bits, $end_bits, $saturation)=@_;	my $saturation_pct=$saturation*100;
 	print("\n recursive test script started ", scalar localtime(), "\n\n");
@@ -105,10 +391,10 @@ sub test_checksOut($){
 	TEST:foreach $T(1..$nTests){
 		@args1=();
 		@args2=();
-		for( my $t =11;	 $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortIV( \@args2,		$x )	){	++$t;}
-														else{	insortIV( \@args1,		$x );			}	}
+		for( my $t =11;	 $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortUV( \@args2,		$x )	){	++$t;}
+														else{	insortUV( \@args1,		$x );			}	}
 
-		for( my $t =222;	 $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortIV( \@args2,		$x ) ){	++$t;}	}
+		for( my $t =222;	 $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortUV( \@args2,		$x ) ){	++$t;}	}
 
 		$ICE=av2ICE(			\@args2 );
 		$ok=$ICE->checksOut(	\@args1 );
@@ -137,10 +423,10 @@ sub test_has($){
 	TEST:foreach $T(1..$nTests){
 		@args1=();
 		@args2=();
-		for( my $t =11;	$t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortIV( \@args2,		$x )	){	++$t;}
-														else{	insortIV( \@args1,		$x );			}	}
+		for( my $t =11;	$t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortUV( \@args2,		$x )	){	++$t;}
+														else{	insortUV( \@args1,		$x );			}	}
 
-		for( my $t =222;	$t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortIV( \@args2,		$x ) ){	++$t;}	}
+		for( my $t =222;	$t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortUV( \@args2,		$x ) ){	++$t;}	}
 
 		$ICE=av2ICE( \@args2 );
 		$hit=$ICE->has( \@args1 );
@@ -167,12 +453,12 @@ sub test_strikes($){
 	TEST:foreach $T(1..$nTests){
 		@args=();
 		@args_salt=();
-		for( my $t =11;  $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortIV( \@args,		$x )	){	++$t;}	}
+		for( my $t =11;  $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortUV( \@args,		$x )	){	++$t;}	}
 
 		@args_B4=@args;
 		$ICE=av2ICE( \@args );
-		for( my $t =3;  $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortIV( \@args,		$x ) ){	++$t;}
-													else{	insortIV( \@args_salt,	$x );	}			}
+		for( my $t =3;  $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortUV( \@args,		$x ) ){	++$t;}
+													else{	insortUV( \@args_salt,	$x );	}			}
 		@args_XX=@args;
 		$ok=$ICE->strikes( \@args );
 		if( join('', @args) ne join('', @args_salt ) ){	if(		$ok ){ printf("\n!	ICEPack::strikes() returned false positive!	\n");		}
@@ -206,12 +492,12 @@ sub test_3ps($){
 	TEST:foreach $T(1..$nTests){
 		@args=();
 		@args_salt=();
-		for( my $t =11;  $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortIV( \@args,		$x )	){	++$t;}	}
+		for( my $t =11;  $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortUV( \@args,		$x )	){	++$t;}	}
 
 		@args_B4=@args;
 		$ICE=av2ICE( \@args );
-		for( my $t =3;  $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortIV( \@args,		$x ) ){	++$t;}
-													else{	insortIV( \@args_salt,	$x );	}			}
+		for( my $t =3;  $t >0;  --$t ){	$x = int( rand( 1024 ) );	if(		insortUV( \@args,		$x ) ){	++$t;}
+													else{	insortUV( \@args_salt,	$x );	}			}
 		@args_XX=@args;
 		$ok=$ICE->excludes( \@args );
 		if( join('', @args) ne join('', @args_salt ) ){	if(		$ok ){ printf("\n!	ICEPack::excludes() returned false positive!	\n");		}
@@ -240,14 +526,14 @@ sub test_3ps($){
 		@nargs=();
 		@args_salt=();
 
-		for( my $t =11;  $t >0;  --$t ){	$x = int( rand( 1024 ) );			if(	insortIV(	\@nargs,		$x )	){	++$t;}	}
-		for( my $t =3;  $t >0;  --$t ){	$x =$nargs[ int( rand( @nargs ) )];	if(	insortIV(	\@args_salt,	$x ) ){	++$t;}	}
+		for( my $t =11;  $t >0;  --$t ){	$x = int( rand( 1024 ) );			if(	insortUV(	\@nargs,		$x )	){	++$t;}	}
+		for( my $t =3;  $t >0;  --$t ){	$x =$nargs[ int( rand( @nargs ) )];	if(	insortUV(	\@args_salt,	$x ) ){	++$t;}	}
 		@args=@args_salt;
 
 		$ICE=av2ICE( \@nargs );
 
 		for( my $t =8;  $t >0;  --$t ){	$x = int( rand( 1024 ) );			if(	inIV(		\@nargs,		$x )
-															or	insortIV( 	\@args,		$x ) ){	++$t;}	}
+															or	insortUV( 	\@args,		$x ) ){	++$t;}	}
 
 		@args_XX=@args;
 		$ok=$ICE->includes( \@args );
@@ -290,15 +576,16 @@ sub test_set_precursors{
 	for(	my $r=$first<<1;  $r<=$R;  $r+=2 ){
 		my ($ranges, $args) =@precursors[$r..$r+1];
 		@post_args=@$args;
-		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' ){	printf("\nskipping undefined set() crash precursor #%-3d... ",	$r>>1 );	next;
-		}else{											printf("\nreplaying set() crash precursor #%-3d... ",			$r>>1 );	}
+		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' ){	printf("\nskipping undefined set() crash precursor #%-3d... ",	$r >>1 );	next;
+		}else{											printf("\nreplaying set() crash precursor #%-3d... ",			$r >>1 );	}
 
-		my	$ICE=av2ICE( $ranges );
+		my		$ICE=av2ICE(		$ranges );
+		if(	not	$ICE->addsUp() ){	print("\n!	precursor #%-3d is malformed \n", $r >>1 );	next; }
 
 	#	print( "\n\$ICE->set( [ ", join(', ', @$args ), " ] );	\n");
 		ICEPack::snapshot(		$ICE);
-		ICEPack::set(			$ICE, $args );
-	#	ICEPack::set_all(		$ICE, $args );
+	#	ICEPack::set(			$ICE, $args );
+		ICEPack::set_all(		$ICE, $args );
 	#	ICEPack::set_norebal(	$ICE, $args );
 	#	$found = $ICE->has( $args	);
 
@@ -306,7 +593,7 @@ sub test_set_precursors{
 		or	not	$ICE->encompasses( $args	)
 	#	or	not	( $found == @$args )
 	#		or	exitCode()
-			){						++$fail;	printf("\t\t\t\t######	fail #%-3d ######", $r>>1);
+			){						++$fail;	printf("\t\t\t\t######	fail #%-3d ######", $r >>1);
 	#		printf("\n	($found) of %d keys found\n", scalar( @$args ));
 			printf("\naudit:\n\n");	printAvDBUG();	print("\n\n\n\n\n\n");
 			$ICE_B4=ICEPack::getSnapshot();					print("\n snapshot AV in Perl has $#$ICE_B4+1 elements\n");
@@ -323,9 +610,9 @@ sub test_set_precursors{
 		#	print(	"#missing keys:\n",
 		#			"		[	",	join(",",							@post_args	), "],  #dec\n",
 		#			"		[	",	join(",", map { sprintf("%X", $_) }		@post_args	), "],  #hex\n\n");
-														printf("\n\n\n\t\t\t\t######	fail #%-3d ######\n\n\n", $r>>1);
+														printf("\n\n\n\t\t\t\t######	fail #%-3d ######\n\n\n", $r >>1);
 			exit;
-		}else{											printf("\t\t\t\t######	pass #%-3d ######", $r>>1);
+		}else{											printf("\t\t\t\t######	pass #%-3d ######", $r >>1);
 
 	#		$ICE_B4=ICEPack::getSnapshot();					print("\n snapshot AV in Perl has $#$ICE_B4+1 elements\n");
 	#		printf("\naudit:\n\n");	printAvDBUG();	print("\n\n\n\n\n\n");
@@ -360,8 +647,8 @@ sub test_unset_precursors{
 	for(	my $r=$first<<1;  $r<=$R;  $r+=2 ){
 		my ($ranges, $args) =@unset_precursors[$r..$r+1];
 		@post_args=@$args;
-		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' ){	printf("\nskipping undefined unset() crash precursor #%-3d... ",	$r>>1 );	next;
-		}else{											printf("\nreplaying unset() crash precursor #%-3d... ",			$r>>1 );	}
+		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' ){	printf("\nskipping undefined unset() crash precursor #%-3d... ",	$r >>1 );	next;
+		}else{											printf("\nreplaying unset() crash precursor #%-3d... ",			$r >>1 );	}
 
 		my	$ICE=av2ICE( $ranges );
 
@@ -373,7 +660,7 @@ sub test_unset_precursors{
 		if(		$ICE->contains( \@post_args	)
 		or	not	$ICE->addsUp()			# addsUp() checks each cube's stored epsilon value against the sum of its cycla
 			or	exitCode()
-			){						++$fail;	printf("\t\t\t\t######	fail #%-3d ######", $r>>1);
+			){						++$fail;	printf("\t\t\t\t######	fail #%-3d ######", $r >>1);
 		#	next if not $audit;
 
 			$ICE_B4=ICEPack::getSnapshot();					print("\n snapshot AV in Perl has $#$ICE_B4+1 elements\n");
@@ -389,9 +676,9 @@ sub test_unset_precursors{
 		#	if( $ICE->includes( \@post_args ) ){
 		#		print("\narg keys still set: [",		join(",", map { sprintf("0x%X", $_) } @post_args ), "]\n\n\n\n\n\n\n\n");
 		#		}
-														printf("\n\n\n\t\t\t\t######	fail #%-3d ######\n\n\n", $r>>1);
+														printf("\n\n\n\t\t\t\t######	fail #%-3d ######\n\n\n", $r >>1);
 			exit;
-		}else{											printf("\t\t\t\t######	pass #%-3d ######", $r>>1);
+		}else{											printf("\t\t\t\t######	pass #%-3d ######", $r >>1);
 #			print(				"post:",						@{ ICEPack::toTextX(	$ICE	)	}	);
 	#		printf("\naudit:\n\n");	printAvDBUG();	print("\n\n\n\n\n\n");
 				
@@ -424,8 +711,8 @@ sub _test_unset_precursors{
 	my $R=$last<<1;
 	for(	my $r=$first<<1;  $r<=$R;  $r+=2 ){
 		my ($ranges, $args) =@unset_precursors[$r..$r+1];
-		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' ){	printf("\nskipping undefined unset() crash precursor #%-3d... ",	$r>>1 );	next;
-		}else{											printf("\nreplaying unset() crash precursor #%-3d... ",			$r>>1 );	}
+		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' ){	printf("\nskipping undefined unset() crash precursor #%-3d... ",	$r >>1 );	next;
+		}else{											printf("\nreplaying unset() crash precursor #%-3d... ",			$r >>1 );	}
 	
 		@post_args=@$args;
 
@@ -437,7 +724,7 @@ sub _test_unset_precursors{
 		if(		$ICE->contains( $args )
 		or	not	$ICE->addsUp()
 	#	or	exitCode()
-			){						++$fail;	printf("\t\t\t\t######	fail #%-3d ######\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", $r>>1);
+			){						++$fail;	printf("\t\t\t\t######	fail #%-3d ######\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", $r >>1);
 
 			printf("\naudit:\n\n");				printAvDBUG();	print("\n\n\n\n\n\n");
 			$ICE_B4=ICEPack::getSnapshot();		print("\n snapshot AV in Perl has $#$ICE_B4+1 elements\n");
@@ -449,12 +736,12 @@ sub _test_unset_precursors{
 			if( $ICE->includes( \@post_args ) ){
 				print("\narg keys still set: [",		join(",", map { sprintf("0x%X", $_) } @post_args ), "]\n\n\n\n\n\n\n\n");
 				}
-											printf("\t\t\t\t######	fail #%-3d ######\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", $r>>1);
+											printf("\t\t\t\t######	fail #%-3d ######\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", $r >>1);
 			exit;
 
 		}else{
 	#			$ICE_B4=ICEPack::getSnapshot();	print("\n snapshot AV in Perl has $#$ICE_B4+1 elements\n");
-											printf("\t\t\t\t######	pass #%-3d ######", $r>>1);
+											printf("\t\t\t\t######	pass #%-3d ######", $r >>1);
 
 	#		print("\n\npre op:\n[\n");			print(	@{ ICEPack::toHex(	$ICE_B4	)	}, "\n],	[", join(",", map { sprintf("0x%X", $_) }	@$args		), "],\n\n");
 	#		print("\n\n\n\n\n\n\n\n");
@@ -473,16 +760,12 @@ sub test_prompt{
 #	my $ICE=av2ICE( $A1 );
 	my $ICE=av2ICE(	[	#hand-crafted to target NX3
 #	0					1					2					3					4					5					6					7					
-	0		..7,			9, 12..13,				20		..27,			30		..36,			40		..47,								60		..67,			72		..75,			undef,
-	77		..99,			100		..111,		200		..222,		300		..333,		400		..414,							600		..666,		700		..777,		undef,
-	900		..999,							1200	..1222,		1300	..1333,		1400	..1444,		1500	..1555,		1600	..1666,							undef,
-	1900	..1999,		2000	..2111,												2400	..2444,		2500	..2555,							2700	..2777,		undef,
-	2900	..2999,		3000	..3111,		3200	..3222,		3300	..3333,												3600	..3666,		3700	..3777,		undef,
-	3900	..3999,		4000	..4111,		4200	..4222,		4300	..4333,		4400	..4444,		4500	..4555,		4600	..4666,		4700	..4777,
-#	99		..100,		110		..111,		120		..122,		130		..133,		140		..144,		150		..155,		160		..166,		170		..177,
-#	100		..107,		110		..116,		120		..127,		130		..138,		140		..147,		150		..155,		160		..167,		170		..176,
-##	180		..187,		210		..215,		220		..227,		230		..236,		240		..247,		250		..258,		260		..267,		270		..275,
-##	300		..306,		310		..317,		320		..328,		330		..337,		340		..345,		350		..357
+#	0		..7,			9, 12..13,				20		..27,			30		..36,			40		..47,								60		..67,			72		..75,			undef,
+#	77		..99,			100		..111,		200		..222,		300		..333,		400		..414,							600		..666,		700		..777,		undef,
+#	900		..999,							1200	..1222,		1300	..1333,		1400	..1444,		1500	..1555,		1600	..1666,							undef,
+#	1900	..1999,		2000	..2111,												2400	..2444,		2500	..2555,							2700	..2777,		undef,
+#	2900	..2999,		3000	..3111,		3200	..3222,		3300	..3333,												3600	..3666,		3700	..3777,		undef,
+#	3900	..3999,		4000	..4111,		4200	..4222,		4300	..4333,		4400	..4444,		4500	..4555,		4600	..4666,		4700	..4777,
 
 #	0		..8,			10		..18,			20		..28,			30		..38,			40		..48,			50		..58,			60		..68,			70		..78,	
 #	90		..98,			100		..108,		200		..208,		300		..308,		400		..408,		500		..508,		600		..608,		700		..708,	
@@ -491,6 +774,25 @@ sub test_prompt{
 #	90000	..90008,		100000	..100008,		200000	..200008,		300000	..300008,		400000	..400008,		500000	..500008,		600000	..600008,		700000	..700008,	
 #	900000	..900008,		1000000	..1000008,	2000000	..2000008,	3000000	..3000008,	4000000	..4000008,	5000000	..5000008,	6000000	..6000008,	7000000	..7000008,	
 #	9000000	..9000008,	10000000..10000008,	20000000..20000008,	30000000..30000008,	40000000..40000008,	50000000..50000008,	60000000..60000008,	70000000..70000008
+
+#	0x1,		0x8,		0xD,		0x14..0xE,	0x11,		0x1F,		0x2B..0x2A,	undef,
+#	0x46,		0x49..0x48,	0x76,		0x82,		0x88..0x87,	0x92,		undef,
+#	0x98..0x99,	0xA2,		0xAA,		0xBC,		0xC8..0xC7,	0xCA,		undef,
+	0xCC..0xE2,		0xE4..0xF7,	0x100..0x104,	0x111..0x12E,		0x132..0x139,	0x14D..0x15F, 0x165..0x16A, 0x16D..0x170,
+	0x182..0x188,		0x191..0x198,	0x19A,		0x1A1,		undef,
+	0x1A8..0x1AF,	0x1B2..0x1C1, 0x1DA..0x1DE,0x1E5..0x1EC,	0x1F0..0x1F5,	0x201..0x207,	0x21F..0x223,	undef,
+	0x226,			0x22E..0x239,	0x23B..0x23C, 0x23F,			0x240,,0x248,	0x24A,		undef,
+	0x24F..0x257,		0x25A..0x25E, 0x266..0x26F,	0x275,			0x283..0x284,	undef,
+	0x287,			0x28A..0x28C, 0x28F,		undef,
+	0x299..0x29A,	0x29C,		0x2A4..0x2A5, 0x2A5..0x2AB,	0x2AD,		0x2AF,		undef,
+	0x2B1..0x2B2,	0x2B5,		0x2BC,		0x2BF..0x2C0,	0x2C7,		0x2CB..0x2CC, 0x2D0..0x2DD,undef,
+	0x2DF,			0x2E5..0x2E6,	0x2E8,		0x2FA..0x2FB,		0x2FE,		0x30A,		0x314,		undef,
+	0x31A,			0x31C,		0x31E..0x324,	0x328,			0x32A,		0x332,		undef,
+	0x337,			0x33B,		0x33F,		0x344,			0x34A,		0x355..0x35A, 0x35F,		undef,
+	0x367,			0x370,		0x375..0x376,	0x37A..0x37D,	0x380..0x38C, 0x391,		undef,
+	0x3A3.. 0x3BA,	0x3D2..0x3E6, 0x3F0..0x407, 0x414..0x425,	0x433..0x443,	 0x44C,		0x45B,		0x466..0x487,
+	0x4BE..0x4CA,	0x4E2,		0x4E7..0x4EF,	0x4F6..0x4FF,		undef,
+
 	] );	#	bless( [], 'ICEPack' );
 
 #	my $hv=$ICE->toHash();
@@ -498,7 +800,7 @@ sub test_prompt{
 #	my $N=0;
 #	foreach(@keys){	print("$N:	", unpack( "Q", $_), "\n");	++$N;	}
 	
-	print("\n\n", @{ $ICE->toText() },	"]\n>");
+	print("\n\n", @{ $ICE->toTextX() },	"]\n>");
 	while(	$_=<> ){
 		@D1=$_=~ /\d+/g;
 		@A1= map{ int($_) } @D1;
@@ -511,7 +813,7 @@ sub test_prompt{
 					}
 
 		}elsif(	ord($_)==62){	#	">"
-				print("\nxalloc0x7asc(", join(', ', @A1 ), ")==",$ICE->xalloc0x7(	\@A1	)	);
+												$ICE->xalloc0x7F_all(	\@A1	);
 				
 		}elsif(	ord($_)==64){	#	"@"
 									if( $#A1 >-1 )	{					avArg_init( $A1[0] );
@@ -527,7 +829,7 @@ sub test_prompt{
 							"[",		join(",",							@A1,	"]	#dec\n")	);
 				}	}
 
-		print(	"\n\n",	@{	$ICE->toText() } ,
+		print(	"\n\n",	@{	$ICE->toTextX() } ,
 		#		"\n\n", @{	$ICE->toHex() },
 				"\n>");
 
@@ -579,7 +881,7 @@ sub test_set($$$$$){		#\	Test ICEPack::set() by saturating the namespace range w
 ######			Alternatively, basic rand():
 				$x = int( rand( $window ) ) +$min;
 		
-				if(	insortIV( \@args,	$x )	){	++$t;	}
+				if(	insortUV( \@args,	$x )	){	++$t;	}
 				}
 
 
@@ -596,8 +898,8 @@ sub test_set($$$$$){		#\	Test ICEPack::set() by saturating the namespace range w
 		
 		
 		#	print( "\nset( [ ", join(', ', @args ), "] );\n \$ICE=[", @{ $ICE_B4->toHex }, "];\n\n\n\n\n");
-			$Ct += $nSamps- $ICE->set(			\@args );
-		#	$Ct += $nSamps- $ICE->set_all(		\@args );
+		#	$Ct += $nSamps- $ICE->set(			\@args );
+			$Ct += $nSamps- $ICE->set_all(		\@args );
 		#	$Ct += $nSamps- $ICE->set_norebal(	\@args );
 
 			if(	#	0
@@ -686,7 +988,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	#	print("\nset\n");
 		while($Ct< $NS){	++$T;
 			@args=();
-			while(@args< $nSet ){ insortIV( $args, int( rand( $NS ) ) );	}
+			while(@args< $nSet ){ insortUV( $args, int( rand( $NS ) ) );	}
 			@args_B4=@args;
 			ICEPack::snapshot($ICE);
 			$Ct += $nSet - ICEPack::set(		 	$ICE, $args );
@@ -725,7 +1027,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	#	print("\nunset\n");
 		while( $Ct >0 ){	++$T;
 			@args=();
-			while($#args<=$nSet){ insortIV( $args, int( rand( $NS ) ) );	}
+			while($#args<=$nSet){ insortUV( $args, int( rand( $NS ) ) );	}
 			@args_B4=@args;
 			ICEPack::snapshot($ICE);				
 			$Ct -= $nSet-	ICEPack::unset(		$ICE, $args );
@@ -1785,7 +2087,10 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		265..275,				undef,
 		278..310,				undef,
 		312..323, 325..332														],	[13, 122, 181, 204, 243, 247, 264, 272],
-	[	0..23,															undef,		#31
+	[	0..23,															undef,		#31	# trouble with *_ea:
+#	I  must have accidentally reverted one tiny differencev in INTERLOCea which caused me another day or two of trouble
+#	The only difference between INTERLOC_NX and INTERLOCea is "iCI = iC;" versus "iCI= iC+1;"
+#	ok.
 		25..30,32..43,						undef,
 		45..49,51..53,55..56,59..61,63,67,69..70,72..75,	undef,
 		77..78,80,82..83,85,87,89,				undef,
@@ -3520,7 +3825,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	],	[0xFFFFFFFFFC22,0xFFFFFFFFFC3A,0xFFFFFFFFFC3D,0xFFFFFFFFFC4D,0xFFFFFFFFFC58,0xFFFFFFFFFC62,0xFFFFFFFFFC6D,0xFFFFFFFFFC80,0xFFFFFFFFFC8B,0xFFFFFFFFFC96,0xFFFFFFFFFCA3,0xFFFFFFFFFCA5,0xFFFFFFFFFCA7,0xFFFFFFFFFCCE,0xFFFFFFFFFCD9,0xFFFFFFFFFCDB,0xFFFFFFFFFD06,0xFFFFFFFFFD49,0xFFFFFFFFFD4D,0xFFFFFFFFFD52,0xFFFFFFFFFD69,0xFFFFFFFFFD6C,0xFFFFFFFFFD91,0xFFFFFFFFFD95,0xFFFFFFFFFDD4,0xFFFFFFFFFDD5,0xFFFFFFFFFDE0,0xFFFFFFFFFDF1,0xFFFFFFFFFE1D,0xFFFFFFFFFE26,0xFFFFFFFFFE35,0xFFFFFFFFFE3B,0xFFFFFFFFFE40,0xFFFFFFFFFE49,0xFFFFFFFFFE5F,0xFFFFFFFFFE66,0xFFFFFFFFFE7A,0xFFFFFFFFFE7D,0xFFFFFFFFFE92,0xFFFFFFFFFEBC,0xFFFFFFFFFEC0,0xFFFFFFFFFED5,0xFFFFFFFFFEE3,0xFFFFFFFFFEFD,0xFFFFFFFFFF0C,0xFFFFFFFFFF11,0xFFFFFFFFFF21,0xFFFFFFFFFF2F,0xFFFFFFFFFF36,0xFFFFFFFFFF38,0xFFFFFFFFFF54,0xFFFFFFFFFF65,0xFFFFFFFFFF80,0xFFFFFFFFFF9C,0xFFFFFFFFFF9F,0xFFFFFFFFFFB8,0xFFFFFFFFFFB9,0xFFFFFFFFFFBC,0xFFFFFFFFFFCD,0xFFFFFFFFFFD1,0xFFFFFFFFFFE1,0xFFFFFFFFFFE9,0xFFFFFFFFFFEB,0xFFFFFFFFFFEE,0x100000000002B,0x1000000000033,0x1000000000037,0x1000000000058,0x100000000006E,0x1000000000074,0x1000000000081,0x10000000000A3,0x10000000000B9,0x10000000000CD,0x10000000000D3,0x10000000000F0,0x10000000000F5,0x100000000011B,0x1000000000124,0x100000000013A,0x100000000013C,0x1000000000144,0x1000000000165,0x100000000016C,0x1000000000185,0x1000000000193,0x100000000019A,0x10000000001C1,0x10000000001C7,0x10000000001D9,0x10000000001E7,0x10000000001FA,0x1000000000201,0x1000000000203,0x1000000000219,0x100000000022A,0x100000000023C,0x100000000025D,0x1000000000269,0x1000000000273,0x1000000000274,0x100000000027A,0x1000000000281,0x1000000000286,0x100000000028C,0x1000000000294,0x100000000029B,0x10000000002A4,0x10000000002C6,0x10000000002CB,0x10000000002CC,0x10000000002E6,0x10000000002EA,0x10000000002F5,0x1000000000313,0x1000000000316,0x100000000032E,0x100000000033A,0x1000000000342,0x100000000035B,0x1000000000365,0x1000000000376,0x100000000037F,0x1000000000384,0x10000000003B4,0x10000000003D8,0x10000000003E0,0x10000000003FF],
 	[	#125	another lucky break..... crazy
 	#	Originally many lines, this precursor was generated by a bug in alpha v. of _set_ea() effecting Op1, Op2 and Op9
-	#	due to "*ctx=3;" and "return" being omitted in two places,
+	#	due to "ea->loc=3;" and "return" being omitted in two places,
 	#	I noticed after I whittled it down to the bare minimum like this, that neither _set() nor _set_norebal() were passing it, either.
 	#	It turns out that the literal edge case where x==*Edge( *AvARRAY( avICE ) )  	(a.k.a. the *Edge of cube #0)
 	#	was not being caught and handled by the "E[0] requires special initialization" block,
@@ -3686,7 +3991,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 #	The way it presented, RACK_iC fired directly after a hard flush, and of course I assumed it was something to do with that.
 #	Yes and no.  There wouldn't have been an ixº value were it not for the RACK.
 #	In the process of debugging xcª_HARD_OVERRUN_PROTECT, I duplicated the function initialization with one small dif:
-#	(lo) retains the old value of zC, pre _av_commit(), which minimizes the next initial search window somewhat.
+#	( lo ) retains the old value of zC, pre _av_commit(), which minimizes the next initial search window somewhat.
 #	Is it a major optimization?  I'd rather do without hard flush altogether, but I guess when you gotta go you gotta go.
 
 #		0xFFF016,
@@ -3737,6 +4042,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		],
 
 		);
+
 
 #		test_set_precursors();
 
