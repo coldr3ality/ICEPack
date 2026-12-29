@@ -48,7 +48,7 @@ my $msec0=gettimeofday; my $msec1=$msec0;
 my	( $min, $max, $nTests,	$nSamps,	$saturation	);
 my	( $window,	$Ct,		$Tsub,		$Tsub_,		$T,		$T_,	$T_stall,	$fpp,	$scale,	$scale100,	$nTx100,	$maxZ,	$pass,	$fail,	$perSec, $msec2)=
 	( 0,			0,		0,			0,			0,		-1,	0,		0,		1,		100,			1,		0,		0,		0		);
-my	$format=sprintf("%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%X..%X\r", 37, 0, 37, 37, 37, 37, 0, 37, 0, 0);
+my	$format=sprintf("\r%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%16X..%-16X  ", 37, 0, 37, 37, 37, 37, 0, 37, 0, 0);
 
 sub progress(){
 	if(		$T==$T_ )	{		$Tsub =	int( $Ct*$scale100 /$window )/$scale100;
@@ -56,15 +56,440 @@ sub progress(){
 						if(++	$T_stall==5 )		{	$T_stall=0;
 												if( $fpp< 16){
 													$scale100 =( $scale =10**++$fpp )*100;
-													$format=sprintf("%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%X..%X\r", 37, $fpp, 37, 37, 37, 37, $fpp, 37, $min, $max);
+													$format=sprintf("\r%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%16X..%-16X  ", 37, $fpp, 37, 37, 37, 37, $fpp, 37, $min, $max);
 											}		}
 					}else{	$Tsub_=$Tsub;	--$T_stall if $T_stall >0; }
 	}else{	$T_ =$T;	}
 	
 	$perSec =( $T + $Tsub ) /( $msec2-$msec0);
-	printf(	$format, ( $T + $Tsub ) /$nTx100,	37, $T, $fail, $perSec, $maxZ );
+	printf(	$format, ( $T + $Tsub ) /$nTx100,	37, $T, $fail, $perSec, $maxZ );	print_buffer_splash(1);	#print_av_commit_stats();
 	}
-my @xalloc0x7F_precursors=(
+
+my @meq0x7_precursors=(
+	);
+my @meq0x7F_precursors=(
+	[ #0	OpS2 was missing "--izΩ"
+	0x50,   0x67,          0x254,  0x303,  0x373,  0x3D4,  0x45B,  0x4B8,
+	0x5D3,  0x7BD,         0x7E9,  0x905,  0xA56,  0xA8D,  0xAB1,  0xB61,
+	0xB79,  0xBB7..0xBED,  0xBF2,  0xC2A,  0xC78,  0xD26,  0xD79,  0xE1F,
+	0xE3C,  0xF26,         0xF46,  0x106C, 0x1070, 0x1083, 0x10B0, 0x1292,
+	0x1405, 0x152F,        0x1539, 0x1747, 0x182C, 0x194A, 0x1A28, undef,
+	0x1B7B, 0x1E12,        undef,
+	], [    0x182F],        #hex
+	[ #1	I was calculating the high limit of the x7F meq variants wrong... it's not (x+10)|0xFFFFFFFFFFFFFF80, it's x00 + 0x80!
+	0x9C,   0x1A9,  0x1CB,  0x292,  0x354,  0x4F3,  0x57D,  0x61C,
+	0x857,  0x9F4,  0xACC,  0xAF0,  0xBC2,  0xBE6,  0xBEA,  0xBFA,
+	0xC16,  0xD86,  0xDB8,  0xE7B,  0xFAD,  0xFF1,  0x1107, 0x1132,
+	0x114C, 0x11EB, 0x1325, 0x1332, 0x13FD, 0x1487, 0x14F7, 0x14FC,
+	0x1526, 0x183A, 0x1881, 0x189A, 0x18CF, 0x18F7, 0x1D6D, 0x1EFE,
+	0x1F6D, 0x1FC1, undef,
+	], [    0x188], #hex
+	[ #2	in _meq0x7F_ea, after "_exo" block, changed  "xc=I[ izΩ =u ];"  to "xc=I[ izΩ =v ];"
+	0x90,            0xA3,            0xC7,   0x2FF,  0x361,  0x55E,  0x6F9,  0x91B,
+	0x924,           0x97A,           0xA3A,  0xB5D,  0xC3F,  0xD73,  0xDE0,  0xEF0,
+	0xF5B,           0xFEB,           0x1066, 0x11B5, 0x11FA, 0x123C, 0x1424, 0x1428,
+	0x1460,          0x14C5..0x14FF,  0x15F2, 0x16F3, 0x1731, 0x17D1, 0x1821, 0x185C,
+	0x18A9,          0x1A18,          0x1ACE, 0x1B31, 0x1D02, 0x1D8A, 0x1DB2, 0x1E6F,
+	0x1E91..0x1E92,  undef,
+	], [    0x1860],        #hex
+	[ #3	instead of --izΩ on OpS2 & S3, ++izΩ on OpS4 and S5
+	0x11C,  0x15F,  0x1AA,           0x1E3..0x1E4,  0x37A,           0x513,  undef,
+	0x579,  0x59A,  0x5A6,           0x5BF,         0x840..0x86D,    0x9A8,  0xA6A,  undef,
+	0xDA3,  0x10E2, 0x1287..0x12A1,  0x12F5,        0x1318,          0x13EB, 0x142C, 0x1545,
+	0x15F4, 0x1608, 0x1715,          0x173F,        0x17A5,          0x1C0A, 0x1CB5, 0x1D25,
+	0x1D54, 0x1D8D, 0x1E5F,          0x1ED7,        0x1FCC..0x1FFC,  undef,
+	], [    0x17B8],        #hex
+	[ #4	it's the "_exo"  block, which has never been tested before now.  I changed "xc=I[ izΩ =u ];" to "xc=I[ izΩ =u-1 ];", but I thinnk
+	# this whole block probably needs to be rewritten for the unique situation.
+	# For example, the ablative region starts and ends in cube #5 (zC), and it takes out the only cyclum, which deletes the whole cube.
+	# ƒsub 1X0 handled it, and that's probably the way we want it,
+	# but I'll have to think about that.
+	0xC5,            0xF7..0xF8,      0x1F1,         0x282..0x2EC,  0x302,  0x30D,  0x36B, 0x420,
+	0x4C2..0x4EA,    0x6CF,           0x8A9..0x8D8,  0x988,         0x996,  0x9AC,  undef,
+	0xAB5,           0xAD9,           0xADB,         0xBCE,         0xD39,  0xD3E,  0xF5D, undef,
+	0xF6D,           0x122A..0x1264,  0x137E,        0x13D5,        0x1485, 0x1643, undef,
+	0x182D,          0x197C,          0x19AB,        0x19E4,        0x1C83, undef,
+	0x1F0C..0x1F69,  undef,
+	], [    0x1F32],        #hex
+	[ #5	after "_exo" block, changed "xc=I[ izΩ =v ];" to "xc=I[ izΩ =u ];"
+	0x13C,           0x1AA..0x1C1,    0x20A,  0x229,  0x2D4..0x2DD,  0x331,  0x463,  undef,
+	0x52F,           0x7A3,           0x815,  0x879,  0x8AB,         0xA82,  undef,
+	0xAF0,           0xB27,           0xDA1,  0xDA7,  0xDCF,         0xDD7,  0xE68,  0xE73,
+	0x1099..0x10B7,  0x1243,          0x1316, 0x1370, 0x139A,        0x13DB, 0x13F4, 0x141C,
+	0x15C0..0x15DD,  0x16AE..0x16C5,  0x1761, 0x1950, 0x1A26,        0x1B9D, 0x1BD1, 0x1C9A..0x1CD7,
+	0x1DBD,          0x1DEF,          undef,
+	], [    0x1CD0],        #hex
+	[ #6	in the "_loca" block, changed "while( x00 >E[ u ] )" to "while( x00 >=E[ u ] )"
+	0x127,           0x131,  0x212..0x26D,  0x33C..0x35F,  0x3F4,  0x435..0x46A,  0x4B2..0x4C4,  0x519,
+	0x58A,           0x5B5,  0x5BE,         0x8BF,         0x8CF,  0x9FF,         undef,
+	0xA3D,           0xB1B,  0xB51,         0xCF1,         0xD89,  0xD90,         0xDBE,         0xE4E,
+	0xEAF,           0xEDF,  0x10EB,        0x12D5,        0x1425, 0x143E,        0x1490,        0x151E,
+	0x186C..0x187F,  0x18BB, 0x196E,        0x19A4,        0x19C7, 0x1B49,        0x1C9C,        0x1CD4,
+	0x1DBC,          0x1FC5, undef,
+	], [    0x18AA],        #hex
+	[ #7	removed the conditional "if( iCº!=iC )" from leading the statement "CS -= L[ u ];" in "_exo" block.
+	0xD8,          0x10E,  0x321,           0x32B,         0x340,         undef,
+	0x3A9..0x3DF,  0x475,  0x49D,           0x4B7,         0x59C..0x5D2,  0x5F3,           0x631,           0x696..0x6BF,
+	0x9A6,         0xE75,  0xEC6,           0xF4F..0xF7A,  0xFC2,         0xFE8,           undef,
+	0x1048,        0x1135, 0x12BB..0x12DF,  0x1333,        0x1405,        0x15D2..0x15F0,  0x1787..0x17B6,  0x17B9,
+	0x1AE2,        0x1B34, 0x1BB0,          0x1BEE,        0x1C97,        0x1D1E,          0x1D79,          undef,
+	0x1D96,        0x1F12, undef,
+	], [    0x1F56],        #hex
+	[ #8	changed the do.. while conditional from "E[ u ]< x10" to "E[ u ]<= x10" in the "_ablate" block.
+	0x4A,            0x7F,   0x1DB,  0x255,  0x32D,           undef,
+	0x332,           0x397,  0x3BA,  0x45F,  0x4C6,           0x53E,  0x654,           undef,
+	0x680,           0x90F,  0xBFA,  0xC30,  0xC9D,           0xF1A,  0xF5A,           0xFBD,
+	0x129A,          0x12A9, 0x1405, 0x1440, 0x1512..0x1513,  0x1582, 0x1590,          0x15F2,
+	0x16C4,          0x17E8, 0x183F, 0x198E, 0x19DE,          0x19EA, 0x1A46..0x1A62,  0x1AD6,
+	0x1E0A..0x1E4E,  undef,
+	], [    0x6C],  #hex
+	[ #9 I elliminated Op10, noticing that it was the same as Op1, then did a massive restructuring of the whole (x10< E[ u ] ) branch.
+	#	This worked here, but caused other problems...
+	0x26,   0x31,   0xD5,   0xEC,   0xF0,   0x159,           0x1A5,  0x3A3,
+	0x3F5,  0x435,  0x49B,  0x50E,  0x5D8,  0x859,           0x8DC,  0xA4F,
+	0xAA6,  0xCB8,  0xEDD,  0xFC5,  0x104B, 0x117F..0x1180,  0x11FE, 0x1238..0x124B,
+	0x127E, 0x155A, 0x1631, 0x16EA, 0x1724, 0x1784,          0x17AC, 0x181D,
+	0x185B, 0x186C, 0x1A34, 0x1C1D, 0x1CDE, 0x1D42,          0x1D72, 0x1E18,
+	0x1F8A, undef,
+	], [    0x1131],        #hex
+	[ #10 Found that when I moved Op1 to top branch, it was not differntiated from OpSx there, so had to dup it, restoring (x10< E[ u] )
+	#	I also noticed that the return value for Op1 gave the raw value, not the serialized key/value.
+	0x16,   0x2B,   0x159,  0x1E6,  0x280,  0x312,  0x3C6,  0x3E2,
+	0x6A1,  0x7C6,  0x7DC,  0x8A1,  0x9BA,  0x9E6,  0xB17,  0xC0A..0xC33,
+	0xF31,  0xF75,  0x1039, 0x11A0, 0x11CF, undef,
+	0x12B3, 0x12FF, 0x1498, 0x14D0, 0x1592, 0x1601, 0x1774, undef,
+	0x17CE, 0x184C, 0x1A1E, 0x1A97, 0x1B4D, 0x1B70, 0x1C20, 0x1D54,
+	0x1FC8, undef,
+	], [    0x1F0C],        #hex
+	[ #11	OpSx should not change iterator state to 2, because there is no epilocal context within the diminutive operators
+	0xCC..0xD7,      0x13E..0x161,  0x3B7,  0x4B2..0x4DC,    0x61C..0x669,  undef,
+	0x913..0x954,    0xA3E..0xA79,  0xB3A,  0xB57,           0xB7B,         undef,
+	0xC2C,           0xD58,         0xDE0,  0x101C..0x1052,  0x10BF,        0x1105, undef,
+	0x153D,          0x1548,        0x1737, 0x195B,          0x19BE,        0x19CD, 0x19E9, undef,
+	0x1A32,          0x1A53,        0x1AEF, 0x1BB3..0x1BD2,  0x1EEE,        undef,
+	0x1F6D..0x1F7F,  undef,
+	], [    0x1FA1],        #hex
+	[ #12	It's the CS assignment in _exo.  "CS -= L[ u ];" doesn't seem to cut it for precursor #12.
+	#		The absolute justification to the O[] axis (as "CS = O[ u-1 ] +oC -16;") seemed to work for all precursors thus far, but
+	#		now we're getting #13, which is another effect of this statement, and much less improbable in the current test battery.
+	0x7A3C,          0x7A4D,          0x7AB7,          0x7BDF, 0x7BF1,          undef,
+	0x7C04,          0x7C10,          0x7DC6,          0x7EFB, 0x7F02,          0x7F64, undef,
+	], [    0x7F31],        #hex
+	[ #13	ƒsub 1X1 gets its (rel_q) reading from (Oª[ inª ] - O[ ixH ] ), which in _peq_ea state #0 ("_exo"), is (Oª[ u ] - O[ v ] ).
+	#		We want a rel_q of 0, or ƒsub 1X1 will read that as highpass, which is intentionally trimmed in state #0.
+	#		However, without rel_q, ƒsub 1X1 will not update SvCUR, so I'm just hard-coding this into the entrance to _exo for now.
+	0x1F7,  0x509,           0x682..0x692,  0x6E7,  0x716,  0x820,  0x84E,           undef,
+	0xA19,  0xB14,           0xB1F,         0xB2C,  0xB3E,  0xBEB,  0xD47,           undef,
+	0xD62,  0xF6A,           0x10D1,        0x12E6, 0x140D, 0x146C, 0x152E..0x155C,  undef,
+	0x16E7, 0x1A47,          0x1A82,        0x1A93, 0x1AA9, 0x1AF2, 0x1B3D,          undef,
+	0x1B60, 0x1B89..0x1BAA,  0x1C4F,        0x1C75, 0x1CAC, 0x1D04, 0x1D20,          0x1F67,
+	0x1F6C, 0x1F8A,          undef,
+	], [    0x1FDB],        #hex
+	[ #14 NOTE!	Enabling DEBUG_SvCOMMIT_ARCHXX will interfere with meq*(), because  meq*() manipulates STRLEN CS.
+	#		In _exo, changed "CS = O[ u ] +oC-16;" (wrong, didn't show up until there was an actual cube run) to "CS = 16+O[ u ] -oC;".
+	0x115,  0x118,           0x11E,  0x137,  0x145,  0x23E..0x25D,  undef,
+	0x43A,  0x471,           0x482,  0x992,  undef,
+	0xF5F,  0x1006..0x1042,  0x1176, 0x11CA, undef,
+	0x146C, 0x14E3,          0x17C2, 0x189D, 0x18AF, undef,
+	0x1C66, 0x1D38,          0x1D4E, 0x1DA0, 0x1DF4, 0x1EC4,        undef,
+	0x1EF2, undef,
+	], [    0x1ED2],        #hex
+	[ #15	A couple precursors back, I re-arranged the ea->loc enumeration such that the _exo state went from #2 to #0, but I made a mistake.
+	#	In _meq_ea, after the second ANTELOC call, I was still setting ea->loc to 1 (the new pre-initialization state) instead of 2 (new interloc state).
+	0x1AE,  0x237,           0x2E2,  0x333,  0x3F6,  0x570,  0x587..0x5C5,  0x692..0x6E6,
+	0x86A,  0x8EE,           0x924,  0x960,  0xA22,  0xA3E,  0xA5E,         0xCFF,
+	0xD3B,  0x1100,          0x1279, 0x128F, 0x132F, undef,
+	0x142D, 0x15C7..0x15C8,  0x15EF, 0x15FD, 0x161F, 0x18E2, undef,
+	0x1906, 0x19F3,          0x1A2C, 0x1C4D, 0x1E5D, 0x1E61, undef,
+	0x1F25, undef,
+	], [    0xD21], #hex
+	#then, that shit became generally unstable.  Finally, in the _exo block, I changed "Oª[ u ] =O[ v ];" to "O[ v ] = Oª[ u ] = O[ izΩ ];".
+	#I also changed ea->loc to an enumerator so I wouldn't confuse these integer values anymore.
+	[ #16	Changed the conditional for OpS3 from "if( z >=0)" to "if( z >=-1)", but this brought rise to #17.
+	#		Then, I commented out the ReICEuO and ReICEuOx lines in the OpS5 block, and this also fixed #16, but F'd up #17 even worse.
+	#		So, I changed "vNEW" to "vDEL" in the OpS3 block, and prepended "if( RW[u]==del) --u;" to the _exo block.
+	#		The "u=v++" advance in OpS5 should ideally come after the ablate block, but that would necessitate branching _ablate.
+	#		So instead, we're just detecting OpS5 and undoing the advance.
+	0x7C4B,          0x7C71, 0x7DA0, 0x7E09,          undef,
+	0x7E0B,          0x7E63, 0x7E8B, 0x7EFF..0x7F00,  0x7F68,          undef,
+	], [    0x7F27],        #hex
+	[ #17	only a sideffect of failed attempts at solving #16, this is really just an extension of #16.
+	0x4BE9,          0x4BF3, 0x4C5A, 0x4D2E,        0x4D35,          0x4E83,          undef,
+	0x4F7F..0x4F80,  0x516A, 0x51BC, 0x5313,        0x5333,          0x5337,          undef,
+	0x534C,          0x53D1, 0x5519, 0x5550,        0x5627,          0x5703,          undef,
+	], [    0x4FC3],        #hex
+	[ #18	It seemed that MkOut is totally unique for the "_exo" locus.  "icO=zc;" made the difference here, although
+	#		in this analysis, I also realized that the truncation of iCº is properly represented as a difference between inª and ixH.
+	#		This is how the architecture was meant to be used.  
+	#		This should probably carry over to "_co_epi" of the companion method _peq_ea().
+	0x7983, 0x7990, 0x79FB, 0x7B33,          0x7B71,          0x7C1A,        0x7D57..0x7D71,  undef,
+	0x7DAB, 0x7DD0, 0x7E45, 0x7E83,          0x7F7F..0x7F80,  0x7FB0,        undef,
+	], [    0x7FAF],        #hex
+	[ #19	OpS2 was botched by a thoughtless half-done change, moving the "Bu=B[ u ]-D;" line after OpS1 (the second one).
+	#		I recall starting this change because OpS1 doesn't need the term (B[ u ]-D), only OpS2 and OpS4. 
+	#		OpS4 would have failed as well.  It surprises me that OpS2 and OpS4 fire so rarely that I could complete thousands of tests
+	#		and never see this uncircumstantial failure. 
+	0x3654,        0x36A1, 0x37F8,          0x391B, 0x3961,          0x3997, 0x39C2, undef,
+	0x39CA,        0x3A5A, 0x3B2C..0x3B80,  0x3C1B, 0x3C4E,          0x3CF2, 0x3E1C, undef,
+	0x3F6D,        0x3F9F, 0x427D,          0x4301, 0x4366,          0x441D, 0x44A6, undef,
+	], [    0x3B36],        #hex
+	[ #20	A Proper Post Mortem for Precursor #20
+	#		-------------------------------------------------
+	#		_meq_ea() is unusual in that it never needs to persist in the interlocal state between iterator calls.
+	#		You see, (ea->loc) affects persistence of the operational block required to statefully dwell in one "locus" across iterator calls.
+	#		It is used by the iterator versions of methods to resume execution, whereas a loop will suffice in the non-iterator versions.
+	#		While _meq_ea() features a normal search loop with ANTELOC and INTERLOC routines, it must never set (ea->loc = inter).
+	#		This was causing _commit_ea() to advance ++iC (as it should when finalizing changes in an interlocal context).
+	#		In the interlocal context, [u,v] subtend the boundary between two fragments, where [u] selects the last encoding unit of (iC),
+	#		and [v] selects the first encoding unit of (iC+1).
+	#		For most iterator methods, this context is persistent across calls, but that is not so for _meq_ea().
+	#
+	#		As the interlocal context is like having one foot in the door to the next fragment, (iC) must not increment until 
+	#		both feet are in, because it must represent the index of the lower fragment while in that context, statefully.
+	#		Most other iterator methods (_peq_ea() included) are required to dwell in this state between calls, because
+	#		they often need to modify two adjacent encoding units (sometimes the same two repeatedly over multiple calls).
+	#		This is never the case for _meq_ea(), as the only operation which requires modification of two encoding units
+	#		is when a key/value pair is deleted, with no possibility of further operations on the first unit (which ceases to exist).
+	#		As soon as a key/value pair encoded in the last unit of a given fragment is deleted, it proceeds to the intralocal context
+	#		within the next fragment, advancing (++iC) immediately— not in a deferred fashion, as for the interlocal state.
+	#		As such, the architecture of _meq_eq() must treat this locus as transient, i.e., not stateful across iterator calls.
+	#
+	#		So what was essentially going wrong when this precursor was dumped was iC was getting advanced twice:
+	#		firstly, within the key/value deletion block of _meq_eq(), and again by _commit_ea(), seeing that (ea->loc==inter).
+
+	0x2912,          0x2A15,          0x2A87,          0x2AAD,          0x2B13,          0x2BB6,          undef,
+	0x2BC2,          0x2DB2,          0x2E8F,          0x2EEB,          0x307F,          undef,
+	0x3088,          0x30BC,          0x30C9,          0x30D5,          undef,
+	0x31DB,          0x333B,          0x33A6,          0x3473,          0x34DB,          undef,
+	0x358E,          0x35A3,          0x35D2,          0x3A03,          0x3A19,          0x3BE2,          undef,
+	0x3C2F,          0x3E12,          0x3ED4,          0x4111,          0x4199,          0x4222,          0x42D0, undef,
+	0x42D4,          0x4305,          0x43E6,          0x4411,          0x4428,          0x44A0..0x44B7,  undef,
+	], [    0x30F0],        #hex
+	[#	OpS2	No error thrown; I captured this just because OpS2 is so rare
+	0x31B3,        0x31FD,          0x327C, 0x3426, 0x3493, 0x37A6,          undef,
+	0x386B,        0x3941,          0x3A14, 0x3B8A, undef,
+	0x3BBB,        0x3C4A..0x3C80,  0x3D09, 0x3D9E, 0x3E0D, 0x3E3C,          0x3E74, undef,
+	], [ 0x3C57 ],
+	[#	OpS2	No error thrown; I captured this just because OpS2 is so rare
+	0x551,		0x604,		0x621,	0x6E5,	0x72D,	0x7CE,	0x96B,		undef,
+	0xA42..0xA80,0xAD8..0xC32, 0xCB3..0xFD0,	0x1119.. 0x1262,	0x12C7,		undef,
+	0x132B,		0x1366,		0x1511,	0x174D,	undef,
+	],	[	0xA56	],
+	);
+sub test_meq0x7F_precursors{
+
+
+	my	( $ok,	$batch,	$ICE, 	$ICE_INIT, $ICE_PRE, @ICE, @ICE_INIT,	@ICE_PRE,	$args,   @args, @args_B4,	$oracle_post, $oracle_pre, $A0x7F, %oracle_init)=
+		( 0,		0		);		$ICE_INIT =bless( \@ICE_INIT, 'ICEPack');			$args= \@args;
+	my( $i, $x, $y, $kx, $vx, $ky, $vy, $vv, $x00, $y00);
+
+	my	(@pre_args, @post_args,	$first, $last, $found, $R, $r,	$err, $retv_err,$encv_err, $sv_err, $miss, $extra );	my $pass=0;	my $fail=0;	my $audit;
+	my $max=$#meq0x7F_precursors>>1;	my $nTests=$max+1;
+	if(	0<=		$#_ ){	$audit=1;
+						if( $_[0] >$max || $_[0]< 0		){	$first=0;	print("\n!	invalid argument[s] to test_meq0x7F_precursors()\n");
+						}else{							$first=$_[0];	}
+		if( 1<=	$#_ ){	if( $_[1] >$max || $_[0]< $first	){	$last=$first;	print("\n!	invalid argument[s] to test_meq0x7F_precursors()\n");
+						}else{							$last=$_[1];	}
+		}else{			$audit=0;							$last=$max;
+			}
+	}else{				$audit=0;					$first=0;	$last=$max;	}
+	my $nRun=1+$last-$first;
+	print("\ntest_meq0x7F_precursors(...): running $nRun of $nTests test[s].\n\n");
+		$R=$last<<1;
+	for(	$r=$first<<1;  $r<=$R;  $r+=2 ){	printf("meq precursor #%-3d...", $r >>1);
+		my ($ranges, $args) =@meq0x7F_precursors[$r..$r+1];
+		@post_args=@$args;
+		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' or $#$args==-1){	printf("\nskipping undefined precursor #%-3d... ",	$r >>1 );	next;
+			}
+
+				$ICE=av2ICE(		$ranges );	@ICE_INIT=@$ICE;
+		if(	not	$ICE->addsUp() ){	printf("\n!	ICE data is is malformed \n", $r >>1 );	exit; }
+		@ICE_INIT=@$ICE;					#	print("\n\n",@{ ICEPack::toTextX(	$ICE )	}, "\n\n");
+		$oracle_pre=ICEPack::toHash0x7F( $ICE );#	print("\n\n", Dumper( $oracle_pre ), "\n\n");
+		#foreach $kx( sort { hex($a)<=>hex($b) } keys %$oracle_pre){			print("\r	$kx:	$$oracle_pre{$kx}\n");			}
+
+		# test against oracle
+		$x=$$args[0];	$vv = $x &0x7F;		$x00 =	$x &0xFFFFFFFFFFFFFF80;
+					$kx = sprintf("%01X",	$x00 );
+		$$oracle_pre{	$kx }-=	$vv+1;	# the addend argument (_0) is zero-based, so 0 means 1, 1 means 2, etc.
+		delete $$oracle_pre{	$kx }  if $$oracle_pre{ $kx }< 0;
+			ICEPack::clearAvDBUG();
+			ICEPack::snapshot(		$ICE );
+		$y=	ICEPack::meq0x7F_1x(	$ICE,	$x );
+
+		# check overall structural integrity post-op
+		if( not $ICE->addsUp() or exitCode() ){		++	$sv_err;		++$err;	}
+
+		# check return value against expected value stored in $$oracle_pre{$kx}
+		if( $y==0xFFFFFFFFFFFFFFFF ){
+			if( exists	$$oracle_pre{	$kx } )	{	printf("\r!	false negative return value;  serial k/v 0x(%s|%X) still exists! \n", $ky, $vy ); ++$retv_err;
+											++	$retv_err;	++$err;
+										}
+		}else{
+			$vy=$y & 0x7F;		
+			if( $vy !=	$$oracle_pre{	$kx } )	{	++	$retv_err;	++$err;		$y00=$y &0xFFFFFFFFFFFFFF80;
+														$ky=sprintf('%01X',	$y00 );
+										printf("\r!	serial k/v 0x(%s|%X) of return value 0x%X	!= \$\$oracle_pre{ %s }: 0x%X	( \$\$oracle_init{ %s }: %d +%d )\n",
+														$ky,	$vy,				$y,		$kx, $$oracle_pre{ $kx },		$kx, $oracle_init{ $kx }, $vv );		++$retv_err;
+										}
+		#	}else{print("\rarg[$a] return OK\n");
+			}
+
+		#check all encoded values against all precalculated %$oracle_pre values
+		$oracle_post=ICEPack::toHash0x7F( $ICE );		
+
+		foreach	$kx (  sort { hex($a) <=>hex($b) } keys %$oracle_pre )	{
+			if( not exists	$$oracle_post{ $kx }	)	{	print("\n!	missing key: \$\$oracle_post{ '$kx' }\n");
+											++	$miss;		++$err;
+			}elsif(		$$oracle_pre{ $kx } !=
+						$$oracle_post{ $kx }	)	{	printf("\n!	key %s:	pre/post subkey mismatch (0x%X	!= 0x%X)\n", $kx, $$oracle_pre{ $kx }, $$oracle_post{ $kx } );
+											++	$encv_err;	++$err;
+										}	}
+		foreach	$kx (  keys	%$oracle_post )	{
+			if( not exists	$$oracle_pre{ $kx } )		{	print("\n!	extra key: \$\$oracle_post{ '$kx' }\n");
+											++	$extra;		++$err;
+										}	}
+		if( $err ){	goto fail;	}
+
+	#	if( $miss >0 ){		goto fail;				}
+	#			print("\n\n",
+	#					"init:",						@{ ICEPack::toTextX(	$ICE_INIT	)	},
+	#					"post:",						@{ ICEPack::toTextX(	$ICE		)	},	"\n\n"	);
+		print("ok\n");
+	#	print("\n\n", @{ $ICE->toTextX() }, "\n\n"); 
+		}
+	return;
+	fail:		++$fail;								printf(" precursor %-3d failed	", $r >>1); print( scalar localtime(), "\n");
+			printAvDBUG();
+			$ICE_PRE=ICEPack::getSnapshot();			print("\n snapshot AV in Perl has $#$ICE_PRE+1 elements\n");
+				print("\n\n",
+						"pre:",						@{ ICEPack::toTextX(	$ICE_PRE	)	},
+						"post:",						@{ ICEPack::toTextX(	$ICE		)	},	"\n\n"	);
+			exit;
+	}
+
+sub test_meq0x7F(	$$$$){
+#sub test_meq0x7(	$$$$){
+		( $min, $max, $nTests, $nSamps	)=@_;	my $nSampsX0_5 = $nSamps>>1;
+		( $window,	$Ct,			$Tsub,	$Tsub_,	$T,		$T_,	$T_stall,	$fpp,	$scale,	$scale100,	$nTx100,		$maxZ,	$pass,	$fail	)=
+		( $max -$min,	0,			0,		0,		$nTests,	-1,	0,		0,		1,		100,			$nTests*0.01,	0,		0,		0	);
+	print("\ntest_meq0x7F($min, $max, $nTests, $nSamps)\n");
+#	print("\ntest_meq0x7($min, $max, $nTests, $nSamps)\n");
+	my	( $ok,	$batch,	$ICE, 	$ICE_INIT, $ICE_PRE, @ICE, @ICE_INIT, @ICE_PRE,	$args,   @args, @args_B4,	$meq_args, $oracle_post, $oracle_pre, $A0x7F, %oracle_init, @keys)=
+		( 0,		0		);		$ICE_INIT =bless( \@ICE_INIT, 'ICEPack');		$args= \@args;
+	my $KS = int( $window/0x7F);
+#	my $KS = int( $window/0x7);
+	$format = sprintf("\r%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%16X..%-16X  ", 37, $fpp, 37, 37, 37, 37, $fpp, 37, $min, $max);
+	my $sat1Ct = int(	0.33*$KS );	my $sat2Ct = int(	0.5*$KS );	my $sat3Ct = int(	0.875*$KS );
+	zero_buffer_segment(1);
+	$msec0=$msec1=gettimeofday;
+	my( $i, $a, $x, $y, $kx, $vx, $ky, $vy, $vv, $x00, $y00, $err, $retv_err,$encv_err, $sv_err, $miss, $extra );
+		printf("\rgenerating NS 0x%X to %3f%c saturation (%d keys) in set of (%d)...\n", $window, 87.5, 37, $sat3Ct, $nSamps);
+
+	TEST: for( $T=0; $T< $nTests; ++$T ){			$Tsub_	=$T_	=-1;	$T_stall =4;		$err=$sv_err=$retv_err=$encv_err=$miss=$extra=0;
+		$ICE=bless( [], 'ICEPack' );	$Ct =0;		$Tsub			=$batch =0;	$fpp=0;	$scale100 =( $scale =10**++$fpp )*100;
+
+#		printf("\ngenerate NS 0x%X to %3f%c saturation (%d keys) in set of (%d)...", $window, 87.5, 37, $sat3Ct, $nSamps);
+		while(1){	++$batch;	$args=[];
+			for( my $t =$nSamps; $t >0;  --$t ){ 	++$t if insortUV( $args,	int( rand( $window ) ) +$min );		}
+			$Ct += $nSamps -	ICEPack::set(		$ICE,	$args );
+			last if $Ct >=$sat3Ct ;
+			}
+
+		if(	not	$ICE->addsUp() ){	print("\n!	sample set for test $T does not pass checksum! \n\n\nargs: ", join(', ', @$args ), "\n\n\n");
+			for($a=1; $a<=$#$args; ++$a ){
+				if( $$args[$a]<= $$args[ $a-1 ] ){	print("\n!	arg[$a] <= arg[ $a-1]!\n");	}
+				}
+			sleep(5); next;
+			}
+		$#ICE_INIT=$#$ICE;
+		@ICE_INIT[0..$#$ICE]=@$ICE[0..$#$ICE];	#	print("\n\n",	@{ $ICE->toTextX() },	"\n\n"); 
+		$oracle_pre=ICEPack::toHash0x7F( $ICE );	#	print("\n\n",	Dumper( $oracle_pre ),	"\n\n");
+#		$oracle_pre=ICEPack::toHash0x7( $ICE );	#	print("\n\n",	Dumper( $oracle_pre ),	"\n\n");
+		%oracle_init=%$oracle_pre;
+
+		@keys=keys %$oracle_pre;
+		$a=-1;
+		foreach(1..$nSampsX0_5 ){	
+			++$a;				$vv = int( sqrt( sqrt( rand( 0x7F ) * rand( 0x7F ) ) * rand( 0x7F ) ) );	# an exponentially proximal random increment
+								$vv=0x7F if $vv >0x7F;
+#			++$a;				$vv = int( sqrt( sqrt( rand( 0x7 ) * rand( 0x7 ) ) * rand( 0x7 ) ) );	# an exponentially proximal random increment
+#								$vv=0x7 if $vv >0x7;
+								$kx	=  $keys[ int( rand( scalar @keys ) ) ];
+					$$oracle_pre{	$kx }-=	$vv+1;	# the addend argument (_0) is zero-based, so 0 means 1, 1 means 2, etc.
+			delete	$$oracle_pre{	$kx }  if $$oracle_pre{ $kx }< 0;
+			$x00=hex(	$kx );			$x = $x00|$vv;		#	printf("\rarg[$a]: %X	(%6s|%X) \n", $x, $kx, $vv);
+			ICEPack::clearAvDBUG();
+			ICEPack::snapshot(		$ICE );
+		$y=	ICEPack::meq0x7F_1x(	$ICE,	$x );
+#		$y=	ICEPack::meq0x7_1x(	$ICE,	$x );
+
+			# check overall structural integrity post-op
+			if( not $ICE->addsUp() or exitCode() ){		++	$sv_err;		++$err;	}
+
+			# check return value against expected value stored in $$oracle_pre{$kx}
+			if( $y==0xFFFFFFFFFFFFFFFF ){
+				if( exists	$$oracle_pre{	$kx } )	{	printf("\r!	false negative return value;  serial k/v 0x(%s|%X) still exists! \n", $ky, $vy ); ++$retv_err;
+												++	$retv_err;	++$err;
+											}
+			}else{
+				$vy=$y & 0x7F;
+#				$vy=$y & 0x7;
+				if( $vy !=	$$oracle_pre{	$kx } )	{	++	$retv_err;	++$err;		$y00=$y &0xFFFFFFFFFFFFFF80;
+															$ky=sprintf('%01X',	$y00 );
+											printf("\r!	serial k/v 0x(%s|%X) of return value 0x%X	!= \$\$oracle_pre{ %s }: 0x%X	( \$\$oracle_init{ %s }: %d +%d )\n",
+															$ky,	$vy,				$y,		$kx, $$oracle_pre{ $kx },		$kx, $oracle_init{ $kx }, $vv );		++$retv_err;
+											}
+			#	}else{print("\rarg[$a] return OK\n");
+				}
+
+			#check all encoded values against all precalculated %$oracle_pre values
+			$oracle_post=ICEPack::toHash0x7F( $ICE );
+#			$oracle_post=ICEPack::toHash0x7( $ICE );
+
+			foreach	$kx (  sort { hex($a) <=>hex($b) } keys %$oracle_pre )	{
+				if( not exists	$$oracle_post{ $kx }	)	{	print("\r!	missing key: \$\$oracle_post{ '$kx' }\n");
+													++	$miss;		++$err;
+				}elsif(		$$oracle_pre{ $kx } !=
+							$$oracle_post{ $kx }	)	{	printf("\r!	key %s:	pre/post subkey mismatch (0x%X	!= 0x%X)\n", $kx, $$oracle_pre{ $kx }, $$oracle_post{ $kx } );
+													++	$encv_err;	++$err;
+											}	}
+			foreach	$kx (  keys	%$oracle_post )	{
+				if( not exists	$$oracle_pre{ $kx } )		{	print("\r!	extra key: \$\$oracle_post{ '$kx' }\n");
+													++	$extra;		++$err;
+											}	}
+			if( $err ){	goto fail;	}
+			}
+		if( $err ){	goto fail;	}
+
+		print("\r	$T/$nTests test[s] ok	ops: "); print_buffer_splash(1);
+	#	print("\n\n", @{ $ICE->toTextX() }, "\n\n"); 
+		}
+	return;
+
+	fail:			++$fail;								print("\n\ntest $T failed	 ", scalar localtime(), "\n");
+				print(	"\n\n",
+							"	($retv_err)	return value error[s]\n",
+							"	($encv_err)	encoded value error[s]\n",
+							"	($sv_err)	\10	structural integrity error[s]\n",
+							"	($miss)	\10	missing key[s]\n",
+							"	($extra)	\10	extra key[s]\n"	);
+					
+				printAvDBUG();
+				$ICE_PRE=ICEPack::getSnapshot();		print("\n snapshot AV in Perl has $#$ICE_PRE+1 elements\n");
+
+				print("\n...\n",
+						"init:",						@{ ICEPack::toTextX(	$ICE_INIT	)	},
+						"pre:",						@{ ICEPack::toTextX(	$ICE_PRE	)	},
+						"post:",						@{ ICEPack::toTextX(	$ICE		)	},	"\n\n"	);
+				print(	"#precursor: \n\n[ #", scalar @meq0x7F_precursors >>1, "\n",
+#				print(	"#precursor: \n\n[ #", scalar @meq0x7_precursors >>1, "\n",
+													@{ ICEPack::toHex(	$ICE_PRE		)	},
+						"], [	", sprintf("0x%X", $x), "],	#hex\n\n"	);
+				exit;
+	
+	}
+my @peq0x7F_precursors=(
 	[ #10
 	0xDD,            0x1FF,  0x201,  0x25F,  0x2D3,  0x2F1,           undef,
 	0x2F6,           0x32B,  0x41E,  0x422,  0x4A6,  0x549,           0x590,  0x663,
@@ -157,7 +582,7 @@ my @xalloc0x7F_precursors=(
 	0x1CCF, 0x1D5C, 0x1DFF, 0x1E17, undef,
 	0x1E46, 0x1F19, 0x1F87, 0x1FE2, undef,
 	], [    0x13B4],        #hex
-	[ #7  in _xalloc_ea, the return value for OpV3 & OpV4 was (E[0]-1) instead of (E[0]-B[0])
+	[ #7  in _peq_ea, the return value for OpV3 & OpV4 was (E[0]-1) instead of (E[0]-B[0])
 	0x17F,  0x1D2,  0x213,  0x2C7,  0x3FC,  0x422,  0x450,  undef,
 	0x46D,  0x477,  0x4AC,  0x4FD,  0x57F,  0x5FD,  0x67F,  undef,
 	0x683,  0x685,  0x6C7,  0x6D2,  0x70C,  0x71E,  0x7C2,  undef,
@@ -170,31 +595,71 @@ my @xalloc0x7F_precursors=(
 	0x1D5B, 0x1DFC, 0x1E99, 0x1EA3, 0x1EB1, 0x1ECE, 0x1EF1, 0x1F2D,
 	0x1F83, 0x1FD2, undef,
 	], [    0x680], #hex
+	[ #8
+	0x1A,            0x14F,  0x1AD,  0x1E7,  0x222,  0x228,  0x269,  undef,
+	0x2FB,           0x3FF,  0x47D,  0x4ED,  0x545,  undef,
+	0x777,           0xA29,  0xA42,  0xA70,  0xAB7,  0xAD5,  0xC01,  undef,
+	0xD63,           0xD65,  0xDAF,  0xF16,  0xF4E,  0xF61,  0xF6E,  undef,
+	0xF76,           0xF92,  0xFB8,  0x1109, 0x1162, 0x1195, 0x11E3, undef,
+	0x12DC,          0x1376, 0x13E9, 0x1545, 0x1547, 0x154B, 0x1577, undef,
+	0x15E9,          0x1623, 0x16C8, 0x18C9, 0x18D9, 0x18F5, 0x196C, undef,
+	0x1DFF,          0x1E43, 0x1EA6, 0x1F93, 0x200C, 0x2087, 0x20E0, undef,
+	0x213E,          0x217D, 0x21FF, 0x226A, 0x22B4, 0x2333, 0x24F0, undef,
+	0x2563,          0x264E, 0x27FF, 0x28EF, 0x2A06, 0x2A95, 0x2ABE, undef,
+	0x2ACC,          0x2AEC, 0x2AEE, 0x2C50, 0x2DA2, 0x2DF1, 0x2E0E, undef,
+	0x2E80,          0x2E85, 0x2F3E, 0x2F63, 0x3043, 0x30E7, 0x319B, undef,
+	0x31B8,          0x31DE, 0x32D8, 0x3442, 0x3515, 0x36AF, undef,
+	0x36E2,          0x39F1, 0x3BFF, 0x3C0F, 0x3C5D, undef,
+	0x3D7F,          0x3DBF, 0x3DC7, 0x3E3A, 0x3E51, 0x3EF6, 0x3F0B, undef,
+	0x3F18,          0x3F68, 0x407C, 0x414D, 0x419A, 0x4309, undef,
+	0x430C,          0x4382, 0x438F, 0x43ED, 0x4462, 0x447E, undef,
+	0x448D,          0x4498, 0x44B0, 0x465F, 0x4857, 0x4933, 0x4945, undef,
+	0x49BD,          0x4A64, 0x4B2B, 0x4B5D, 0x4BCA, 0x4D0E, 0x4D71, undef,
+	0x4E33,          0x507F, 0x5098, 0x5170, 0x5245, 0x5279, undef,
+	0x547C..0x547D,  0x5539, 0x5624, 0x5691, 0x56F3, 0x5742, 0x58F4, undef,
+	0x592B,          0x599A, 0x5A18, 0x5A24, 0x5A89, 0x5AEA, 0x5BD1, undef,
+	0x5C1F,          0x5D10, 0x5E0A, 0x5E4E, 0x5E8A, 0x5EA1, 0x5EDB, undef,
+	0x6060,          0x60FF, 0x61C0, 0x6257, 0x6286, 0x62C6, 0x636A, undef,
+	0x6375,          0x63FF, 0x6401, 0x6587, 0x6839, 0x6898, 0x68CD, undef,
+	0x69E2,          0x6A15, 0x6B59, 0x6BAF, 0x6C6D, 0x6CD9, 0x6D51, undef,
+	0x6DA7,          0x6E31, 0x6EEB, 0x6F7F, 0x6FE0, 0x7156, 0x71A0, undef,
+	0x7273,          0x740A, 0x7455, 0x74DA, 0x75E8, 0x75ED, 0x75FF, undef,
+	0x765A,          0x7728, 0x7814, 0x78A9, 0x78AC, 0x78B6, 0x78E1, undef,
+	0x79A0,          0x7A2A, 0x7A4E, 0x7ABA, 0x7B2B, 0x7C51, undef,
+	0x7C8A,          0x7E46, 0x7F5B, 0x7FD1, 0x7FE7, undef,
+	], [    0x24D], #hex
+	[ #9
+	0x14D,  0x15A,  0x317,  0x3A3,  0x4B5,  0x5D6,  0x9A7,  0xB21,
+	0xB5C,  0xBA4,  0xBEE,  0xC48,  0xC60,  0xCB0,  0xD9A,  0xDA0,
+	0xDA4,  0xDEE,  0xE75,  0x107F, 0x112C, 0x12B7, 0x136B, 0x1372,
+	0x13D2, 0x14FA, 0x157F, 0x1728, 0x1832, 0x18DC, 0x1918, undef,
+	0x195B, 0x1A77, 0x1AB4, 0x1B17, undef,
+	0x1C64, 0x1CC4, 0x1EFF, 0x1F7D, 0x1F98, undef,
+	], [    0xB37], #hex
 
 	);
 
-sub test_xalloc0x7F_precursors{
-
-
+sub test_peq0x7F_precursors{
 	my	( $ok,	$batch,	$ICE, 	$ICE_INIT, $ICE_PRE, @ICE, @ICE_INIT,	@ICE_PRE,	$args,   @args, @args_B4,	$oracle_post, $oracle_pre, $A0x7F, %oracle_init)=
 		( 0,		0		);		$ICE_INIT =bless( \@ICE_INIT, 'ICEPack');			$args= \@args;
 	my( $i, $x, $y, $kx, $vx, $ky, $vy, $vv, $x00, $y00);
+	zero_buffer_segment(1);
 
 	my	(@pre_args, @post_args,	$first, $last, $found, $R, $r,	$err, $retv_err,$encv_err, $sv_err, $miss, $extra );	my $pass=0;	my $fail=0;	my $audit;
-	my $max=$#xalloc0x7F_precursors>>1;	my $nTests=$max+1;
+	my $max=$#peq0x7F_precursors>>1;	my $nTests=$max+1;
 	if(	0<=		$#_ ){	$audit=1;
-						if( $_[0] >$max || $_[0]< 0		){	$first=0;	print("\n!	invalid argument[s] to test_xalloc0x7F_precursors()\n");
+						if( $_[0] >$max || $_[0]< 0		){	$first=0;	print("\n!	invalid argument[s] to test_peq0x7F_precursors()\n");
 						}else{							$first=$_[0];	}
-		if( 1<=	$#_ ){	if( $_[1] >$max || $_[0]< $first	){	$last=$first;	print("\n!	invalid argument[s] to test_xalloc0x7F_precursors()\n");
+		if( 1<=	$#_ ){	if( $_[1] >$max || $_[0]< $first	){	$last=$first;	print("\n!	invalid argument[s] to test_peq0x7F_precursors()\n");
 						}else{							$last=$_[1];	}
 		}else{			$audit=0;							$last=$max;
 			}
 	}else{				$audit=0;					$first=0;	$last=$max;	}
 	my $nRun=1+$last-$first;
-	print("\ntest_xalloc0x7F_precursors(...): running $nRun of $nTests test[s].\n\n");
+	print("\ntest_peq0x7F_precursors(...): running $nRun of $nTests test[s].\n\n");
 		$R=$last<<1;
-	for(	$r=$first<<1;  $r<=$R;  $r+=2 ){	printf("xalloc precursor #%-3d...", $r >>1);
-		my ($ranges, $args) =@xalloc0x7F_precursors[$r..$r+1];
+	for(	$r=$first<<1;  $r<=$R;  $r+=2 ){	printf("peq precursor #%-3d...", $r >>1);
+		my ($ranges, $args) =@peq0x7F_precursors[$r..$r+1];
 		@post_args=@$args;
 		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' or $#$args==-1){	printf("\nskipping undefined precursor #%-3d... ",	$r >>1 );	next;
 			}
@@ -211,7 +676,7 @@ sub test_xalloc0x7F_precursors{
 		$$oracle_pre{	$kx } =	0x7F	if $$oracle_pre{ $kx } >0x7F;
 			ICEPack::clearAvDBUG();
 			ICEPack::snapshot(		$ICE );
-		$y=	ICEPack::xalloc0x7F_1x(	$ICE,	$x );
+		$y=	ICEPack::peq0x7F_1x(	$ICE,	$x );
 
 		# check overall structural integrity
 		if( not $ICE->addsUp() or exitCode() ){		++	$sv_err;		++$err;	}
@@ -259,28 +724,29 @@ sub test_xalloc0x7F_precursors{
 			exit;
 	}
 
-sub test_xalloc0x7F(	$$$$){
+sub test_peq0x7F(	$$$$){
 		( $min, $max, $nTests, $nSamps	)=@_;	my $nSampsX0_5 = $nSamps>>1;
 		( $window,	$Ct,			$Tsub,	$Tsub_,	$T,		$T_,	$T_stall,	$fpp,	$scale,	$scale100,	$nTx100,		$maxZ,	$pass,	$fail	)=
 		( $max -$min,	0,			0,		0,		$nTests,	-1,	0,		0,		1,		100,			$nTests*0.01,	0,		0,		0	);
-
-	my	( $ok,	$batch,	$ICE, 	$ICE_INIT, $ICE_PRE, @ICE, @ICE_INIT, @ICE_PRE,	$args,   @args, @args_B4,	$xalloc_args, $oracle_post, $oracle_pre, $A0x7F, %oracle_init, @keys)=
+	print("\ntest_peq0x7F($min, $max, $nTests, $nSamps)\n");
+	my	( $ok,	$batch,	$ICE, 	$ICE_INIT, $ICE_PRE, @ICE, @ICE_INIT, @ICE_PRE,	$args,   @args, @args_B4,	$peq_args, $oracle_post, $oracle_pre, $A0x7F, %oracle_init, @keys)=
 		( 0,		0		);		$ICE_INIT =bless( \@ICE_INIT, 'ICEPack');		$args= \@args;
 	my $KS = int( $window/0x7F);
-	$format = sprintf("%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%X..%X\r", 37, $fpp, 37, 37, 37, 37, $fpp, 37, $min, $max);
+	$format = sprintf("\r%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%16X..%-16X  ", 37, $fpp, 37, 37, 37, 37, $fpp, 37, $min, $max);
 	my $sat1Ct = int(	0.33*$KS );	my $sat2Ct = int(	0.5*$KS );	my $sat3Ct = int(	0.66*$KS );
+	zero_buffer_segment(1);
 
 	$msec0=$msec1=gettimeofday;
 	my( $i, $a, $x, $y, $kx, $vx, $ky, $vy, $vv, $x00, $y00, $err, $retv_err,$encv_err, $sv_err, $miss, $extra );
-		printf("\ngenerating NS 0x%X to %3f%c saturation (%d keys) in set of (%d)...\n", $window, 66, 37, $sat3Ct, $nSamps);
+		printf("\rgenerating NS 0x%X to %3f%c saturation (%d keys) in set of (%d)...\n", $window, 66, 37, $sat3Ct, $nSamps);
 
 	TEST: for( $T=0; $T< $nTests; ++$T ){			$Tsub_	=$T_	=-1;	$T_stall =4;		$err=$sv_err=$retv_err=$encv_err=$miss=$extra=0;
 		$ICE=bless( [], 'ICEPack' );	$Ct =0;		$Tsub			=$batch =0;	$fpp=0;	$scale100 =( $scale =10**++$fpp )*100;
 
-#		printf("\ngenerate NS 0x%X to %3f%c saturation (%d keys) in set of (%d)...", $window, 66, 37, $sat3Ct, $nSamps);
+		printf("\ngenerate NS 0x%X to %3f%c saturation (%d keys) in set of (%d)...", $window, 66, 37, $sat3Ct, $nSamps);
 		while(1){	++$batch;	$args=[];
 			for( my $t =$nSamps; $t >0;  --$t ){ 	++$t if insortUV( $args,	int( rand( $window ) ) +$min );		}
-			$Ct += $nSamps -	ICEPack::set(		$ICE,	$args );
+			$Ct += $nSamps -	ICEPack::set_all(		$ICE,	$args );
 			last if $Ct >=$sat3Ct ;
 			}
 
@@ -303,10 +769,10 @@ sub test_xalloc0x7F(	$$$$){
 						$kx	=  $keys[ int( rand( scalar @keys ) ) ];
 			$$oracle_pre{	$kx }+=	$vv+1;	# the addend argument (_0) is zero-based, so 0 means 1, 1 means 2, etc.
 			$$oracle_pre{	$kx } =	0x7F	if $$oracle_pre{ $kx } >0x7F;
-			$x00=hex(	$kx );			$x = $x00|$vv;		#	printf("\rarg[$a]: %X	(%6s|%X) \n", $x, $kx, $vv);
+			$x00=hex(	$kx );			$x = $x00|$vv;			printf("\rarg[$a]: %X	(%6s|%X) \n", $x, $kx, $vv);
 			ICEPack::clearAvDBUG();
 			ICEPack::snapshot(		$ICE );
-		$y=	ICEPack::xalloc0x7F_1x(	$ICE,	$x );
+		$y=	ICEPack::peq0x7F_1x(	$ICE,	$x );
 
 			# check overall structural integrity
 			if( not $ICE->addsUp() or exitCode() ){		++	$sv_err;		++$err;	}
@@ -359,29 +825,14 @@ sub test_xalloc0x7F(	$$$$){
 						"init:",						@{ ICEPack::toTextX(	$ICE_INIT	)	},
 						"pre:",						@{ ICEPack::toTextX(	$ICE_PRE	)	},
 						"post:",						@{ ICEPack::toTextX(	$ICE		)	},	"\n\n"	);
-				print(	"#precursor: \n\n[ #", scalar @xalloc0x7F_precursors >>1, "\n",
+				print(	"#precursor: \n\n[ #", scalar @peq0x7F_precursors >>1, "\n",
 													@{ ICEPack::toHex(	$ICE_PRE		)	},
 						"], [	", sprintf("0x%X", $x), "],	#hex\n\n"	);
 				exit;
 	
 	}
-sub test_xalloc0x7_recursively($$$){	my( $start_bits, $end_bits, $saturation)=@_;	my $saturation_pct=$saturation*100;
-	print("\n recursive test script started ", scalar localtime(), "\n\n");
-	while( 1 ){							
-######			Increasing the sample rate beyond the square root of the NS window 
-		foreach	my	$bits( $start_bits..$end_bits ){	my	$NS=1<<($bits-1);					my	$nSamps = sqrt( $NS )<<2;
-																	my	$nTests	= int( (100000/$saturation )/$nSamps );	$nTests=1 if $nTests==0;
-			printf("\n%d-bit NS (+/-	\10 %-3d) to	\10 %d%c saturation	\10 %3dx, sample rate:	\10 %d/call        \n",
-					 $bits,			$NS,			$saturation_pct, 37,	$nTests,			$nSamps		);
-			foreach my $base2Exp( 8, 16, 24, 32, 40, 48, 56 ){
-				my $byteband=1<<$base2Exp;
-				my $lb	= ($byteband >$NS    					)? $byteband -$NS:		0x0;
-				my $hb	= ($byteband<=0xFFFFFFFFFFFFFFFF-$NS	)? $byteband +$NS:	0xFFFFFFFFFFFFFFFF;
-				test_xalloc0x7( $lb, $hb,	$nTests,	$nSamps, $saturation );
-				print("\n");
-				}
-		}	}#			^NS lowbound		^NS highbound					^NS saturation factor to pass each test
-	}
+
+
 sub test_checksOut($){
 	my ( $nTests)=@_;
 	my	($T,	$nTx100,		$hit,	$miss,	$fail,	$ok,	$perSec, $msec0, $msec1, $msec2, $x, $ICE,  @ICE, @args1, @args2 )=
@@ -579,6 +1030,8 @@ sub test_set_precursors{
 		if( ref( $ranges ) ne 'ARRAY' or ref( $args ) ne 'ARRAY' ){	printf("\nskipping undefined set() crash precursor #%-3d... ",	$r >>1 );	next;
 		}else{											printf("\nreplaying set() crash precursor #%-3d... ",			$r >>1 );	}
 
+		zero_buffer_segment(1);
+		zero_peak_overflow();
 		my		$ICE=av2ICE(		$ranges );
 		if(	not	$ICE->addsUp() ){	print("\n!	precursor #%-3d is malformed \n", $r >>1 );	next; }
 
@@ -623,11 +1076,11 @@ sub test_set_precursors{
 	#											@{ ICEPack::toHex(	$ICE_B4	)	},
 	#				"], [	",			join(",", map { sprintf("%X", $_) }	@{	$args	}	), "],	#hex\n\n"	);
 	#		print("\n\n\n\n\n\n\n\n");
-	#		print(										@{ ICEPack::toTextX(	$ICE_B4	)	},	"\n],	[", join(', ',						@$args		), "],\n\n");
-
-	#		print("\n\npost op:\n");				print("\n[\n",	@{ ICEPack::toHex(	$ICE	)	}, "\n],	[", join(",", map { sprintf("0x%X", $_) }	@post_args	), "],\n\n");
-	#										print(		@{ ICEPack::toText(	$ICE	)	},	"\n],	[", join(', ',						@post_args	), "],\n\n");
-		}	}
+	#		print("\n\npre op:\n");				print(		@{ ICEPack::toTextX(	$ICE_B4	)	},	"\n],	[", join(', ',						@$args		), "],\n\n");
+	#		print("\n\npost op:\n");				print(		@{ ICEPack::toTextX(	$ICE	)	},	"\n],	[", join(', ',						@post_args	), "],\n\n");
+			}
+		print_buffer_splash(1);
+		}
 	printf("\n\ntry/pass/fail: $nTests/$pass/$fail\n\n");
 	}
 sub test_unset_precursors{
@@ -657,10 +1110,10 @@ sub test_unset_precursors{
 	#	ICEPack::unset_norebal(	$ICE, $args );
 		ICEPack::unset(		$ICE, $args );
 
-		if(		$ICE->contains( \@post_args	)
-		or	not	$ICE->addsUp()			# addsUp() checks each cube's stored epsilon value against the sum of its cycla
-			or	exitCode()
-			){						++$fail;	printf("\t\t\t\t######	fail #%-3d ######", $r >>1);
+		if(		$ICE->contains( \@post_args	)	){	warn("\ncontains failed\n");	++$fail;	}
+		if(	not	$ICE->addsUp() 				){	warn("\naddsUp failed\n");	++$fail;	}
+		if(		exitCode()					){	warn("\nexitCode failed\n");	++$fail;	}
+		if($fail){									printf("\t\t\t\t######	fail #%-3d ######", $r >>1);
 		#	next if not $audit;
 
 			$ICE_B4=ICEPack::getSnapshot();					print("\n snapshot AV in Perl has $#$ICE_B4+1 elements\n");
@@ -669,13 +1122,13 @@ sub test_unset_precursors{
 			print("\n...\n");
 			print(	"pre:",						@{ ICEPack::toTextX(	$ICE_B4	)	},
 					"post:",						@{ ICEPack::toTextX(	$ICE	)	},	"\n\n",
-					"#precursor: \n\n[ #", scalar @unset_precursors >>1, "\n",
-												@{ ICEPack::toHex(	$ICE_B4	)	},
+		#			"#precursor: \n\n[ #", scalar @unset_precursors >>1, "\n",
+		#										@{ ICEPack::toHex(	$ICE_B4	)	},
 					"], [	",			join(",", map { sprintf("0x%X", $_) }	@{	$args	}	), "],	#hex\n\n"	);
 
-		#	if( $ICE->includes( \@post_args ) ){
-		#		print("\narg keys still set: [",		join(",", map { sprintf("0x%X", $_) } @post_args ), "]\n\n\n\n\n\n\n\n");
-		#		}
+			if( $ICE->includes( \@post_args ) ){
+				print("\narg keys still set: [",		join(",", map { sprintf("0x%X", $_) } @post_args ), "]\n\n\n\n\n\n\n\n");
+				}
 														printf("\n\n\n\t\t\t\t######	fail #%-3d ######\n\n\n", $r >>1);
 			exit;
 		}else{											printf("\t\t\t\t######	pass #%-3d ######", $r >>1);
@@ -778,21 +1231,31 @@ sub test_prompt{
 #	0x1,		0x8,		0xD,		0x14..0xE,	0x11,		0x1F,		0x2B..0x2A,	undef,
 #	0x46,		0x49..0x48,	0x76,		0x82,		0x88..0x87,	0x92,		undef,
 #	0x98..0x99,	0xA2,		0xAA,		0xBC,		0xC8..0xC7,	0xCA,		undef,
-	0xCC..0xE2,		0xE4..0xF7,	0x100..0x104,	0x111..0x12E,		0x132..0x139,	0x14D..0x15F, 0x165..0x16A, 0x16D..0x170,
-	0x182..0x188,		0x191..0x198,	0x19A,		0x1A1,		undef,
-	0x1A8..0x1AF,	0x1B2..0x1C1, 0x1DA..0x1DE,0x1E5..0x1EC,	0x1F0..0x1F5,	0x201..0x207,	0x21F..0x223,	undef,
-	0x226,			0x22E..0x239,	0x23B..0x23C, 0x23F,			0x240,,0x248,	0x24A,		undef,
-	0x24F..0x257,		0x25A..0x25E, 0x266..0x26F,	0x275,			0x283..0x284,	undef,
-	0x287,			0x28A..0x28C, 0x28F,		undef,
-	0x299..0x29A,	0x29C,		0x2A4..0x2A5, 0x2A5..0x2AB,	0x2AD,		0x2AF,		undef,
-	0x2B1..0x2B2,	0x2B5,		0x2BC,		0x2BF..0x2C0,	0x2C7,		0x2CB..0x2CC, 0x2D0..0x2DD,undef,
-	0x2DF,			0x2E5..0x2E6,	0x2E8,		0x2FA..0x2FB,		0x2FE,		0x30A,		0x314,		undef,
-	0x31A,			0x31C,		0x31E..0x324,	0x328,			0x32A,		0x332,		undef,
-	0x337,			0x33B,		0x33F,		0x344,			0x34A,		0x355..0x35A, 0x35F,		undef,
-	0x367,			0x370,		0x375..0x376,	0x37A..0x37D,	0x380..0x38C, 0x391,		undef,
-	0x3A3.. 0x3BA,	0x3D2..0x3E6, 0x3F0..0x407, 0x414..0x425,	0x433..0x443,	 0x44C,		0x45B,		0x466..0x487,
-	0x4BE..0x4CA,	0x4E2,		0x4E7..0x4EF,	0x4F6..0x4FF,		undef,
 
+#	0xCC..0xE2,		0xE4..0xF7,	0x100..0x104,	0x111..0x12E,		0x132..0x139,	0x14D..0x15F, 0x165..0x16A, 0x16D..0x170,
+#	0x182..0x188,		0x191..0x198,	0x19A,		0x1A1,		undef,
+#	0x1A8..0x1AF,	0x1B2..0x1C1, 0x1DA..0x1DE,0x1E5..0x1EC,	0x1F0..0x1F5,	0x201..0x207,	0x21F..0x223,	undef,
+#	0x226,			0x22E..0x239,	0x23B..0x23C, 0x23F,			0x240,,0x248,	0x24A,		undef,
+#	0x24F..0x257,		0x25A..0x25E, 0x266..0x26F,	0x275,			0x283..0x284,	undef,
+#	0x287,			0x28A..0x28C, 0x28F,		undef,
+#	0x299..0x29A,	0x29C,		0x2A4..0x2A5, 0x2A5..0x2AB,	0x2AD,		0x2AF,		undef,
+#	0x2B1..0x2B2,	0x2B5,		0x2BC,		0x2BF..0x2C0,	0x2C7,		0x2CB..0x2CC, 0x2D0..0x2DD,undef,
+#	0x2DF,			0x2E5..0x2E6,	0x2E8,		0x2FA..0x2FB,		0x2FE,		0x30A,		0x314,		undef,
+#	0x31A,			0x31C,		0x31E..0x324,	0x328,			0x32A,		0x332,		undef,
+#	0x337,			0x33B,		0x33F,		0x344,			0x34A,		0x355..0x35A, 0x35F,		undef,
+#	0x367,			0x370,		0x375..0x376,	0x37A..0x37D,	0x380..0x38C, 0x391,		undef,
+#	0x3A3.. 0x3BA,	0x3D2..0x3E6, 0x3F0..0x407, 0x414..0x425,	0x433..0x443,	 0x44C,		0x45B,		0x466..0x487,
+#	0x4BE..0x4CA,	0x4E2,		0x4E7..0x4EF,	0x4F6..0x4FF,		0x1000,		0x4000,		0x8000,		undef,
+#	0x10000,			0x40000
+0x21C..0x4D7,	0x615..0x625,		0x859..0x9E0,		0xA1A..0xDB2,	0xE02..0xE3C,	0xE6A..0x134F,	0x150A,	undef,
+0x15C5..0x1814,	0x18DA,			0x1A21,			0x1A29,			0x1A49,			undef,
+0x1B20..0x1F2F,	0x1F34..0x24D9,	0x24F2..0x271A,	0x278A..0x2B1F,	0x2CD9..0x31B3, 0x31FD..0x3941,	0x3A14,	undef,
+0x3BBB,			0x3C4A..0x3C80, 	0x3D09..0x3FC7,	0x4016..0x4278,	0x42D8..0x4513,	0x4540..0x4650,	undef,
+0x4669..0x49E0,	0x4A4A..0x4DA8,	0x4DF7..0x513F,	0x5441..0x5509,	0x5600..0x59FC,	0x5A58..0x5C21,	0x5DF2,	undef,
+0x5E97..0x6512,	0x6583..0x6D78,	0x70FF..0x78B5,	0x79EE..0x82AC,	0x8355..0x87F6,	0x8803,			0x8847,	undef,
+0x8877,			0x88A1,			0x89E0,			0x8A45,			undef,
+0x8A87,			0x8A9D,			undef,
+0x8B1D,			0x8B75,			undef,
 	] );	#	bless( [], 'ICEPack' );
 
 #	my $hv=$ICE->toHash();
@@ -812,9 +1275,10 @@ sub test_prompt{
 							"[",		join(",",							@A1,	"]	#dec\n")	);
 					}
 
+		}elsif(	ord($_)==60){	#	"<"
+												$ICE->meq0x7F_all(	\@A1	);
 		}elsif(	ord($_)==62){	#	">"
-												$ICE->xalloc0x7F_all(	\@A1	);
-				
+												$ICE->peq0x7F_all( 	\@A1	);
 		}elsif(	ord($_)==64){	#	"@"
 									if( $#A1 >-1 )	{					avArg_init( $A1[0] );
 												my $i=0;
@@ -845,7 +1309,7 @@ sub test_set($$$$$){		#\	Test ICEPack::set() by saturating the namespace range w
 
 	my	( $ok,	$batch,	$ICE, $ICE_B4, $x, $i, @ICE, @ICE_B4, @args, @args_B4 )=
 		( 0,		0		);
-	$format = sprintf("%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%X..%X\r", 37, $fpp, 37, 37, 37, 37, $fpp, 37, $min, $max);
+	$format = sprintf("\r%c6.%df%cc completed (%c4d) test[s] w/ (%cd) fail[s]  %c11.%df/sec  max \$#ICE: %c-4d  NS: 0x%16X..%-16X  ", 37, $fpp, 37, 37, 37, 37, $fpp, 37, $min, $max);
 	my	$saturationCt= int( $saturation*$window );
 #	my	($band, $bands, $bandwidth, $bandwidth_int, $bandwidth_heif, $band_offset );
 
@@ -853,7 +1317,6 @@ sub test_set($$$$$){		#\	Test ICEPack::set() by saturating the namespace range w
 	$msec0=$msec1=gettimeofday;
 
 	TEST: for( $T=0; $T< $nTests; ++$T ){
-
 		$Tsub_	=$T_	=-1;	$T_stall =4;
 		$Tsub			=$batch =0;	$fpp=0;	$scale100 =( $scale =10**++$fpp )*100;
 		$ICE=bless( [], 'ICEPack' );	$Ct =0;
@@ -964,6 +1427,8 @@ sub test_set_recursively($$$){	my($start_bits, $end_bits, $saturation)=@_;	my $s
 			#\	Each range intermediates a cyclic boundary, so each key has a 50% chance of a +1 bytewise overflow/carry.
 			#\	Starting with a namespace range of CB +/- $NS and ($nTests) test[s], double the range and halve the tests.
 		#	foreach my $base2Exp( 56, 48, 40, 32, 24, 16, 8 ){
+
+			zero_buffer_segment(1);
 			foreach my $base2Exp( 8, 16, 24, 32, 40, 48, 56 ){
 				my $byteband=1<<$base2Exp;
 				my $lb	= ($byteband >$NS    					)? $byteband -$NS:		0x0;
@@ -981,7 +1446,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 
 	printf("\nrelay_race(): saturating, then depleting namespace 0x%X in sets of (%d) random key[s].\n\n", $NS, $nSet);
 	$msec0=$msec1=gettimeofday;
-
+	zero_buffer_segment(0);
 	TEST: while( 1 ){	$T=0;
 		$Ct=0;
 	#	@ICE=();
@@ -1019,7 +1484,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 				exit(11);
 				next TEST;
 				}
-			if( (	$msec2=gettimeofday )-$msec1 >0.05 ){	printf("\r++ %-2.2f%c    ", int( $Ct/$NSx1000 )/100,	37 );
+			if( (	$msec2=gettimeofday )-$msec1 >0.1 ){	printf("\r++ %-2.2f%c    ", int( $Ct/$NSx1000 )/100,	37 );	print_buffer_splash(1);
 				$msec1=$msec2;
 				}
 			}
@@ -1050,7 +1515,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 					}
 				exit(exitCode());
 				}
-			if( (	$msec2=gettimeofday )-$msec1 >0.05 ){	printf("\r-- %-2.2f%c    ", int( $Ct/$NSx1000 )/100,	37 );
+			if( (	$msec2=gettimeofday )-$msec1 >0.1 ){	printf("\r-- %-2.2f%c    ", int( $Ct/$NSx1000 )/100,	37 );print_buffer_splash(1);
 				$msec1=$msec2;
 				}
 			if(	$#$ICE==-1)	{#	printf("\r-- %-2.2f%c    ", 100, 37 );
@@ -1068,8 +1533,8 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		# This was not the initial bug which first generated unset_precursor #0; that was long ago, and I never documented it.
 		#  _unset() was passing this precursor, but _unset_norebal() was not. 
 		# Both methods were invoking _sv_commit_1x() case 1X1.
-		# What I found was that _unset_norebal() lacked the INTERLOC code { oCS=16; },
-		# and that none of the other new variables to do with cube run tracking (oc, ocª, xc, or bal_iC) were affecting anything,
+		# What I found was that _unset_norebal() lacked the INTERLOC code { oC=16; },
+		# and that none of the other new variables to do with cube run tracking (oc, !ocª, xc, or bal_iC) were affecting anything,
 		# so I deleted those lines in both _set_norebal() and _unset_norebal(). 
 	0x2,			0xA,		0xC,										undef,
 	0x10..0x11,	0x16..0x18,	0x1A,	0x1C,	0x1E,						undef,
@@ -1094,8 +1559,6 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 			0xEE,0xF3,0xF6,0x103,0x115,0x117,0x11B,0x120,
 			0x122
 			],	#hex
-
-	#      [30],
 	[
 	0x1..0x7,    0x9..0x1A,   0x1C..0x26,  0x2A..0x42,  0x44..0x49,    0x4C..0x4E,					undef,
 	0x50..0x5A,  0x5C..0x5F,  0x61..0x63,  0x65..0x66,  0x68..0x6A,    0x6C..0x8C,				undef,
@@ -1278,9 +1741,18 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	#		I didn't actually check, but I assumed that this led to the run having multiple lowpass cubes, but
 	#		I admit, this doesn't actually make sense; if it was marked in, it should work normally. idk.  to be continued?
 	#	2026-10-14
-	#	It's rather obvious that the entire RW[ 512 ] array should have been getting zeroed upon INIT_MxRACK. 
+	#	It's rather obvious that the entire RW[ 512 ] array should have been getting zeroed upon MxINIT. 
 	#	I actually can't explain why _set_norebal() never had an issue.  The reason debugging was fixing #12
 	#	is the dBUGinit_mx macro zeroes the whole vector map for clarity of output.
+	#
+	#	2026-12-28
+	#	Lately I've been working on bounding and boundary enforcement of the main buffer, as part of a greater effort
+	#	to "multiplex" (or tile) it for multiple concurrent iterator contexts.
+	#	As of just now, I reworked MxINIT to zero the entire contextual range of RW[] and Oª[] arrays on method entrance,
+	#	and MxRESET to zero just what was used up to the most recent _sv_commit_*x*().
+	#	I realized that by declaring RW[] of type (enum opStat), it was allocating a long int for each element, when only (char) is needed.
+	#	I also realized that the constants defined in (enum opStat) will still work as valid assignments if I declare it (unsigned char) instead.
+	#	So by changing the type of RW[] to (unsigned char), I was able to zero both arrays in long long alignment at once.
 	#	
 	0xCFB,		0xCFD..0xCFF,	0xD02..0xD03,	0xD05..0xD07,	0xD0E..0xD0F,	0xD13..0xD14,	undef,
 	0xD18..0xD19,	0xD1B,		0xD1D,		0xD1F..0xD25,	0xD27..0xD28,	undef,
@@ -1657,12 +2129,104 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	0x16,  0x31, 0x7D, 0xED, undef,
 	0x1E5, undef,
 	], [    0x0,0x1,0x2,0x5,0x9,0x10,0x11,0x12,0x14,0x15,0x16,0x17,0x19,0x1A,0x1C,0x1D,0x20,0x21,0x24,0x26,0x27,0x28,0x2A,0x2B,0x30,0x31,0x33,0x35,0x36,0x38,0x39,0x3D,0x3F,0x41,0x42,0x45,0x47,0x4C,0x4D,0x55,0x59,0x5C,0x61,0x64,0x65,0x66,0x6B,0x6C,0x6E,0x70,0x74,0x75,0x77,0x7A,0x7B,0x7C,0x7D,0x7F,0x81,0x85,0x88,0x8A,0x8B,0x8D,0x8E,0x95,0x97,0x99,0x9B,0xA0,0xA1,0xA2,0xA4,0xA5,0xA6,0xA7,0xA8,0xAC,0xAE,0xB1,0xB2,0xB3,0xB4,0xB6,0xBC,0xBD,0xBE,0xC0,0xC4,0xC6,0xC8,0xC9,0xCA,0xCB,0xD0,0xD1,0xD3,0xD5,0xD7,0xD8,0xD9,0xDB,0xDD,0xE1,0xE2,0xE6,0xED,0xF4,0xFA,0xFB,0xFC,0x101,0x102,0x103,0x104,0x107,0x109,0x10A,0x10C,0x10D,0x10E,0x10F,0x111,0x112,0x116,0x117,0x118,0x11D,0x11E,0x121,0x127,0x128,0x12C,0x12E,0x12F,0x130,0x132,0x134,0x135,0x136,0x139,0x13C,0x13D,0x13F,0x140,0x141,0x143,0x146,0x149,0x14A,0x14D,0x14E,0x150,0x152,0x153,0x155,0x15A,0x15C,0x15D,0x15E,0x160,0x165,0x168,0x169,0x16B,0x16C,0x16D,0x171,0x172,0x173,0x176,0x177,0x179,0x17B,0x17D,0x17E,0x180,0x181,0x182,0x185,0x186,0x188,0x18A,0x18B,0x190,0x193,0x194,0x196,0x197,0x198,0x199,0x19C,0x19F,0x1A1,0x1A2,0x1A4,0x1A5,0x1AA,0x1B1,0x1B4,0x1B7,0x1B8,0x1BA,0x1BB,0x1BD,0x1BE,0x1BF,0x1C0,0x1C1,0x1C3,0x1C5,0x1CC,0x1CD,0x1D0,0x1D2,0x1D7,0x1DA,0x1DB,0x1DF,0x1E1,0x1E3,0x1E5,0x1E6,0x1E7,0x1E9,0x1EB,0x1ED,0x1EE,0x1EF,0x1F1,0x1F3,0x1F4,0x1F5,0x1F6,0x1F7,0x1F8,0x1FA,0x1FB,0x1FC,0x1FD,0x1FE],     #hex
-			
+	[	#24	This threw as a result of early dabbling with scaling the buffer up in prep for 22x concurrent context support.
+		#	This buffers a long run of collisions (or "misses", more accurately for unset()) before marking in at 255.
+		#	Strange, it should happen to land right on 255.  This is the secret value for "nothing to rack".
+		#	So, a whole buffer run didn't commit, but it illuminates the rather obvious point
+		#	that every context partition will need a separate "nothing to rack" code, based on the partition size.
 
+	0x14,            0x1E,            0x24,            0x30,            0x3D,            0x44,            undef,
+	0x4B,            0xA8,            0xB0,            0xB7,            0xD6,            0xEC,            undef,
+	0x13E,           0x155,           0x15F,           0x16A,           0x180,           0x184,           0x18E,           undef,
+	0x195,           0x1E4,           0x1ED,           0x215,           0x223,           0x253,           0x289,           undef,
+	0x2A1,           0x2ED,           0x2FF,           0x308,           0x30A,           0x329,           0x37C,           undef,
+	0x385,           0x3D3,           0x3FC,           0x432,           0x447,           0x44B,           0x469,           undef,
+	0x480,           0x487,           0x4A1,           0x4A8,           0x4BA,           0x4D0,           0x4D6,           undef,
+	0x512,           0x527,           0x52A,           0x562,           0x585,           0x5B4,           0x5D1,           undef,
+	0x5F7,           0x62E..0x62F,    0x662,           0x680,           0x687,           0x690,           0x6AA,           undef,
+	0x6AE,           0x6B0,           0x6E8,           0x724,           0x728,           0x72C,           0x743,           undef,
+	0x756,           0x758,           0x767,           0x769,           0x79C..0x79D,    0x7C8,           0x7CC,           undef,
+	0x80F,           0x83F,           0x843,           0x84E,           0x877..0x878,    0x88A,           undef,
+	0x8A6,           0x8B1,           0x8BB,           0x8C9,           0x8D3,           0x8D5,           undef,
+	0x8DC,           0x8E9,           0x902,           0x920,           0x931,           0x93C,           0x943,           undef,
+	0x94B,           0x957,           0x960,           0x968,           0x991,           0x9C7,           0x9E7,           undef,
+	0xA23,           0xA3C,           0xA3F,           0xA4C,           0xA7E,           0xA82,           0xA9A,           undef,
+	0xAB2,           0xAB5..0xAB6,    0xAD9,           0xB17,           0xB1C,           0xB24,           0xB39,           undef,
+	0xB59..0xB5A,    0xB74,           0xB95,           0xB9D,           0xBAF,           0xBCA,           0xC00,           undef,
+	0xC0F,           0xC36,           0xC40,           0xC4C,           0xCC8,           0xCE2,           0xCFC,           undef,
+	0xD20,           0xD26,           0xD5D,           0xD60,           0xD63,           0xD77,           0xD79,           undef,
+	0xD90,           0xD93,           0xDA6,           0xDB0,           0xDBE,           0xDC1,           0xDC5,           undef,
+	0xDCB,           0xDD0,           0xDFB,           0xE16,           0xE1B,           0xE25,           0xE3A,           undef,
+	0xE43,           0xE76,           0xE83,           0xE98,           0xEB0..0xEB1,    0xECE,           0xEDE,           undef,
+	0xF10,           0xF22,           0xF27,           0xF2A,           0xF38,           0xF3A,           0xF4A,           undef,
+	0xF52,           0xF7E,           0xF9C,           0xFA0,           0xFAD,           0xFB2,           0xFBB,           undef,
+	0xFC0,           0xFDE,           0xFE1,           0x1010,          0x103F,          0x1044,          0x1069,          undef,
+	0x1078,          0x1087,          0x10AF,          0x10B7,          0x10C3,          0x10DF,          0x10E5,          undef,
+	0x10E8,          0x10EF,          0x10FE,          0x1111,          0x1117,          0x111B,          0x1128,          undef,
+	0x1144,          0x114D,          0x114F,          0x1157,          0x115C,          0x117E,          0x11CF,          undef,
+	0x11F6,          0x11FA,          0x1279,          0x128E,          0x12A1,          0x12AB,          0x12AD,          undef,
+	0x12D3,          0x12E6,          0x12FB,          0x1321,          0x1330,          0x136B,          0x136E,          undef,
+	0x1387,          0x138C,          0x1393,          0x1399,          0x139C,          0x13D3,          0x13D6,          undef,
+	0x13EB..0x13EC,  0x13F7,          0x13FA,          0x1420..0x1421,  0x1425,          0x142B,          0x1445,          undef,
+	0x144A,          0x144D..0x144E,  0x146D,          0x149A,          0x14B3,          0x14BE,          0x14CB,          undef,
+	0x14F7,          0x14FB,          0x1502,          0x1532,          0x1539,          0x1545,          0x1557,          undef,
+	0x1563,          0x156F..0x1571,  0x1575,          0x15A2,          0x15C6,          0x15F5,          0x1620..0x1621,  undef,
+	0x1624,          0x163E,          0x1654,          0x1676,          0x167C..0x167D,  0x168C,          0x169D,          undef,
+	0x16C8,          0x16D1,          0x16DE,          0x16ED,          0x16EF,          0x16F7,          0x1717,          undef,
+	0x171B,          0x1757,          0x1762,          0x176E,          0x1793..0x1794,  0x17BD,          0x17CD,          undef,
+	0x17D4,          0x17DC,          0x1830,          0x1850,          0x1861,          0x187D,          0x1892,          undef,
+	0x189C,          0x18BA,          0x18C3,          0x18C8..0x18C9,  0x18DB,          0x18EB,          0x1900,          undef,
+	0x1903,          0x193D,          0x1956,          0x198D,          0x1995,          0x199C,          0x19AB,          undef,
+	0x19B1,          0x19B8,          0x19D1,          0x19D8,          0x19E0,          0x19EA,          0x19F6,          undef,
+	0x19FB,          0x1A18,          0x1A22,          0x1A2A,          0x1A34,          0x1A49,          0x1A70,          undef,
+	0x1A87,          0x1A96,          0x1AA6,          0x1AB3,          0x1AB5,          0x1ADA,          0x1B06,          undef,
+	0x1B16,          0x1B22..0x1B23,  0x1B99,          0x1B9F,          0x1BA7,          0x1BCA..0x1BCB,  0x1BE3,          undef,
+	0x1BEF,          0x1C03,          0x1C3C,          0x1C55,          0x1C76,          0x1C87,          0x1C98,          undef,
+	0x1CA0,          0x1CC3,          0x1CD0,          0x1CDE,          0x1D14,          0x1D19,          undef,
+	0x1D29,          0x1D34,          0x1D58,          0x1D66,          0x1D71,          0x1D88,          undef,
+	0x1D8D,          0x1DD6..0x1DD7,  0x1DE2,          0x1DEC,          0x1DF0..0x1DF1,  0x1DFB,          undef,
+	0x1E09,          0x1E13,          0x1E2C..0x1E2D,  0x1E38,          0x1E42,          0x1E71,          undef,
+	0x1E75,          0x1E8A,          0x1E8D,          0x1E90,          0x1E95,          0x1E9C,          0x1EAD,          undef,
+	0x1EB4,          0x1ECB,          0x1EE9,          0x1EF9,          0x1F22,          0x1F40,          0x1F4B,          undef,
+	0x1F4D,          0x1F52..0x1F53,  0x1F67,          0x1F73,          0x1F84,          0x1F8F,          undef,
+	0x1F9A,          0x1FB8,          0x1FBE,          0x1FCB,          0x1FF1,          0x1FF7,          undef,
+	], [
+		0x2A,0x54,0x60,0x9C,0xE4,0x113,0x115,0x116,
+		0x13B,0x141,0x16C,0x18F,0x19C,0x1A1,0x1CA,0x296,
+	#	0x2CD,0x30F,0x320,0x342,0x346,0x354,0x39C,0x3BD,
+		0x41B,0x433,0x47D,0x4AD,0x4B4,0x4BF,0x4E8,0x59C,
+		0x5AE,0x5BE,0x605,0x60B,0x624,0x629,0x62A,0x63A,
+		0x648,0x66D,0x6BA,0x6D7,0x76F,0x79A,0x7A3,0x7AA,
+		0x7BC,0x7E0,0x7E4,0x7E7,0x808,0x80D,0x82A,0x831,
+		0x85F,0x86F,0x871,0x874,0x8A7,0x8EE,0x92F,0x941,
+		0x98D,0x9A7,0x9B5,0xA0D,0xA15,0xA3B,0xA5B,0xA99,
+		0xAB3,0xAF1,0xB31,0xB34,0xB65,0xB6B,0xB7C,0xB90,
+		0xBE2,0xBE5,0xBED,0xC01,0xC23,0xC63,0xC8A,0xCE3,
+		0xD00,0xD09,0xD22,0xD28,0xDA1,0xDD4,0xE0F,0xE12,
+		0xE37,0xE7A,0xEA2,0xEAA,0xECF,0xEE9,0xF32,0xF49,
+		0xF72,0xFEB,0x1006,0x1029,0x103A,0x1065,0x106A,0x107E,
+		0x1080,0x10B1,0x10C8,0x10F0,0x1130,0x1137,0x113E,0x113F,
+		0x1162,0x116B,0x119B,0x11A0,0x11BB,0x11C9,0x11D5,0x1200,
+		0x1230,0x1234,0x124D,0x1256,0x1274,0x12C6,0x132A,0x1334,
+		0x1360,0x1376,0x13AC,0x13B4,0x13C4,0x13D7,0x13EE,0x141D,
+		0x1452,0x1486,0x148E,0x1499,0x14ED,0x1514,0x1527,0x1535,
+		0x1536,0x1547,0x156E,0x15A4,0x15C9,0x15D1,0x15DE,0x15E3,
+		0x15E8,0x15F2,0x15F8,0x15FB,0x1619,0x163F,0x165B,0x169F,
+		0x16C8,0x16D9,0x16E9,0x1716,#0x1732,0x1777,0x17D8,0x180D,
+	#	0x1812,0x1817,0x185E,0x18C9,0x18FF,0x1905,0x190D,0x191B,
+	#	0x1936,0x195E,0x1977,0x19AE,0x19B1,0x19BE,0x19CD,0x19F5,
+	#	0x1A97,0x1ADF,0x1B1D,0x1B34,0x1B3F,0x1B55,0x1B60,0x1B61,
+	#	0x1B7A,0x1B8A,0x1BD1,0x1BDD,0x1C46,0x1C4B,0x1C7D,0x1C84,
+	#	0x1CA5,0x1CA9,0x1CAD,0x1CBA,0x1CC9,0x1CD2,0x1CF0,0x1CFD,
+	#	0x1D03,0x1D1F,0x1D25,0x1D45,0x1D4D,0x1D9F,0x1DA8,0x1DAA,
+	#	0x1DDB,0x1DF3,0x1DFB,0x1E09,0x1E36,0x1E3C,0x1E4F,0x1E50,
+	#	0x1E62,0x1E99,0x1EA5,0x1ED2,0x1F02,0x1F04,0x1F61,0x1F86,
+	#	0x1FAB,0x1FB3
+		],        #hex
 	);
 
 @precursors=(
-	[	196..197,  199..200,  204,       207,       209,       211..212,  214,  216..218,		undef,		#0	2026-09-06: failing after imlementing iCI, oc, ocª reset on ixM==0xFF in ReINTERLOC
+	[	196..197,  199..200,  204,       207,       209,       211..212,  214,  216..218,		undef,		#0	2026-09-06: failing after imlementing iCª, oc, !ocª reset on ixª==0xFF in ReINTERLOC
 		220..227,  230..246,												undef,
 		248..253,															undef,
 		255..271,															undef,
@@ -1864,7 +2428,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		382..384,															undef,
 		384..388,  392..393,												undef,
 		390																],	[211, 277, 316, 323, 328, 332, 380, 382],
-	[	196,       200,       202..203,  207..212,  215,								undef,		#17	2026-09-06: failing after imlementing iCI, oc, ocª reset on ixM==0xFF in ReINTERLOC
+	[	196,       200,       202..203,  207..212,  215,								undef,		#17	2026-09-06: failing after imlementing iCª, oc, !ocª reset on ixª==0xFF in ReINTERLOC
 		221..224,  226..227,  230,       232,										undef,		#	hits 1X2L
 		234..240,  242,       245..246,  248,       251..252,							undef,
 		254,       256,       258,												undef,
@@ -1890,7 +2454,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		381..387,															undef,
 		382,       385,														undef,
 		387																],	[206, 250, 282, 302, 353, 355, 379, 381],
-	[	197..199,  203..204,  206,       209,       212..213,							undef,		#19	2026-09-06: failing after imlementing iCI, oc, ocª reset on ixM==0xFF in ReINTERLOC
+	[	197..199,  203..204,  206,       209,       212..213,							undef,		#19	2026-09-06: failing after imlementing iCª, oc, !ocª reset on ixª==0xFF in ReINTERLOC
 		216,       218..219,  221,       224,       226..227,							undef,
 		240..242,  247..248,  251,       254,										undef,
 		256..257,  259,       261,       263,       265..273,  280..282,					undef,
@@ -2089,7 +2653,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		312..323, 325..332														],	[13, 122, 181, 204, 243, 247, 264, 272],
 	[	0..23,															undef,		#31	# trouble with *_ea:
 #	I  must have accidentally reverted one tiny differencev in INTERLOCea which caused me another day or two of trouble
-#	The only difference between INTERLOC_NX and INTERLOCea is "iCI = iC;" versus "iCI= iC+1;"
+#	The only difference between INTERLOC_NX and INTERLOCea is "iCª = iC;" versus "iCª= iC+1;"
 #	ok.
 		25..30,32..43,						undef,
 		45..49,51..53,55..56,59..61,63,67,69..70,72..75,	undef,
@@ -2725,10 +3289,10 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 #
 #	NOTES: on MOD_CUBE_Z_AS_MODSxHPASS
 #	After all this deliberation, it occurs to me that the correct vector to take the top index of pre_q / pre_xc is (ixH-1). 
-#	ixM, izM, inM and ixH all track the modification range in the vector map.
-#	ixM..izM is the range itself; inM is always izM+1, the high boundary.
+#	ixª, izª, inª and ixH all track the modification range in the vector map.
+#	ixª..izª is the range itself; inª is always izª+1, the high boundary.
 #	ixH is nuanced: this is the starting vector for the highpass region, and even though highpass always follows mods,
-#	it is possible that one or more ending vectors of the mod range get deleted or integrated post-op, causing izM and inM to decrease.
+#	it is possible that one or more ending vectors of the mod range get deleted or integrated post-op, causing izª and inª to decrease.
 #	So, the only safe pre-op measurement for the final index of the mod range is ixH-1.
 
 	1..4, 111..112, 211, 222,240,260..280, 940, 1060,
@@ -2763,9 +3327,9 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	300		..306,		310		..317,		320		..328,		330		..337,		340		..345,		350		..357
 	], [ 59, 118 ],
 	[	#83/ 5:	NX3-B					crafted to hit NX3c w/ a merge operation where u and v cointerlocate cubes 0 & 1 and rel_c is non-zero
-		# This was an interesting one!  I had to add a special conditional modifier for ocª after the CoINTRaLOC macro:
+		# This was an interesting one!  I had to add a special conditional modifier for !ocª after the CoINTRaLOC macro:
 		#
-		# 	if( x==E[ u ] &&A[v]==1 )	ocª=xc; else ocª=xcª+1;
+		# 	if( x==E[ u ] &&A[v]==1 )	!ocª=xc; else !ocª=izΩ+1;
 		#
 		# It's the same test as set_norebal()'s merge operation, but here, the co-intralocation condition is implicitly true.
 		# I'm still thinking about whether this is really the best arrangement for branch prediction, however.
@@ -2806,7 +3370,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	0xCE4..0xD05,  0xD48..0xD74,  0xDAC..0xDE3,  0xE10..0xE52,  0xE74..0xEC1,  0xF3C..0x100F, 0x1068..0x107E, 0x10CC..0x10ED,
 	0x1130..0x115C,0x1194..0x11CB,0x11F8..0x123A,0x125C..0x12A9,
 	], [ 69, 76, 114, 116, 118, 120, 122, 124, 444 ],
-	[	#86/ 8:	NX4-CB					fixed a bug I introduced yesterday with computing ocª 
+	[	#86/ 8:	NX4-CB					fixed a bug I introduced yesterday with computing !ocª 
 	0		..7,			10		..15,			20		..27,			30		..36,			40		..47,			50		..58,			60		..67,			72		..75,	
 	77		..99,			100		..111,		200		..222,		300		..333,		400		..414,		500		..555,		600		..666,		700		..777,
 	900		..999,		1000	..1111,		1200	..1222,		1300	..1333,		1400	..1444,		1500	..1555,		1600	..1666,		1700	..1777,
@@ -2947,11 +3511,15 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		#		It then occurred to me that a prepended cyclum would logically have a pre-index of -1, so I tried making I[] signed.
 		#		This caused problems everywhere.  Signing I[] also halves the effective size of the buffer.
 		#		I noticed that hp¹_i would often be negative, which was dangerous considering it was used as a pointer index.
+		#	<2026-12-25>	hp¹_i is completely obsolete, I think because I stopped shifting the highpass by using a pointer offset.
+		#				It's too dangerous. I am recording this obsolete calculation which was hard earned  here:
+		#				hp¹_i	= 	I[	ix¹	]	-		rel¹_c;	/*	Dude, the trick is the "-1".  We're talking about "up to but not incliding the first byte of vector ixH".	*/
+		#	</2026-12-25>
 		#		I changed that to a bitwise shift, which I copied from NX3.  While I was there, I decided to copy the interesting line:
-		#		pre¹_xc	=	I[	inM	]	-		oc -1;
-		#		..which I had commented on earlier, since vector inM is not within the modification range.
+		#		pre¹_xc	=	I[	inª	]	-		oc -1;
+		#		..which I had commented on earlier, since vector inª is not within the modification range.
 		#		Still, this is the only thing that worked.
-		#		One very important detail about the conditions of precursor #92 is that the last operation to act on vector ixM
+		#		One very important detail about the conditions of precursor #92 is that the last operation to act on vector ixª
 		#		is a union (=+=).  The question becomes, what ought to happen with I[ v ] in a union with I[ u ]?
 		#		Clearly I had been on this train of thought before (probably when I wrote NX3), because I had commented out
 		#		an experimental line that didn't exist in the backups one month ago, when I started my current attempt
@@ -2963,8 +3531,8 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		#		2026-09-09
 		#		Several days ago it clicked; the correct assignment for pre¹_xc is:
 		#		pre¹_xc	=	I[	ixH-1 ]	-		oc;
-		#		We must use (ixH-1) to identify the highpass boundary rather than (izM) in all "pre-" calculations;
-		#		for "post-", (izM) is correct.
+		#		We must use (ixH-1) to identify the highpass boundary rather than (izª) in all "pre-" calculations;
+		#		for "post-", (izª) is correct.
 
 	0xFFFFFF6E,              0xFFFFFF77,              0xFFFFFF87,              0xFFFFFF96,              0xFFFFFF9C,                0xFFFFFFAC..0xFFFFFFAD,    0xFFFFFFC8,  0xFFFFFFCB,			undef,
 	0x100000033,             0x100000035,             0x100000047,             0x100000057,             0x100000060,               0x100000064,               0x100000085, 0x10000008C,			undef,
@@ -3037,7 +3605,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	0x1000000000005B5,                   0x10000000000064B,0x100000000000655,0x1000000000006FC, 0x1000000000007A7, 0x1000000000007BA, 0x1000000000007D8,
 
 	],      [0xFFFFFFFFFFF800,0xFFFFFFFFFFF816,0xFFFFFFFFFFF8C0,0xFFFFFFFFFFF8CF,0xFFFFFFFFFFF926,0xFFFFFFFFFFF99D,0xFFFFFFFFFFF9B1,0xFFFFFFFFFFFA85,0xFFFFFFFFFFFB0E,0xFFFFFFFFFFFB5A,0xFFFFFFFFFFFB87,0xFFFFFFFFFFFBAC,0xFFFFFFFFFFFBEB,0xFFFFFFFFFFFC55,0xFFFFFFFFFFFC84,0xFFFFFFFFFFFC99,0xFFFFFFFFFFFCA8,0xFFFFFFFFFFFCB9,0xFFFFFFFFFFFCBA,0xFFFFFFFFFFFD68,0xFFFFFFFFFFFD70,0xFFFFFFFFFFFD96,0xFFFFFFFFFFFE11,0xFFFFFFFFFFFE5E,0xFFFFFFFFFFFE61,0xFFFFFFFFFFFE99,0xFFFFFFFFFFFE9C,0xFFFFFFFFFFFEA9,0xFFFFFFFFFFFEAF,0xFFFFFFFFFFFEB9,0xFFFFFFFFFFFEE0,0xFFFFFFFFFFFEEE,0xFFFFFFFFFFFF0F,0xFFFFFFFFFFFF1E,0xFFFFFFFFFFFFA6,0xFFFFFFFFFFFFC5,0xFFFFFFFFFFFFEB,0x10000000000003D,0x10000000000008E,0x1000000000000CD,0x10000000000014D,0x100000000000197,0x10000000000019E,0x100000000000202,0x100000000000205,0x100000000000207,0x100000000000286,0x1000000000002A6,0x1000000000002C4,0x1000000000002C6,0x1000000000002D9,0x100000000000309,0x100000000000457,0x1000000000004D9,0x1000000000005A5,0x1000000000005E7,0x100000000000621,0x100000000000634,0x100000000000659,0x1000000000006A3,0x1000000000006FD,0x100000000000722,0x100000000000731,0x100000000000780],
-	[	#98:	"cube #7 checksum error".  Last keybyte was corrupt.	Cause was in NX4-BCDE, pre²_xc was set to ( I[ izM ] -oc -1 ), but the "-1" was extraneous.
+	[	#98:	"cube #7 checksum error".  Last keybyte was corrupt.	Cause was in NX4-BCDE, pre²_xc was set to ( I[ izª ] -oc -1 ), but the "-1" was extraneous.
 	0xFC13,				0xFC50,				0xFC53,				0xFC5B,				0xFC71,			0xFC79,									undef,
 	0xFC82,				0xFC87,				0xFCA4,				0xFCAA..0xFCAB,		0xFCCE..0xFCCF,	0xFCE5,									undef,
 	0xFCEA,				0xFCEE,				0xFCF0..0xFCF1,		0xFCF7,				0xFCFC,			0xFD05,				0xFD0A,				undef,
@@ -3246,7 +3814,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	#	0x106A8,0x106CA,0x106DF,0x10735,
 	#	0x1073A,0x10751,0x107B7
 		],
-	[	#102: in _next_x block of _set_norebal(),  "oCS+= CS-16;" before "goto _co_epiloc;"  was complete bs, apparently
+	[	#102: in _next_x block of _set_norebal(),  "oC+= CS-16;" before "goto _co_epiloc;"  was complete bs, apparently
 #	0xF806, 0xF808,          0xF82F,          0xF832,            0xF83D,  0xF860,						undef,
 #	0xF86E, 0xF88B,          0xF8AD,          0xF8AF,            0xF8BE,  0xF8D9,						undef,
 #	0xF8E0, 0xF8F7..0xF8F8,  0xF8FC,          0xF904,            0xF90B,  0xF910,            0xF913,						undef,
@@ -3291,7 +3859,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 #		0xFFE4,0xFFF9,0x10010,0x10016,0x10045,0x1006D,0x1009B,0x1009F,0x100C5,0x10127,0x10133,0x1015F,0x101AC,
 #		0x101B4,0x101BF,0x101F2,0x101F6,0x10240,0x103F8,0x10435,0x10446,0x10467,0x1047C,0x10494,0x104A9,0x104AA,
 		0x104D6,0x104ED,0x10541,0x10568,0x1056F,0x105AC,0x106CB,0x106EF,0x107C2,0x107FD],
-	[	# 103: in ƒsub NX4-xxDx, pre¹_xc metric originated at I[ izM ] instead of I[ ixH ]-1.
+	[	# 103: in ƒsub NX4-xxDx, pre¹_xc metric originated at I[ izª ] instead of I[ ixH ]-1.
 #	0xF800,          0xF80C,          0xF819,          0xF81B,            0xF81D,            0xF826,            0xF82A,						undef,
 #	0xF834,          0xF839,          0xF842,          0xF845,            0xF848,            0xF851..0xF854,    0xF866,            0xF874..0xF875,						undef,
 #	0xF880,          0xF887,          0xF88A,          0xF88C,            0xF891,            0xF893,            0xF89B,						undef,
@@ -3372,9 +3940,9 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	0xFDC8,		0xFDE2,		0xFDE9,		0xFDED,		0xFDF7..0xFDF9,	0xFE01,				undef,
 	],	[0xFDA1,0xFDA4,0xFDA5,	0xFDC0	],
 	[	#105:	In NX2L, ixº is consumed by ICEPACK macro.  "*Edge( cubeº ) = E[ ixº]; " had to come before that, but after ReFLOW.
-		#		I also deleted "-oCS" term from "XLOAD p¹, O[ ix¹ ]-oCS, lp¹_q, cube, cube¹ );", and I posit that
+		#		I also deleted "-oC" term from "XLOAD p¹, O[ ix¹ ]-oC, lp¹_q, cube, cube¹ );", and I posit that
 		#
-		#			> lowpass metrics should never require a running offset like (oCS) if the cube run is properly trimmed.
+		#			> lowpass metrics should never require a running offset like (oC) if the cube run is properly trimmed.
 		#
 	0x101CD,         0x101DB,         0x101E1,         0x101E3,           0x101E7,										undef,
 	0x101ED,         0x101F0,         0x101F2,         0x101F9,           0x101FC..0x101FD,  0x10203..0x10204,  0x10209,           0x10211,			undef,
@@ -3386,15 +3954,15 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	0xFB78,		0xFB8E,		0xFB94,		0xFB96,		0xFB9A,		0xFB9E..0xFB9F,					undef,
 	], [	0xFB1C,0xFB3C ],
 	[	#107	in NX3-AB*, the conditional for whether to invoke MOD_CUBE_Ω_AS_HIGHPASS or MOD_CUBE_Ω_AS_MODSxHPASS
-		#		was { if( izM==iz¹ ) }, assuming izM could not be less-than iz¹. 
-		#		I changed it to" if( izM< ixΩ ) " as it was and is already everywhere else these macros branch.
+		#		was { if( izª==iz¹ ) }, assuming izª could not be less-than iz¹. 
+		#		I changed it to" if( izª< ixΩ ) " as it was and is already everywhere else these macros branch.
 
 	0x1041C,	0x10422, 		0x1042D,	0x10437, 	0x1043D,	0x10444, 	0x10454, 	0x1045C,
 	0x10463, 	0x10468, 		0x10479, 	0x1047F, 	0x10481, 	0x1048C,	0x1048F,		undef,
 	],	[0x1045A,0x1045F	],
 	[	#108:	"cube #1 checksum error."	ƒsub NX2L				TODO: Revisit!!!
 #	changed 			hpI_q	=	O[ 	ixΩ	]	-	O[ 	ixH	];
-#	to				hpI_q	=	O[ 	ixΩ	]	-		oCS;
+#	to				hpI_q	=	O[ 	ixΩ	]	-		oC;
 #
 #	While having a look around at NX2L, it came to my attention that I'm pretty sure it isn't conserving highpass in low cube,
 #	just re-encoding the highpass region, and this works because that will be loaded in the vector map,
@@ -3411,9 +3979,10 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	], 	[0x102F2,0x10301,0x10311],
 	[	#110:	"cube #2 checksum error"	ƒsub NX1:	changed calculation of relΩ_q from/to:
 #	from:
-#			relΩ_q		=	Oª[	inM	]	-	O[	ixH-ocª	];	/* erroneous nonsense	*/
+#			relΩ_q		=	Oª[	inª	]	-	O[	ixH-ocª	];	/* erroneous nonsense	*/
 #	to:
 #			relΩ_q = rel_q	+	Oª[	ocª	]	-		16;			/* relative different in pre-to-post q, plus redistribution	*/
+#	(2026-12-16: layers 1-3 have been stable for some time, and ocª is obsolete. ]
 #
 #	I barely remember writing the first line.  I'd been trying to find relΩ_q as a single difference between two points on the vector map.
 #	With fresh eyes, that idea of subtracting two vmap indeces makes absolutely no sense.  It was pure shit shot that hit.
@@ -3428,12 +3997,12 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 #	In NX2M, I wrote this more explicitly using (3) lines, without a dependence on rel_q which is not needed there:
 #
 #			preΩ_q	=	O[	ixH	]	-	O[	ocª	];
-#			postΩ_q	=	Oª[	inM	]	-	Oª[	ixΩ	];
+#			postΩ_q	=	Oª[	inª	]	-	Oª[	ixΩ	];
 #			relΩ_q	=	postΩ_q	-		preΩ_q;
 #	
 #	And in NX2L, the reflow of highpass in cube omega is simpler, as there is no modified data in that range.
 #
-#			relΩ_q	=	O[ 	ixΩ	]	-		oCS;	/* relative difference in NX2L cube-omega is due to rebalancing only	*/
+#			relΩ_q	=	O[ 	ixΩ	]	-		oC;	/* relative difference in NX2L cube-omega is due to rebalancing only	*/
 
 	0xFDEA,		0xFDED,		0xFDF1,		0xFDF5,		0xFDFC..0xFDFE,	undef,
 	0xFE01,		0xFE04,		0xFE08,		0xFE0A,		0xFE0C..0xFE0D,	0xFE12,		undef,
@@ -3450,7 +4019,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 #	Theoretically, there is nothing wrong with _descx{} being the only descending iteration, but curiously, it has never occurred
 #	in all these millions of tests with ReBAL_ENABLE deactivated.
 #
-#	I found it very interesting to compare the pre-op resequencing schedules between two versions of this test:
+#	I found it very interesting to compare the pre-op AV reflow schedules between two versions of this test:
 #	the original as it is below, versus itself with just one change: the last argument commented out.
 #	By commenting the final argument, the null juke condition was untriggered.
 #	The main difference is the final _sv_commit_nx() subcase is NX3 instead of NX4, the cube run length also being 3 instead of 4.
@@ -3460,7 +4029,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 #	unmodified original:
 #						commit schedule (pre process):
 #							#               #0      #1      #2      #3      #4
-#							rSeq_iR:         -1      -1      1       1       -1
+#							rSeqiSV:         -1      -1      1       1       -1
 #							rSeqIns:         0       0       2       0       0
 #							rSeqCut:         0       1       0       2       0
 #							rSeqSrc:         0       2       14      17      18
@@ -3468,7 +4037,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 #	w/ last arg commented:
 #						commit schedule (pre process):
 #							#               #0      #1      #2      #3      #4
-#							rSeq_iR:         -1      -1      0       0       -1
+#							rSeqiSV:         -1      -1      0       0       -1
 #							rSeqIns:         0       0       1       0       0
 #							rSeqCut:         0       1       0       1       0
 #							rSeqSrc:         0       2       14      16      18
@@ -3507,10 +4076,9 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		0xFFB8,0xFFC3,0xFFC7,0xFFCA,	0x10015,0x10038,0x10047,0x1006B,	0x100FA,0x10103,0x10123,0x1012A,
 		0x1014F,
 		],
-
 	[	#112	"cube #1 checksum error"	ƒsub NX2L	changed preΩ_q calc from/to:
-#			preΩ_q	=	O[	ixH	]	-	O[	ocª	];
-#			preΩ_q	=	O[	ixH	]	-		oCS;
+#			preΩ_q	=	O[	ixH	]	-	O[	ocª	];	#	(2026-12-16: layers 1-3 have been stable for some time, and ocª is obsolete. ]
+#			preΩ_q	=	O[	ixH	]	-		oC;
 	0xFD43..0xFD44,	0xFD46,		0xFD48..0xFD4B,	0xFD4F,		0xFD52..0xFD57,	0xFD59..0xFD5C,	undef,
 	0xFD5E..0xFD69,	0xFD6B..0xFD73,	0xFD76..0xFD79,	0xFD7C..0xFD82,	0xFD84..0xFD86,	0xFD89..0xFD90,	0xFD92,		undef,
 	],	[
@@ -3518,8 +4086,8 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		0xFD80,
 		],
 	[	#113	"cube #1 checksum error"	ƒsub NX1	changed relΩ_q calc from/to:
-#		relΩ_q=rel_q	+	Oª[	ocª	]	-		16;			/* relative difference in pre-to-post q for cube Ω		*/
-#		relΩ_q=rel_q	+		oCS 	-		16;			/* relative difference in pre-to-post q for cube Ω		*/
+#		relΩ_q=rel_q	+	Oª[	ocª	]	-		16;			/* relative difference in pre-to-post q for cube Ω		*/	#	(2026-12-16: layers 1-3 have been stable for some time, and ocª is obsolete. ]
+#		relΩ_q=rel_q	+		oC 		-		16;			/* relative difference in pre-to-post q for cube Ω		*/
 	0xF852..0xF856,	0xF858..0xF85B,	0xF85E..0xF86B,	0xF86D..0xF86F,	0xF872,		0xF874..0xF877,	0xF879,		undef,
 	0xF87B..0xF882,	0xF884..0xF88D,	0xF88F,																	undef,
 	0xF891..0xF893,	0xF895..0xF896,	0xF899..0xF8A0,	0xF8A3..0xF8AD
@@ -3531,15 +4099,15 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 #			and while all or most of that highpass will remain in cube omega,
 #			some of that highpass may need to be crossloaded to post-op cubeº—
 #				depending on whether the q-data offset at the new cube-omega vector index ( O[ ixΩ ] )
-#				is higher than the old q-data offset ( oCS ).
+#				is higher than the old q-data offset ( oC ).
 	0xFFFFF88D..0xFFFFF896,	0xFFFFF898..0xFFFFF89B,	0xFFFFF89D..0xFFFFF89F,	0xFFFFF8A3,		0xFFFFF8A6..0xFFFFF8AC,	undef,
 	0xFFFFF8AE..0xFFFFF8B6,	0xFFFFF8B8..0xFFFFF8BD,	0xFFFFF8BF..0xFFFFF8C3,	0xFFFFF8C5..0xFFFFF8C6,	undef,
 	0xFFFFF8C9,		0xFFFFF8CB,		0xFFFFF8CD..0xFFFFF8CF,	0xFFFFF8D1..0xFFFFF8D4,	0xFFFFF8D7..0xFFFFF8DB,	undef,
 	0xFFFFF8DD..0xFFFFF8E3,	0xFFFFF8E5..0xFFFFF8F1,	0xFFFFF8F4,		0xFFFFF8F6..0xFFFFF8FA,	0xFFFFF8FC..0xFFFFF8FE,	0xFFFFF900..0xFFFFF903,	0xFFFFF905..0xFFFFF915,	0xFFFFF917..0xFFFFF91B,
 	], [	0xFFFFF8AC,0xFFFFF8CC,0xFFFFF8DF ],
 	[	#115:	"cube #3 checksum error"	ƒsub NX4-BCDE	changed hp²_o calc from/to
-#;		hp²_o	=16+O[	ixH	]	-	O[	ocª	];		//	this should be notorious by now!
-#;		hp²_o	=16+O[	ixH	]	-		oCS;		//	I searched for all occurrences of regex \bO\[\s*ocª
+#;		hp²_o	=16+O[	ixH	]	-	O[	ocª	];		//	this should be notorious by now!	#	(2026-12-16: layers 1-3 have been stable for some time, and ocª is obsolete. ]
+#;		hp²_o	=16+O[	ixH	]	-		oC;			//	I searched for all occurrences of regex \bO\[\s*ocª
 #;	
 
 
@@ -3551,16 +4119,16 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	0x105DD..0x105E5,0x105E7..0x105F1,0x105F3..0x105F8,	0x105FA..0x10600,	0x10602..0x10609,	0x1060B..0x1060E,	0x10610..0x10615,	0x10617..0x1061B,
 	],	[ 0x10540,0x1058C,0x1059C,0x105AD,0x105DC	],
 	[	#116:	"cube #1 checksum error"	ƒsub NX2H		FALSE FIX— see #117	changed ReFLOW_AC args from/to:	 
-#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-Oª[ixΩ],	16+O[ ixH]-oCS,	__LINE__ );
-#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-oCS,		16+O[ ixH]-oCS,	__LINE__ );
+#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-Oª[ixΩ],	16+O[ ixH]-oC,	__LINE__ );
+#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-oC,		16+O[ ixH]-oC,	__LINE__ );
 	0x102F4,			0x102F7,		0x102FA,			0x102FD,	0x10303,		0x10311..0x10313,	0x10318,		0x1031F,
 	0x10323..0x10326,	0x1032B,	0x10335..0x10337,	0x10342,
 	],	[ 0x1031E,0x1032E ],
 
 	[	#117:	"cube #1 checksum error"	ƒsub NX2H		recurrence of #116  	changed ReFLOW_AC args from/to:
-#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-oCS,		16+O[ ixH]-oCS,	__LINE__ );
-#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-O[ixΩ],	16+O[ ixH]-oCS,	__LINE__ );	//#116 "before":
-#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-Oª[ixΩ],	16+O[ ixH]-oCS,	__LINE__ );
+#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-oC,		16+O[ ixH]-oC,	__LINE__ );
+#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-O[ixΩ],	16+O[ ixH]-oC,	__LINE__ );	//#116 "before":
+#	ReFLOW_AC(	cube,	cubeΩ,	relΩ_q, hpΩ_q, 16+Oª[ ixH]-Oª[ixΩ],	16+O[ ixH]-oC,	__LINE__ );
 #
 #	...after thinking about it, the relative origin of post-op q-offset of vector ixH has to be post-op start of cube-omega.
 #	The real reason #116 failed was because Oª[ ixΩ ] was not populated, but I realized I am abot to use the pre-op value
@@ -3576,12 +4144,12 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	0xFFF8C3,	0xFFF921,		0xFFF958,	0xFFF962,	0xFFF9C8,	0xFFF9F1,	0xFFFA11,	undef,
 
 	],	[0xFFF84D,0xFFF8C7,0xFFF900,0xFFF90F,0xFFF935,0xFFF972,0xFFF976,0xFFF9B2,0xFFF9F5],
-	[	#119:	"cube #2 checksum error"	ƒsub NX1		differentiated relΩ_q calc for when  inM<= ocª
+	[	#119:	"cube #2 checksum error"	ƒsub NX1		differentiated relΩ_q calc for when  inª<= ocª	#	(2026-12-16: layers 1-3 have been stable for some time, and ocª is obsolete. ]
 #	before:
-#				relΩ_q=rel_q	+		oCS 	-		16;
+#				relΩ_q=rel_q	+		oC	 	-		16;
 #	after:
-#				preΩ_q = inM>ocª?	O[	inM	]	-		oCS:	0;
-#				postΩ_q		=	Oª[	inM	]	-	O[	ixº	];
+#				preΩ_q = inª>ocª?	O[	inª	]	-		oC:		0;	#	(2026-12-16: layers 1-3 have been stable for some time, and ocª is obsolete. ]
+#				postΩ_q		=	Oª[	inª	]	-	O[	ixº	];
 #				relΩ_q		=		postΩ_q	-		preΩ_q;
 #
 	0xFFFFFFFFFFFECC..0xFFFFFFFFFFFECF,	0xFFFFFFFFFFFED1..0xFFFFFFFFFFFEDC,	0xFFFFFFFFFFFEDE..0xFFFFFFFFFFFEE0,	0xFFFFFFFFFFFEE2,			0xFFFFFFFFFFFEE4..0xFFFFFFFFFFFEEF,	0xFFFFFFFFFFFEF1..0xFFFFFFFFFFFEFA,	0xFFFFFFFFFFFEFC..0xFFFFFFFFFFFEFF,	0xFFFFFFFFFFFF02..0xFFFFFFFFFFFF03,
@@ -3633,11 +4201,11 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		0x1000000000224,0x10000000002C7,0x10000000002CE,0x1000000000348,0x100000000039D,0x10000000003B2,0x10000000003D0,0x1000000000411,0x100000000042E,0x1000000000449,0x100000000047E,0x1000000000543,0x1000000000579,0x100000000057B,0x100000000058E,0x1000000000675,0x1000000000695,0x10000000006A3,
 		],
 	[	#122	fuckin' crazy... cube run of 1..37 from only 64 randomly-generated arguments, and it definitely overflows the vector map.
-		#	_sv_commit_nx(258):	locus :	1.0..30.6		preº_xc:	0		pre1_xc:	0		pre²_xc:	0	preΩ_xc:	6	CS: 18	bytes	oCS: 139 bytes
-		#		ƒsub NX235-BCCD	matrix:	0..258		postº_xc:	6		post1_xc: 0		post²_xc:	0	postΩ_xc:6	CSI/1/Y/Z: 22/21/19/18 bytes
-		#				iCI..iCª:	1..37	relº_c: 0		rel1_c:	0		rel²_c:	0		relΩ_c:	0
+		#	_sv_commit_nx(258):	locus :	1.0..30.6		preº_xc:	0		pre1_xc:	0		pre²_xc:	0	preΩ_xc:	6	CS: 18	bytes	oC: 139 bytes
+		#		ƒsub NX235-BCCD	matrix:	0..258		postº_xc:	6		post1_xc: 0		post²_xc:	0	postΩ_xc:6	CS\xA6/1/Y/Z: 22/21/19/18 bytes
+		#				iCª..iC:	1..37	relº_c: 0		rel1_c:	0		rel²_c:	0		relΩ_c:	0
 		#				 oc /xc :	196/202	lpº_c: n/a		lpº_c:	-102	lp²_c:	n/a		lpΩ_c:	n/a
-		#				 ocª/xcª:	251/258	hpº_c: n/a	hp1_c:	n/a		hp²_c:	-45		hpΩ_c:	0
+		#				 ocª/izΩ:	251/258	hpº_c: n/a	hp1_c:	n/a		hp²_c:	-45		hpΩ_c:	0
 		#				zc/zcΩ:	6/6		 preº_q: n/a	pre1_q:	n/a		pre²_q:	n/a		preΩ_q:	2
 		#								 postº_q: 136	post1_q:	5		post²_q:	5		postΩ_q:	2
 		#								relº_q: n/a	rel1_q:	n/a		rel²_q:	n/a		relΩ_q:	0
@@ -3779,53 +4347,53 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	[	#124	legit!! this has to be nigh impopssible!!!!
 		#> 11-bit NS (+/- 1024) to 100% saturation 781x, sample rate: 128/call
 		#> _sv_commit_nx: ( tcª: 255) overflows vector map! Cannot commit changes!
-	0xFFFFFFFFFC00,				0xFFFFFFFFFC02,				0xFFFFFFFFFC04,				0xFFFFFFFFFC06..0xFFFFFFFFFC0E,	0xFFFFFFFFFC10..0xFFFFFFFFFC18,	0xFFFFFFFFFC1A,			0xFFFFFFFFFC1C..0xFFFFFFFFFC21,	undef,
-	0xFFFFFFFFFC23..0xFFFFFFFFFC24,		0xFFFFFFFFFC26..0xFFFFFFFFFC28,		0xFFFFFFFFFC2A..0xFFFFFFFFFC2C,		0xFFFFFFFFFC2E,			0xFFFFFFFFFC30..0xFFFFFFFFFC35,	0xFFFFFFFFFC37,			0xFFFFFFFFFC39..0xFFFFFFFFFC3B,	undef,
-	0xFFFFFFFFFC3D..0xFFFFFFFFFC42,		0xFFFFFFFFFC44..0xFFFFFFFFFC48,		0xFFFFFFFFFC4A..0xFFFFFFFFFC4C,		0xFFFFFFFFFC4E..0xFFFFFFFFFC5C,	0xFFFFFFFFFC5E..0xFFFFFFFFFC66,	0xFFFFFFFFFC6A..0xFFFFFFFFFC6C,	0xFFFFFFFFFC6E..0xFFFFFFFFFC77,	undef,
-	0xFFFFFFFFFC79..0xFFFFFFFFFC80,		0xFFFFFFFFFC82..0xFFFFFFFFFC90,		0xFFFFFFFFFC93..0xFFFFFFFFFC94,		0xFFFFFFFFFC96..0xFFFFFFFFFC99,	0xFFFFFFFFFC9B..0xFFFFFFFFFCA1,	0xFFFFFFFFFCA5..0xFFFFFFFFFCA9,	0xFFFFFFFFFCAB..0xFFFFFFFFFCB4,	undef,
-	0xFFFFFFFFFCB7..0xFFFFFFFFFCB8,		0xFFFFFFFFFCBB..0xFFFFFFFFFCC5,		0xFFFFFFFFFCC7..0xFFFFFFFFFCCE,		0xFFFFFFFFFCD0,			0xFFFFFFFFFCD2..0xFFFFFFFFFCD5,	0xFFFFFFFFFCD7..0xFFFFFFFFFCDA,	undef,
-	0xFFFFFFFFFCDC..0xFFFFFFFFFCDD,		0xFFFFFFFFFCDF..0xFFFFFFFFFCE3,		0xFFFFFFFFFCE5..0xFFFFFFFFFCE7,		0xFFFFFFFFFCE9..0xFFFFFFFFFCEA,	0xFFFFFFFFFCEC..0xFFFFFFFFFCF2,	0xFFFFFFFFFCF4..0xFFFFFFFFFCFB,	0xFFFFFFFFFCFD,			undef,
-	0xFFFFFFFFFCFF..0xFFFFFFFFFD0B,		0xFFFFFFFFFD0D..0xFFFFFFFFFD0E,		0xFFFFFFFFFD10..0xFFFFFFFFFD1F,		0xFFFFFFFFFD21..0xFFFFFFFFFD23,	0xFFFFFFFFFD25..0xFFFFFFFFFD29,	0xFFFFFFFFFD2B..0xFFFFFFFFFD4E,	0xFFFFFFFFFD50..0xFFFFFFFFFD51,	undef,
-	0xFFFFFFFFFD53..0xFFFFFFFFFD5C,		0xFFFFFFFFFD5E..0xFFFFFFFFFD64,		0xFFFFFFFFFD67..0xFFFFFFFFFD6A,		0xFFFFFFFFFD6C..0xFFFFFFFFFD6E,	0xFFFFFFFFFD70..0xFFFFFFFFFD72,	0xFFFFFFFFFD74..0xFFFFFFFFFD75,	0xFFFFFFFFFD77..0xFFFFFFFFFD7E,	undef,
-	0xFFFFFFFFFD80..0xFFFFFFFFFD8A,		0xFFFFFFFFFD8C..0xFFFFFFFFFDA5,		0xFFFFFFFFFDA7..0xFFFFFFFFFDAE,		0xFFFFFFFFFDB0,			0xFFFFFFFFFDB2..0xFFFFFFFFFDB3,	0xFFFFFFFFFDB5..0xFFFFFFFFFDBD,	undef,
-	0xFFFFFFFFFDBF..0xFFFFFFFFFDC1,		0xFFFFFFFFFDC3..0xFFFFFFFFFDC5,		0xFFFFFFFFFDC7..0xFFFFFFFFFDC9,		0xFFFFFFFFFDCF,			0xFFFFFFFFFDD2..0xFFFFFFFFFDDF,	0xFFFFFFFFFDE1..0xFFFFFFFFFDE4,	undef,
-	0xFFFFFFFFFDE6..0xFFFFFFFFFDEA,		0xFFFFFFFFFDEC,				0xFFFFFFFFFDEE,				0xFFFFFFFFFDF0..0xFFFFFFFFFDF1,	0xFFFFFFFFFDF3..0xFFFFFFFFFDF4,	0xFFFFFFFFFDF6,			0xFFFFFFFFFDF8..0xFFFFFFFFFDFE,	undef,
-	0xFFFFFFFFFE00..0xFFFFFFFFFE08,		0xFFFFFFFFFE0C..0xFFFFFFFFFE0E,		0xFFFFFFFFFE10,				0xFFFFFFFFFE12..0xFFFFFFFFFE13,	0xFFFFFFFFFE15..0xFFFFFFFFFE19,	0xFFFFFFFFFE1B..0xFFFFFFFFFE1E,	0xFFFFFFFFFE20..0xFFFFFFFFFE31,	undef,
-	0xFFFFFFFFFE34..0xFFFFFFFFFE3E,		0xFFFFFFFFFE40..0xFFFFFFFFFE50,		0xFFFFFFFFFE52..0xFFFFFFFFFE5A,		0xFFFFFFFFFE5D..0xFFFFFFFFFE63,	0xFFFFFFFFFE65..0xFFFFFFFFFE6B,	0xFFFFFFFFFE6D..0xFFFFFFFFFE71,	undef,
-	0xFFFFFFFFFE73,				0xFFFFFFFFFE75..0xFFFFFFFFFE78,		0xFFFFFFFFFE7A,				0xFFFFFFFFFE7D,			0xFFFFFFFFFE7F..0xFFFFFFFFFE84,	0xFFFFFFFFFE86..0xFFFFFFFFFE8B,	undef,
-	0xFFFFFFFFFE8D,				0xFFFFFFFFFE90..0xFFFFFFFFFE99,		0xFFFFFFFFFE9B..0xFFFFFFFFFE9C,		0xFFFFFFFFFE9E..0xFFFFFFFFFEA1,	0xFFFFFFFFFEA3..0xFFFFFFFFFEA4,	0xFFFFFFFFFEA7..0xFFFFFFFFFEBA,	0xFFFFFFFFFEBC,			undef,
-	0xFFFFFFFFFEBE..0xFFFFFFFFFEBF,		0xFFFFFFFFFEC1..0xFFFFFFFFFEC4,		0xFFFFFFFFFEC6..0xFFFFFFFFFEC8,		0xFFFFFFFFFECA..0xFFFFFFFFFECC,	0xFFFFFFFFFECF..0xFFFFFFFFFED8,	0xFFFFFFFFFEDA..0xFFFFFFFFFEDE,	0xFFFFFFFFFEE0..0xFFFFFFFFFEE2,	undef,
-	0xFFFFFFFFFEE4..0xFFFFFFFFFEE5,		0xFFFFFFFFFEE7..0xFFFFFFFFFEEB,		0xFFFFFFFFFEED..0xFFFFFFFFFEF4,		0xFFFFFFFFFEF6..0xFFFFFFFFFF05,	0xFFFFFFFFFF08,			0xFFFFFFFFFF0A..0xFFFFFFFFFF0E,	0xFFFFFFFFFF11..0xFFFFFFFFFF13,	undef,
-	0xFFFFFFFFFF16..0xFFFFFFFFFF2A,		0xFFFFFFFFFF2C..0xFFFFFFFFFF2D,		0xFFFFFFFFFF2F..0xFFFFFFFFFF30,		0xFFFFFFFFFF32..0xFFFFFFFFFF36,	0xFFFFFFFFFF38..0xFFFFFFFFFF40,	0xFFFFFFFFFF42..0xFFFFFFFFFF44,	0xFFFFFFFFFF46..0xFFFFFFFFFF4A,	undef,
-	0xFFFFFFFFFF4C..0xFFFFFFFFFF56,		0xFFFFFFFFFF58..0xFFFFFFFFFF5E,		0xFFFFFFFFFF60,				0xFFFFFFFFFF62..0xFFFFFFFFFF65,	0xFFFFFFFFFF67..0xFFFFFFFFFF6D,	0xFFFFFFFFFF6F,			0xFFFFFFFFFF71..0xFFFFFFFFFF76,	undef,
-	0xFFFFFFFFFF78,				0xFFFFFFFFFF7A..0xFFFFFFFFFF80,		0xFFFFFFFFFF82..0xFFFFFFFFFF83,		0xFFFFFFFFFF85..0xFFFFFFFFFF88,	0xFFFFFFFFFF8A..0xFFFFFFFFFF8C,	0xFFFFFFFFFF8E..0xFFFFFFFFFF98,	0xFFFFFFFFFF9B..0xFFFFFFFFFF9C,	undef,
-	0xFFFFFFFFFF9E..0xFFFFFFFFFFA0,		0xFFFFFFFFFFA2..0xFFFFFFFFFFA4,		0xFFFFFFFFFFA7..0xFFFFFFFFFFB2,		0xFFFFFFFFFFB4..0xFFFFFFFFFFB7,	0xFFFFFFFFFFB9..0xFFFFFFFFFFD3,	0xFFFFFFFFFFD5,			0xFFFFFFFFFFD7..0xFFFFFFFFFFD9,	undef,
-	0xFFFFFFFFFFDB..0xFFFFFFFFFFDE,		0xFFFFFFFFFFE0..0xFFFFFFFFFFE2,		0xFFFFFFFFFFE4,				0xFFFFFFFFFFE6..0xFFFFFFFFFFEA,	0xFFFFFFFFFFED..0xFFFFFFFFFFFB,	0xFFFFFFFFFFFD..0xFFFFFFFFFFFF,	0x1000000000001..0x1000000000002,	undef,
+	0xFFFFFFFFFC00,					0xFFFFFFFFFC02,						0xFFFFFFFFFC04,					0xFFFFFFFFFC06..0xFFFFFFFFFC0E,	0xFFFFFFFFFC10..0xFFFFFFFFFC18,	0xFFFFFFFFFC1A,			0xFFFFFFFFFC1C..0xFFFFFFFFFC21,	undef,
+	0xFFFFFFFFFC23..0xFFFFFFFFFC24,		0xFFFFFFFFFC26..0xFFFFFFFFFC28,			0xFFFFFFFFFC2A..0xFFFFFFFFFC2C,		0xFFFFFFFFFC2E,			0xFFFFFFFFFC30..0xFFFFFFFFFC35,	0xFFFFFFFFFC37,			0xFFFFFFFFFC39..0xFFFFFFFFFC3B,	undef,
+	0xFFFFFFFFFC3D..0xFFFFFFFFFC42,		0xFFFFFFFFFC44..0xFFFFFFFFFC48,			0xFFFFFFFFFC4A..0xFFFFFFFFFC4C,		0xFFFFFFFFFC4E..0xFFFFFFFFFC5C,	0xFFFFFFFFFC5E..0xFFFFFFFFFC66,	0xFFFFFFFFFC6A..0xFFFFFFFFFC6C,	0xFFFFFFFFFC6E..0xFFFFFFFFFC77,	undef,
+	0xFFFFFFFFFC79..0xFFFFFFFFFC80,		0xFFFFFFFFFC82..0xFFFFFFFFFC90,			0xFFFFFFFFFC93..0xFFFFFFFFFC94,		0xFFFFFFFFFC96..0xFFFFFFFFFC99,	0xFFFFFFFFFC9B..0xFFFFFFFFFCA1,	0xFFFFFFFFFCA5..0xFFFFFFFFFCA9,	0xFFFFFFFFFCAB..0xFFFFFFFFFCB4,	undef,
+	0xFFFFFFFFFCB7..0xFFFFFFFFFCB8,		0xFFFFFFFFFCBB..0xFFFFFFFFFCC5,			0xFFFFFFFFFCC7..0xFFFFFFFFFCCE,		0xFFFFFFFFFCD0,			0xFFFFFFFFFCD2..0xFFFFFFFFFCD5,	0xFFFFFFFFFCD7..0xFFFFFFFFFCDA,	undef,
+	0xFFFFFFFFFCDC..0xFFFFFFFFFCDD,	0xFFFFFFFFFCDF..0xFFFFFFFFFCE3,			0xFFFFFFFFFCE5..0xFFFFFFFFFCE7,		0xFFFFFFFFFCE9..0xFFFFFFFFFCEA,	0xFFFFFFFFFCEC..0xFFFFFFFFFCF2,	0xFFFFFFFFFCF4..0xFFFFFFFFFCFB,	0xFFFFFFFFFCFD,			undef,
+	0xFFFFFFFFFCFF..0xFFFFFFFFFD0B,		0xFFFFFFFFFD0D..0xFFFFFFFFFD0E,			0xFFFFFFFFFD10..0xFFFFFFFFFD1F,		0xFFFFFFFFFD21..0xFFFFFFFFFD23,	0xFFFFFFFFFD25..0xFFFFFFFFFD29,	0xFFFFFFFFFD2B..0xFFFFFFFFFD4E,	0xFFFFFFFFFD50..0xFFFFFFFFFD51,	undef,
+	0xFFFFFFFFFD53..0xFFFFFFFFFD5C,		0xFFFFFFFFFD5E..0xFFFFFFFFFD64,			0xFFFFFFFFFD67..0xFFFFFFFFFD6A,		0xFFFFFFFFFD6C..0xFFFFFFFFFD6E,	0xFFFFFFFFFD70..0xFFFFFFFFFD72,	0xFFFFFFFFFD74..0xFFFFFFFFFD75,	0xFFFFFFFFFD77..0xFFFFFFFFFD7E,	undef,
+	0xFFFFFFFFFD80..0xFFFFFFFFFD8A,		0xFFFFFFFFFD8C..0xFFFFFFFFFDA5,			0xFFFFFFFFFDA7..0xFFFFFFFFFDAE,		0xFFFFFFFFFDB0,			0xFFFFFFFFFDB2..0xFFFFFFFFFDB3,	0xFFFFFFFFFDB5..0xFFFFFFFFFDBD,	undef,
+	0xFFFFFFFFFDBF..0xFFFFFFFFFDC1,		0xFFFFFFFFFDC3..0xFFFFFFFFFDC5,			0xFFFFFFFFFDC7..0xFFFFFFFFFDC9,		0xFFFFFFFFFDCF,			0xFFFFFFFFFDD2..0xFFFFFFFFFDDF,	0xFFFFFFFFFDE1..0xFFFFFFFFFDE4,	undef,
+	0xFFFFFFFFFDE6..0xFFFFFFFFFDEA,		0xFFFFFFFFFDEC,						0xFFFFFFFFFDEE,					0xFFFFFFFFFDF0..0xFFFFFFFFFDF1,	0xFFFFFFFFFDF3..0xFFFFFFFFFDF4,	0xFFFFFFFFFDF6,			0xFFFFFFFFFDF8..0xFFFFFFFFFDFE,	undef,
+	0xFFFFFFFFFE00..0xFFFFFFFFFE08,		0xFFFFFFFFFE0C..0xFFFFFFFFFE0E,			0xFFFFFFFFFE10,					0xFFFFFFFFFE12..0xFFFFFFFFFE13,	0xFFFFFFFFFE15..0xFFFFFFFFFE19,	0xFFFFFFFFFE1B..0xFFFFFFFFFE1E,	0xFFFFFFFFFE20..0xFFFFFFFFFE31,	undef,
+	0xFFFFFFFFFE34..0xFFFFFFFFFE3E,		0xFFFFFFFFFE40..0xFFFFFFFFFE50,			0xFFFFFFFFFE52..0xFFFFFFFFFE5A,		0xFFFFFFFFFE5D..0xFFFFFFFFFE63,	0xFFFFFFFFFE65..0xFFFFFFFFFE6B,	0xFFFFFFFFFE6D..0xFFFFFFFFFE71,	undef,
+	0xFFFFFFFFFE73,					0xFFFFFFFFFE75..0xFFFFFFFFFE78,			0xFFFFFFFFFE7A,					0xFFFFFFFFFE7D,			0xFFFFFFFFFE7F..0xFFFFFFFFFE84,	0xFFFFFFFFFE86..0xFFFFFFFFFE8B,	undef,
+	0xFFFFFFFFFE8D,					0xFFFFFFFFFE90..0xFFFFFFFFFE99,			0xFFFFFFFFFE9B..0xFFFFFFFFFE9C,		0xFFFFFFFFFE9E..0xFFFFFFFFFEA1,	0xFFFFFFFFFEA3..0xFFFFFFFFFEA4,	0xFFFFFFFFFEA7..0xFFFFFFFFFEBA,	0xFFFFFFFFFEBC,			undef,
+	0xFFFFFFFFFEBE..0xFFFFFFFFFEBF,		0xFFFFFFFFFEC1..0xFFFFFFFFFEC4,			0xFFFFFFFFFEC6..0xFFFFFFFFFEC8,		0xFFFFFFFFFECA..0xFFFFFFFFFECC,	0xFFFFFFFFFECF..0xFFFFFFFFFED8,	0xFFFFFFFFFEDA..0xFFFFFFFFFEDE,	0xFFFFFFFFFEE0..0xFFFFFFFFFEE2,	undef,
+	0xFFFFFFFFFEE4..0xFFFFFFFFFEE5,		0xFFFFFFFFFEE7..0xFFFFFFFFFEEB,			0xFFFFFFFFFEED..0xFFFFFFFFFEF4,		0xFFFFFFFFFEF6..0xFFFFFFFFFF05,	0xFFFFFFFFFF08,			0xFFFFFFFFFF0A..0xFFFFFFFFFF0E,	0xFFFFFFFFFF11..0xFFFFFFFFFF13,	undef,
+	0xFFFFFFFFFF16..0xFFFFFFFFFF2A,		0xFFFFFFFFFF2C..0xFFFFFFFFFF2D,			0xFFFFFFFFFF2F..0xFFFFFFFFFF30,		0xFFFFFFFFFF32..0xFFFFFFFFFF36,	0xFFFFFFFFFF38..0xFFFFFFFFFF40,	0xFFFFFFFFFF42..0xFFFFFFFFFF44,	0xFFFFFFFFFF46..0xFFFFFFFFFF4A,	undef,
+	0xFFFFFFFFFF4C..0xFFFFFFFFFF56,		0xFFFFFFFFFF58..0xFFFFFFFFFF5E,			0xFFFFFFFFFF60,					0xFFFFFFFFFF62..0xFFFFFFFFFF65,	0xFFFFFFFFFF67..0xFFFFFFFFFF6D,	0xFFFFFFFFFF6F,			0xFFFFFFFFFF71..0xFFFFFFFFFF76,	undef,
+	0xFFFFFFFFFF78,					0xFFFFFFFFFF7A..0xFFFFFFFFFF80,			0xFFFFFFFFFF82..0xFFFFFFFFFF83,		0xFFFFFFFFFF85..0xFFFFFFFFFF88,	0xFFFFFFFFFF8A..0xFFFFFFFFFF8C,	0xFFFFFFFFFF8E..0xFFFFFFFFFF98,	0xFFFFFFFFFF9B..0xFFFFFFFFFF9C,	undef,
+	0xFFFFFFFFFF9E..0xFFFFFFFFFFA0,		0xFFFFFFFFFFA2..0xFFFFFFFFFFA4,			0xFFFFFFFFFFA7..0xFFFFFFFFFFB2,		0xFFFFFFFFFFB4..0xFFFFFFFFFFB7,	0xFFFFFFFFFFB9..0xFFFFFFFFFFD3,	0xFFFFFFFFFFD5,			0xFFFFFFFFFFD7..0xFFFFFFFFFFD9,	undef,
+	0xFFFFFFFFFFDB..0xFFFFFFFFFFDE,		0xFFFFFFFFFFE0..0xFFFFFFFFFFE2,			0xFFFFFFFFFFE4,					0xFFFFFFFFFFE6..0xFFFFFFFFFFEA,	0xFFFFFFFFFFED..0xFFFFFFFFFFFB,	0xFFFFFFFFFFFD..0xFFFFFFFFFFFF,	0x1000000000001..0x1000000000002,	undef,
 	0x1000000000004..0x1000000000008,	0x100000000000A..0x100000000001A,	0x100000000001E..0x1000000000027,	0x1000000000029..0x1000000000030,	0x1000000000032..0x1000000000035,	0x1000000000037..0x1000000000038,		0x100000000003A..0x100000000003E,	undef,
-	0x1000000000040,			0x1000000000042,			0x1000000000045..0x1000000000046,	0x1000000000048..0x1000000000062,	0x1000000000064..0x100000000006A,	0x100000000006C..0x100000000006E,		0x1000000000072..0x1000000000079,	undef,
-	0x100000000007B..0x100000000007E,	0x1000000000080..0x1000000000091,	0x1000000000093,			0x1000000000096..0x10000000000A5,	0x10000000000A7..0x10000000000AF,	undef,
-	0x10000000000B1..0x10000000000B8,	0x10000000000BA..0x10000000000D2,	0x10000000000D5,			0x10000000000D7..0x10000000000D8,	0x10000000000DA..0x10000000000DF,	undef,
-	0x10000000000E1..0x10000000000E2,	0x10000000000E5..0x10000000000E8,	0x10000000000EA..0x10000000000F1,	0x10000000000F3..0x10000000000F5,	0x10000000000F7,			0x10000000000F9..0x10000000000FA,		0x10000000000FC..0x1000000000100,	undef,
+	0x1000000000040,					0x1000000000042,						0x1000000000045..0x1000000000046,	0x1000000000048..0x1000000000062,	0x1000000000064..0x100000000006A,	0x100000000006C..0x100000000006E,		0x1000000000072..0x1000000000079,	undef,
+	0x100000000007B..0x100000000007E,0x1000000000080..0x1000000000091,		0x1000000000093,					0x1000000000096..0x10000000000A5,	0x10000000000A7..0x10000000000AF,	undef,
+	0x10000000000B1..0x10000000000B8,0x10000000000BA..0x10000000000D2,	0x10000000000D5,				0x10000000000D7..0x10000000000D8,	0x10000000000DA..0x10000000000DF,	undef,
+	0x10000000000E1..0x10000000000E2,	0x10000000000E5..0x10000000000E8,		0x10000000000EA..0x10000000000F1,	0x10000000000F3..0x10000000000F5,	0x10000000000F7,			0x10000000000F9..0x10000000000FA,		0x10000000000FC..0x1000000000100,	undef,
 	0x1000000000102..0x1000000000104,	0x1000000000108..0x100000000010D,	0x100000000010F..0x1000000000113,	0x1000000000115..0x1000000000124,	0x1000000000126,			0x1000000000128..0x100000000012C,		0x100000000012F,			undef,
 	0x1000000000131..0x1000000000143,	0x1000000000145..0x100000000014D,	0x100000000014F..0x1000000000154,	0x1000000000156,			0x1000000000158,			0x100000000015B..0x100000000015C,		undef,
 	0x100000000015E..0x1000000000168,	0x100000000016B..0x1000000000171,	0x1000000000173..0x1000000000176,	0x1000000000178..0x100000000019C,	0x100000000019E,			0x10000000001A0..0x10000000001A4,		undef,
-	0x10000000001A6..0x10000000001AA,	0x10000000001AC..0x10000000001AE,	0x10000000001B0..0x10000000001C6,	0x10000000001C8,			0x10000000001CB..0x10000000001CE,	0x10000000001D1..0x10000000001D2,		0x10000000001D5..0x10000000001E0,	undef,
-	0x10000000001E2..0x10000000001E4,	0x10000000001E6..0x10000000001EB,	0x10000000001ED..0x10000000001FC,	0x10000000001FE,			0x1000000000200,			0x1000000000202..0x100000000020E,		0x1000000000210..0x100000000021A,	undef,
-	0x100000000021C..0x100000000021D,	0x100000000021F,			0x1000000000222..0x1000000000226,	0x1000000000228..0x1000000000229,	0x100000000022B..0x100000000022C,	0x100000000022E..0x1000000000234,		0x1000000000236,			undef,
-	0x1000000000239..0x1000000000240,	0x1000000000243..0x1000000000248,	0x100000000024A..0x100000000024D,	0x100000000024F,			0x1000000000251,			0x1000000000253..0x1000000000254,		0x1000000000256..0x100000000025D,	undef,
-	0x100000000025F,			0x1000000000261,			0x1000000000263..0x1000000000264,	0x1000000000268..0x1000000000270,	0x1000000000273..0x1000000000278,	0x1000000000280,				0x1000000000282..0x1000000000296,	undef,
-	0x1000000000298..0x100000000029A,	0x100000000029C..0x100000000029D,	0x100000000029F..0x10000000002A3,	0x10000000002A6..0x10000000002AA,	0x10000000002AC,			0x10000000002AE..0x10000000002B2,		0x10000000002B4..0x10000000002BD,	undef,
-	0x10000000002BF..0x10000000002C1,	0x10000000002C3..0x10000000002C4,	0x10000000002C6..0x10000000002CB,	0x10000000002CD..0x10000000002CE,	0x10000000002D0,			0x10000000002D2..0x10000000002DD,		0x10000000002DF..0x10000000002F6,	undef,
-	0x10000000002F9..0x1000000000307,	0x100000000030A..0x1000000000314,	0x1000000000317..0x100000000031B,	0x100000000031D..0x100000000031F,	0x1000000000321..0x1000000000327,	0x1000000000329..0x100000000032D,		0x100000000032F..0x1000000000337,	undef,
-	0x1000000000339..0x1000000000352,	0x1000000000354..0x1000000000355,	0x1000000000357..0x100000000035C,	0x100000000035E..0x1000000000370,	0x1000000000372..0x1000000000375,	0x1000000000377..0x100000000037C,		0x100000000037E..0x100000000038A,	undef,
-	0x100000000038C..0x100000000038D,	0x100000000038F..0x100000000039B,	0x100000000039D..0x100000000039E,	0x10000000003A0..0x10000000003A2,	0x10000000003A4..0x10000000003AE,	0x10000000003B0..0x10000000003B1,		0x10000000003B3,			undef,
-	0x10000000003B6,			0x10000000003B8..0x10000000003C4,	0x10000000003C6..0x10000000003E1,	0x10000000003E3..0x10000000003E4,	0x10000000003E7,			undef,
-	0x10000000003E9..0x10000000003EC,	0x10000000003EE,			0x10000000003F0..0x10000000003F5,	0x10000000003F7..0x10000000003FA,	0x10000000003FC..0x10000000003FE,	undef,
+	0x10000000001A6..0x10000000001AA, 0x10000000001AC..0x10000000001AE,	0x10000000001B0..0x10000000001C6, 0x10000000001C8,			0x10000000001CB..0x10000000001CE,	0x10000000001D1..0x10000000001D2,		0x10000000001D5..0x10000000001E0,	undef,
+	0x10000000001E2..0x10000000001E4,	0x10000000001E6..0x10000000001EB,	0x10000000001ED..0x10000000001FC, 0x10000000001FE,			0x1000000000200,			0x1000000000202..0x100000000020E,		0x1000000000210..0x100000000021A,	undef,
+	0x100000000021C..0x100000000021D,	0x100000000021F,					0x1000000000222..0x1000000000226,		0x1000000000228..0x1000000000229,	0x100000000022B..0x100000000022C,	0x100000000022E..0x1000000000234,		0x1000000000236,			undef,
+	0x1000000000239..0x1000000000240,	0x1000000000243..0x1000000000248,		0x100000000024A..0x100000000024D,	0x100000000024F,			0x1000000000251,			0x1000000000253..0x1000000000254,		0x1000000000256..0x100000000025D,	undef,
+	0x100000000025F,					0x1000000000261,						0x1000000000263..0x1000000000264,		0x1000000000268..0x1000000000270,	0x1000000000273..0x1000000000278,	0x1000000000280,				0x1000000000282..0x1000000000296,	undef,
+	0x1000000000298..0x100000000029A ,0x100000000029C..0x100000000029D,	0x100000000029F..0x10000000002A3,	0x10000000002A6..0x10000000002AA,	0x10000000002AC,			0x10000000002AE..0x10000000002B2,		0x10000000002B4..0x10000000002BD,	undef,
+	0x10000000002BF..0x10000000002C1, 0x10000000002C3..0x10000000002C4,	0x10000000002C6..0x10000000002CB, 0x10000000002CD..0x10000000002CE,	0x10000000002D0,			0x10000000002D2..0x10000000002DD,		0x10000000002DF..0x10000000002F6,	undef,
+	0x10000000002F9..0x1000000000307,	0x100000000030A..0x1000000000314,	0x1000000000317..0x100000000031B, 0x100000000031D..0x100000000031F,	0x1000000000321..0x1000000000327,	0x1000000000329..0x100000000032D,		0x100000000032F..0x1000000000337,	undef,
+	0x1000000000339..0x1000000000352,	0x1000000000354..0x1000000000355,		0x1000000000357..0x100000000035C,	0x100000000035E..0x1000000000370,	0x1000000000372..0x1000000000375,	0x1000000000377..0x100000000037C,		0x100000000037E..0x100000000038A,	undef,
+	0x100000000038C..0x100000000038D, 0x100000000038F..0x100000000039B,	0x100000000039D..0x100000000039E, 0x10000000003A0..0x10000000003A2,	0x10000000003A4..0x10000000003AE,	0x10000000003B0..0x10000000003B1,		0x10000000003B3,			undef,
+	0x10000000003B6,				0x10000000003B8..0x10000000003C4,	0x10000000003C6..0x10000000003E1, 0x10000000003E3..0x10000000003E4,	0x10000000003E7,			undef,
+	0x10000000003E9..0x10000000003EC, 0x10000000003EE,					0x10000000003F0..0x10000000003F5,	0x10000000003F7..0x10000000003FA,	0x10000000003FC..0x10000000003FE,	undef,
 
 	],	[0xFFFFFFFFFC22,0xFFFFFFFFFC3A,0xFFFFFFFFFC3D,0xFFFFFFFFFC4D,0xFFFFFFFFFC58,0xFFFFFFFFFC62,0xFFFFFFFFFC6D,0xFFFFFFFFFC80,0xFFFFFFFFFC8B,0xFFFFFFFFFC96,0xFFFFFFFFFCA3,0xFFFFFFFFFCA5,0xFFFFFFFFFCA7,0xFFFFFFFFFCCE,0xFFFFFFFFFCD9,0xFFFFFFFFFCDB,0xFFFFFFFFFD06,0xFFFFFFFFFD49,0xFFFFFFFFFD4D,0xFFFFFFFFFD52,0xFFFFFFFFFD69,0xFFFFFFFFFD6C,0xFFFFFFFFFD91,0xFFFFFFFFFD95,0xFFFFFFFFFDD4,0xFFFFFFFFFDD5,0xFFFFFFFFFDE0,0xFFFFFFFFFDF1,0xFFFFFFFFFE1D,0xFFFFFFFFFE26,0xFFFFFFFFFE35,0xFFFFFFFFFE3B,0xFFFFFFFFFE40,0xFFFFFFFFFE49,0xFFFFFFFFFE5F,0xFFFFFFFFFE66,0xFFFFFFFFFE7A,0xFFFFFFFFFE7D,0xFFFFFFFFFE92,0xFFFFFFFFFEBC,0xFFFFFFFFFEC0,0xFFFFFFFFFED5,0xFFFFFFFFFEE3,0xFFFFFFFFFEFD,0xFFFFFFFFFF0C,0xFFFFFFFFFF11,0xFFFFFFFFFF21,0xFFFFFFFFFF2F,0xFFFFFFFFFF36,0xFFFFFFFFFF38,0xFFFFFFFFFF54,0xFFFFFFFFFF65,0xFFFFFFFFFF80,0xFFFFFFFFFF9C,0xFFFFFFFFFF9F,0xFFFFFFFFFFB8,0xFFFFFFFFFFB9,0xFFFFFFFFFFBC,0xFFFFFFFFFFCD,0xFFFFFFFFFFD1,0xFFFFFFFFFFE1,0xFFFFFFFFFFE9,0xFFFFFFFFFFEB,0xFFFFFFFFFFEE,0x100000000002B,0x1000000000033,0x1000000000037,0x1000000000058,0x100000000006E,0x1000000000074,0x1000000000081,0x10000000000A3,0x10000000000B9,0x10000000000CD,0x10000000000D3,0x10000000000F0,0x10000000000F5,0x100000000011B,0x1000000000124,0x100000000013A,0x100000000013C,0x1000000000144,0x1000000000165,0x100000000016C,0x1000000000185,0x1000000000193,0x100000000019A,0x10000000001C1,0x10000000001C7,0x10000000001D9,0x10000000001E7,0x10000000001FA,0x1000000000201,0x1000000000203,0x1000000000219,0x100000000022A,0x100000000023C,0x100000000025D,0x1000000000269,0x1000000000273,0x1000000000274,0x100000000027A,0x1000000000281,0x1000000000286,0x100000000028C,0x1000000000294,0x100000000029B,0x10000000002A4,0x10000000002C6,0x10000000002CB,0x10000000002CC,0x10000000002E6,0x10000000002EA,0x10000000002F5,0x1000000000313,0x1000000000316,0x100000000032E,0x100000000033A,0x1000000000342,0x100000000035B,0x1000000000365,0x1000000000376,0x100000000037F,0x1000000000384,0x10000000003B4,0x10000000003D8,0x10000000003E0,0x10000000003FF],
 	[	#125	another lucky break..... crazy
 	#	Originally many lines, this precursor was generated by a bug in alpha v. of _set_ea() effecting Op1, Op2 and Op9
-	#	due to "ea->loc=3;" and "return" being omitted in two places,
+	#	due to "ea->loc=4;" and "return" being omitted in two places,
 	#	I noticed after I whittled it down to the bare minimum like this, that neither _set() nor _set_norebal() were passing it, either.
 	#	It turns out that the literal edge case where x==*Edge( *AvARRAY( avICE ) )  	(a.k.a. the *Edge of cube #0)
 	#	was not being caught and handled by the "E[0] requires special initialization" block,
@@ -3990,7 +4558,7 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 	],	[#	omg.  I'm shaking.  ƒsub 1x4 was never made ixº aware. That took two days to figure out.  Ohmygod.
 #	The way it presented, RACK_iC fired directly after a hard flush, and of course I assumed it was something to do with that.
 #	Yes and no.  There wouldn't have been an ixº value were it not for the RACK.
-#	In the process of debugging xcª_HARD_OVERRUN_PROTECT, I duplicated the function initialization with one small dif:
+#	In the process of debugging izΩ_HARD_OVERRUN_PROTECT, I duplicated the function initialization with one small dif:
 #	( lo ) retains the old value of zC, pre _av_commit(), which minimizes the next initial search window somewhat.
 #	Is it a major optimization?  I'd rather do without hard flush altogether, but I guess when you gotta go you gotta go.
 
@@ -4040,9 +4608,148 @@ sub relay_race{	my $NS =	@_>0?	int( $_[0] ):	0x1FFF;	my $NSx1000=$NS/10000;	if( 
 		0x1000EA4,0x1000EC8,0x1000EEF,0x1000EF2,0x1000EF8,0x1000EFE,0x1000F02,0x1000F1B,
 		0x1000F37,0x1000F3E,0x1000F43,0x1000F44,0x1000F94,0x1000FB6,0x1000FE3,0x1000FFA
 		],
+	[	#25		Hand-crafted worst case for compression and fragmentation
+	 0x0FFFFFFFFFFFFFFF,	undef,	0x1000000000000003,	undef,	0x1000000000000007,	undef,	0x100000000000000B,	undef,	0x100000000000000F,	undef,	0x1000000000000013,	undef,	0x1000000000000017,	undef,	0x100000000000001B,	undef,	0x100000000000001F,	undef,	0x1000000000000023,	undef,	0x1000000000000027,	undef,	0x100000000000002B,	undef,	0x100000000000002F,	undef,	0x1000000000000033,	undef,	0x1000000000000037,	undef,	0x100000000000003B,	undef,	0x100000000000003F,	undef,	0x1000000000000043,	undef,	0x1000000000000047,	undef,	0x100000000000004B,	undef,	0x100000000000004F,	undef,	0x1000000000000053,	undef,	0x1000000000000057,	undef,	0x100000000000005B,	undef,	0x100000000000005F,	undef,	0x1000000000000063,	undef,	0x1000000000000067,	undef,	0x100000000000006B,	undef,	0x100000000000006F,	undef,	0x1000000000000073,	undef,	0x1000000000000077,	undef,	0x100000000000007B,	undef,	0x100000000000007F,	undef,	0x1000000000000083,	undef,	0x1000000000000087,	undef,	0x100000000000008B,	undef,	0x100000000000008F,	undef,	0x1000000000000093,	undef,	0x1000000000000097,	undef,	0x100000000000009B,	undef,	0x100000000000009F,	undef,	0x10000000000000A3,	undef,	0x10000000000000A7,	undef,	0x10000000000000AB,	undef,	0x10000000000000AF,	undef,	0x10000000000000B3,	undef,	0x10000000000000B7,	undef,	0x10000000000000BB,	undef,	0x10000000000000BF,	undef,	0x10000000000000C3,	undef,	0x10000000000000C7,	undef,	0x10000000000000CB,	undef,	0x10000000000000CF,	undef,	0x10000000000000D3,	undef,	0x10000000000000D7,	undef,	0x10000000000000DB,	undef,	0x10000000000000DF,	undef,	0x10000000000000E3,	undef,	0x10000000000000E7,	undef,	0x10000000000000EB,	undef,
+	0x10000000000000EF,	undef,	0x10000000000000F3,	undef,	0x10000000000000F7,	undef,	0x10000000000000FB,	undef,	0x10000000000000FF,	undef,	0x1000000000000103,	undef,	0x1000000000000107,	undef,	0x100000000000010B,	undef,	0x100000000000010F,	undef,	0x1000000000000113,	undef,	0x1000000000000117,	undef,	0x100000000000011B,	undef,	0x100000000000011F,	undef,	0x1000000000000123,	undef,	0x1000000000000127,	undef,	0x100000000000012B,	undef,	0x100000000000012F,	undef,	0x1000000000000133,	undef,	0x1000000000000137,	undef,	0x100000000000013B,	undef,	0x100000000000013F,	undef,	0x1000000000000143,	undef,	0x1000000000000147,	undef,	0x100000000000014B,	undef,	0x100000000000014F,	undef,	0x1000000000000153,	undef,	0x1000000000000157,	undef,	0x100000000000015B,	undef,	0x100000000000015F,	undef,	0x1000000000000163,	undef,	0x1000000000000167,	undef,	0x100000000000016B,	undef,	0x100000000000016F,	undef,	0x1000000000000173,	undef,	0x1000000000000177,	undef,	0x100000000000017B,	undef,	0x100000000000017F,	undef,	0x1000000000000183,	undef,	0x1000000000000187,	undef,	0x100000000000018B,	undef,	0x100000000000018F,	undef,	0x1000000000000193,	undef,	0x1000000000000197,	undef,	0x100000000000019B,	undef,	0x100000000000019F,	undef,	0x10000000000001A3,	undef,	0x10000000000001A7,	undef,	0x10000000000001AB,	undef,	0x10000000000001AF,	undef,	0x10000000000001B3,	undef,	0x10000000000001B7,	undef,	0x10000000000001BB,	undef,	0x10000000000001BF,	undef,	0x10000000000001C3,	undef,	0x10000000000001C7,	undef,	0x10000000000001CB,	undef,	0x10000000000001CF,	undef,	0x10000000000001D3,	undef,	0x10000000000001D7,	undef,	0x10000000000001DB,	undef,
+	0x10000000000001DF,	undef,	0x10000000000001E3,	undef,	0x10000000000001E7,	undef,	0x10000000000001EB,	undef,	0x10000000000001EF,	undef,	0x10000000000001F3,	undef,	0x10000000000001F7,	undef,	0x10000000000001FB,	undef,	0x10000000000001FF,	undef,	0x1000000000000203,	undef,	0x1000000000000207,	undef,	0x100000000000020B,	undef,	0x100000000000020F,	undef,	0x1000000000000213,	undef,	0x1000000000000217,	undef,	0x100000000000021B,	undef,	0x100000000000021F,	undef,	0x1000000000000223,	undef,	0x1000000000000227,	undef,	0x100000000000022B,	undef,	0x100000000000022F,	undef,	0x1000000000000233,	undef,	0x1000000000000237,	undef,	0x100000000000023B,	undef,	0x100000000000023F,	undef,	0x1000000000000243,	undef,	0x1000000000000247,	undef,	0x100000000000024B,	undef,	0x100000000000024F,	undef,	0x1000000000000253,	undef,	0x1000000000000257,	undef,	0x100000000000025B,	undef,	0x100000000000025F,	undef,	0x1000000000000263,	undef,	0x1000000000000267,	undef,	0x100000000000026B,	undef,	0x100000000000026F,	undef,	0x1000000000000273,	undef,	0x1000000000000277,	undef,	0x100000000000027B,	undef,	0x100000000000027F,	undef,	0x1000000000000283,	undef,	0x1000000000000287,	undef,	0x100000000000028B,	undef,	0x100000000000028F,	undef,	0x1000000000000293,	undef,	0x1000000000000297,	undef,	0x100000000000029B,	undef,	0x100000000000029F,	undef,	0x10000000000002A3,	undef,	0x10000000000002A7,	undef,	0x10000000000002AB,	undef,	0x10000000000002AF,	undef,	0x10000000000002B3,	undef,	0x10000000000002B7,	undef,	0x10000000000002BB,	undef,	0x10000000000002BF,	undef,	0x10000000000002C3,	undef,	0x10000000000002C7,	undef,	0x10000000000002CB,	undef,
+	0x10000000000002CF,	undef,	0x10000000000002D3,	undef,	0x10000000000002D7,	undef,	0x10000000000002DB,	undef,	0x10000000000002DF,	undef,	0x10000000000002E3,	undef,	0x10000000000002E7,	undef,	0x10000000000002EB,	undef,	0x10000000000002EF,	undef,	0x10000000000002F3,	undef,	0x10000000000002F7,	undef,	0x10000000000002FB,	undef,	0x10000000000002FF,	undef,	0x1000000000000303,	undef,	0x1000000000000307,	undef,	0x100000000000030B,	undef,	0x100000000000030F,	undef,	0x1000000000000313,	undef,	0x1000000000000317,	undef,	0x100000000000031B,	undef,	0x100000000000031F,	undef,	0x1000000000000323,	undef,	0x1000000000000327,	undef,	0x100000000000032B,	undef,	0x100000000000032F,	undef,	0x1000000000000333,	undef,	0x1000000000000337,	undef,	0x100000000000033B,	undef,	0x100000000000033F,	undef,	0x1000000000000343,	undef,	0x1000000000000347,	undef,	0x100000000000034B,	undef,	0x100000000000034F,	undef,	0x1000000000000353,	undef,	0x1000000000000357,	undef,	0x100000000000035B,	undef,	0x100000000000035F,	undef,	0x1000000000000363,	undef,	0x1000000000000367,	undef,	0x100000000000036B,	undef,	0x100000000000036F,	undef,	0x1000000000000373,	undef,	0x1000000000000377,	undef,	0x100000000000037B,	undef,	0x100000000000037F,	undef,	0x1000000000000383,	undef,	0x1000000000000387,	undef,	0x100000000000038B,	undef,	0x100000000000038F,	undef,	0x1000000000000393,	undef,	0x1000000000000397,	undef,	0x100000000000039B,	undef,	0x100000000000039F,	undef,	0x10000000000003A3,	undef,	0x10000000000003A7,	undef,	0x10000000000003AB,	undef,	0x10000000000003AF,	undef,	0x10000000000003B3,	undef,	0x10000000000003B7,	undef,	0x10000000000003BB,	undef,
+	0x10000000000003BF,	undef,	0x10000000000003C3,	undef,	0x10000000000003C7,	undef,	0x10000000000003CB,	undef,	0x10000000000003CF,	undef,	0x10000000000003D3,	undef,	0x10000000000003D7,	undef,	0x10000000000003DB,	undef,	0x10000000000003DF,	undef,	0x10000000000003E3,	undef,	0x10000000000003E7,	undef,	0x10000000000003EB,	undef,	0x10000000000003EF,	undef,	0x10000000000003F3,	undef,	0x10000000000003F7,	undef,	0x10000000000003FB,	undef,	0x10000000000003FF,	undef,	0x1000000000000403,	undef,	0x1000000000000407,	undef,	0x100000000000040B,	undef,	0x100000000000040F,	undef,	0x1000000000000413,	undef,	0x1000000000000417,	undef,	0x100000000000041B,	undef,	0x100000000000041F,	undef,	0x1000000000000423,	undef,	0x1000000000000427,	undef,	0x100000000000042B,	undef,	0x100000000000042F,	undef,	0x1000000000000433,	undef,	0x1000000000000437,	undef,	0x100000000000043B,	undef,	0x100000000000043F,	undef,	0x1000000000000443,	undef,	0x1000000000000447,	undef,	0x100000000000044B,	undef,	0x100000000000044F,	undef,	0x1000000000000453,	undef,	0x1000000000000457,	undef,	0x100000000000045B,	undef,	0x100000000000045F,	undef,	0x1000000000000463,	undef,	0x1000000000000467,	undef,	0x100000000000046B,	undef,	0x100000000000046F,	undef,	0x1000000000000473,	undef,	0x1000000000000477,	undef,	0x100000000000047B,	undef,	0x100000000000047F,	undef,	0x1000000000000483,	undef,	0x1000000000000487,	undef,	0x100000000000048B,	undef,	0x100000000000048F,	undef,	0x1000000000000493,	undef,	0x1000000000000497,	undef,	0x100000000000049B,	undef,	0x100000000000049F,	undef,	0x10000000000004A3,	undef,	0x10000000000004A7,	undef,	0x10000000000004AB,	undef,
+	0x10000000000004AF,	undef,	0x10000000000004B3,	undef,	0x10000000000004B7,	undef,	0x10000000000004BB,	undef,	0x10000000000004BF,	undef,	0x10000000000004C3,	undef,	0x10000000000004C7,	undef,	0x10000000000004CB,	undef,	0x10000000000004CF,	undef,	0x10000000000004D3,	undef,	0x10000000000004D7,	undef,	0x10000000000004DB,	undef,	0x10000000000004DF,	undef,	0x10000000000004E3,	undef,	0x10000000000004E7,	undef,	0x10000000000004EB,	undef,	0x10000000000004EF,	undef,	0x10000000000004F3,	undef,	0x10000000000004F7,	undef,	0x10000000000004FB,	undef,	0x10000000000004FF,	undef,	0x1000000000000503,	undef,	0x1000000000000507,	undef,	0x100000000000050B,	undef,	0x100000000000050F,	undef,	0x1000000000000513,	undef,	0x1000000000000517,	undef,	0x100000000000051B,	undef,	0x100000000000051F,	undef,	0x1000000000000523,	undef,	0x1000000000000527,	undef,	0x100000000000052B,	undef,	0x100000000000052F,	undef,	0x1000000000000533,	undef,	0x1000000000000537,	undef,	0x100000000000053B,	undef,	0x100000000000053F,	undef,	0x1000000000000543,	undef,	0x1000000000000547,	undef,	0x100000000000054B,	undef,	0x100000000000054F,	undef,	0x1000000000000553,	undef,	0x1000000000000557,	undef,	0x100000000000055B,	undef,	0x100000000000055F,	undef,	0x1000000000000563,	undef,	0x1000000000000567,	undef,	0x100000000000056B,	undef,	0x100000000000056F,	undef,	0x1000000000000573,	undef,	0x1000000000000577,	undef,	0x100000000000057B,	undef,	0x100000000000057F,	undef,	0x1000000000000583,	undef,	0x1000000000000587,	undef,	0x100000000000058B,	undef,	0x100000000000058F,	undef,	0x1000000000000593,	undef,	0x1000000000000597,	undef,	0x100000000000059B,	undef,
+	0x100000000000059F,	undef,	0x10000000000005A3,	undef,	0x10000000000005A7,	undef,	0x10000000000005AB,	undef,	0x10000000000005AF,	undef,	0x10000000000005B3,	undef,	0x10000000000005B7,	undef,	0x10000000000005BB,	undef,	0x10000000000005BF,	undef,	0x10000000000005C3,	undef,	0x10000000000005C7,	undef,	0x10000000000005CB,	undef,	0x10000000000005CF,	undef,	0x10000000000005D3,	undef,	0x10000000000005D7,	undef,	0x10000000000005DB,	undef,	0x10000000000005DF,	undef,	0x10000000000005E3,	undef,	0x10000000000005E7,	undef,	0x10000000000005EB,	undef,	0x10000000000005EF,	undef,	0x10000000000005F3,	undef,	0x10000000000005F7,	undef,	0x10000000000005FB,	undef,	0x10000000000005FF,	undef,	0x1000000000000603,	undef,	0x1000000000000607,	undef,	0x100000000000060B,	undef,	0x100000000000060F,	undef,	0x1000000000000613,	undef,	0x1000000000000617,	undef,	0x100000000000061B,	undef,	0x100000000000061F,	undef,	0x1000000000000623,	undef,	0x1000000000000627,	undef,	0x100000000000062B,	undef,	0x100000000000062F,	undef,	0x1000000000000633,	undef,	0x1000000000000637,	undef,	0x100000000000063B,	undef,	0x100000000000063F,	undef,	0x1000000000000643,	undef,	0x1000000000000647,	undef,	0x100000000000064B,	undef,	0x100000000000064F,	undef,	0x1000000000000653,	undef,	0x1000000000000657,	undef,	0x100000000000065B,	undef,	0x100000000000065F,	undef,	0x1000000000000663,	undef,	0x1000000000000667,	undef,	0x100000000000066B,	undef,	0x100000000000066F,	undef,	0x1000000000000673,	undef,	0x1000000000000677,	undef,	0x100000000000067B,	undef,	0x100000000000067F,	undef,	0x1000000000000683,	undef,	0x1000000000000687,	undef,	0x100000000000068B,	undef,
+	0x100000000000068F,	undef,	0x1000000000000693,	undef,	0x1000000000000697,	undef,	0x100000000000069B,	undef,	0x100000000000069F,	undef,	0x10000000000006A3,	undef,	0x10000000000006A7,	undef,	0x10000000000006AB,	undef,	0x10000000000006AF,	undef,	0x10000000000006B3,	undef,	0x10000000000006B7,	undef,	0x10000000000006BB,	undef,	0x10000000000006BF,	undef,	0x10000000000006C3,	undef,	0x10000000000006C7,	undef,	0x10000000000006CB,	undef,	0x10000000000006CF,	undef,	0x10000000000006D3,	undef,	0x10000000000006D7,	undef,	0x10000000000006DB,	undef,	0x10000000000006DF,	undef,	0x10000000000006E3,	undef,	0x10000000000006E7,	undef,	0x10000000000006EB,	undef,	0x10000000000006EF,	undef,	0x10000000000006F3,	undef,	0x10000000000006F7,	undef,	0x10000000000006FB,	undef,	0x10000000000006FF,	undef,	0x1000000000000703,	undef,	0x1000000000000707,	undef,	0x100000000000070B,	undef,	0x100000000000070F,	undef,	0x1000000000000713,	undef,	0x1000000000000717,	undef,	0x100000000000071B,	undef,	0x100000000000071F,	undef,	0x1000000000000723,	undef,	0x1000000000000727,	undef,	0x100000000000072B,	undef,	0x100000000000072F,	undef,	0x1000000000000733,	undef,	0x1000000000000737,	undef,	0x100000000000073B,	undef,	0x100000000000073F,	undef,	0x1000000000000743,	undef,	0x1000000000000747,	undef,	0x100000000000074B,	undef,	0x100000000000074F,	undef,	0x1000000000000753,	undef,	0x1000000000000757,	undef,	0x100000000000075B,	undef,	0x100000000000075F,	undef,	0x1000000000000763,	undef,	0x1000000000000767,	undef,	0x100000000000076B,	undef,	0x100000000000076F,	undef,	0x1000000000000773,	undef,	0x1000000000000777,	undef,	0x100000000000077B,	undef,
+	0x100000000000077F,	undef,	0x1000000000000783,	undef,	0x1000000000000787,	undef,	0x100000000000078B,	undef,	0x100000000000078F,	undef,	0x1000000000000793,	undef,	0x1000000000000797,	undef,	0x100000000000079B,	undef,	0x100000000000079F,	undef,	0x10000000000007A3,	undef,	0x10000000000007A7,	undef,	0x10000000000007AB,	undef,	0x10000000000007AF,	undef,	0x10000000000007B3,	undef,	0x10000000000007B7,	undef,	0x10000000000007BB,	undef,	0x10000000000007BF,	undef,	0x10000000000007C3,	undef,	0x10000000000007C7,	undef,	0x10000000000007CB,	undef,	0x10000000000007CF,	undef,	0x10000000000007D3,	undef,	0x10000000000007D7,	undef,	0x10000000000007DB,	undef,	0x10000000000007DF,	undef,	0x10000000000007E3,	undef,	0x10000000000007E7,	undef,	0x10000000000007EB,	undef,	0x10000000000007EF,	undef,	0x10000000000007F3,	undef,	0x10000000000007F7,	undef,	0x10000000000007FB,	undef,	0x10000000000007FF,	undef,	0x1000000000000803,	undef,	0x1000000000000807,	undef,	0x100000000000080B,	undef,	0x100000000000080F,	undef,	0x1000000000000813,	undef,	0x1000000000000817,	undef,	0x100000000000081B,	undef,	0x100000000000081F,	undef,	0x1000000000000823,	undef,	0x1000000000000827,	undef,	0x100000000000082B,	undef,	0x100000000000082F,	undef,	0x1000000000000833,	undef,	0x1000000000000837,	undef,	0x100000000000083B,	undef,	0x100000000000083F,	undef,	0x1000000000000843,	undef,	0x1000000000000847,	undef,	0x100000000000084B,	undef,	0x100000000000084F,	undef,	0x1000000000000853,	undef,	0x1000000000000857,	undef,	0x100000000000085B,	undef,	0x100000000000085F,	undef,	0x1000000000000863,	undef,	0x1000000000000867,	undef,	0x100000000000086B,	undef,
+	0x100000000000086F,	undef,	0x1000000000000873,	undef,	0x1000000000000877,	undef,	0x100000000000087B,	undef,	0x100000000000087F,	undef,	0x1000000000000883,	undef,	0x1000000000000887,	undef,	0x100000000000088B,	undef,	0x100000000000088F,	undef,	0x1000000000000893,	undef,	0x1000000000000897,	undef,	0x100000000000089B,	undef,	0x100000000000089F,	undef,	0x10000000000008A3,	undef,	0x10000000000008A7,	undef,	0x10000000000008AB,	undef,	0x10000000000008AF,	undef,	0x10000000000008B3,	undef,	0x10000000000008B7,	undef,	0x10000000000008BB,	undef,	0x10000000000008BF,	undef,	0x10000000000008C3,	undef,	0x10000000000008C7,	undef,	0x10000000000008CB,	undef,	0x10000000000008CF,	undef,	0x10000000000008D3,	undef,	0x10000000000008D7,	undef,	0x10000000000008DB,	undef,	0x10000000000008DF,	undef,	0x10000000000008E3,	undef,	0x10000000000008E7,	undef,	0x10000000000008EB,	undef,	0x10000000000008EF,	undef,	0x10000000000008F3,	undef,	0x10000000000008F7,	undef,	0x10000000000008FB,	undef,	0x10000000000008FF,	undef,	0x1000000000000903,	undef,	0x1000000000000907,	undef,	0x100000000000090B,	undef,	0x100000000000090F,	undef,	0x1000000000000913,	undef,	0x1000000000000917,	undef,	0x100000000000091B,	undef,	0x100000000000091F,	undef,	0x1000000000000923,	undef,	0x1000000000000927,	undef,	0x100000000000092B,	undef,	0x100000000000092F,	undef,	0x1000000000000933,	undef,	0x1000000000000937,	undef,	0x100000000000093B,	undef,	0x100000000000093F,	undef,	0x1000000000000943,	undef,	0x1000000000000947,	undef,	0x100000000000094B,	undef,	0x100000000000094F,	undef,	0x1000000000000953,	undef,	0x1000000000000957,	undef,	0x100000000000095B,	undef,
+	0x100000000000095F,	undef,	0x1000000000000963,	undef,	0x1000000000000967,	undef,	0x100000000000096B,	undef,	0x100000000000096F,	undef,	0x1000000000000973,	undef,	0x1000000000000977,	undef,	0x100000000000097B,	undef,	0x100000000000097F,	undef,	0x1000000000000983,	undef,	0x1000000000000987,	undef,	0x100000000000098B,	undef,	0x100000000000098F,	undef,	0x1000000000000993,	undef,	0x1000000000000997,	undef,	0x100000000000099B,	undef,	0x100000000000099F,	undef,	0x10000000000009A3,	undef,	0x10000000000009A7,	undef,	0x10000000000009AB,	undef,	0x10000000000009AF,	undef,	0x10000000000009B3,	undef,	0x10000000000009B7,	undef,	0x10000000000009BB,	undef,	0x10000000000009BF,	undef,	0x10000000000009C3,	undef,	0x10000000000009C7,	undef,	0x10000000000009CB,	undef,	0x10000000000009CF,	undef,	0x10000000000009D3,	undef,	0x10000000000009D7,	undef,	0x10000000000009DB,	undef,	0x10000000000009DF,	undef,	0x10000000000009E3,	undef,	0x10000000000009E7,	undef,	0x10000000000009EB,	undef,	0x10000000000009EF,	undef,	0x10000000000009F3,	undef,	0x10000000000009F7,	undef,	0x10000000000009FB,	undef,	0x10000000000009FF,	undef,	0x1000000000000A03,	undef,	0x1000000000000A07,	undef,	0x1000000000000A0B,	undef,	0x1000000000000A0F,	undef,	0x1000000000000A13,	undef,	0x1000000000000A17,	undef,	0x1000000000000A1B,	undef,	0x1000000000000A1F,	undef,	0x1000000000000A23,	undef,	0x1000000000000A27,	undef,	0x1000000000000A2B,	undef,	0x1000000000000A2F,	undef,	0x1000000000000A33,	undef,	0x1000000000000A37,	undef,	0x1000000000000A3B,	undef,	0x1000000000000A3F,	undef,	0x1000000000000A43,	undef,	0x1000000000000A47,	undef,	0x1000000000000A4B,	undef,
+	0x1000000000000A4F,	undef,	0x1000000000000A53,	undef,	0x1000000000000A57,	undef,	0x1000000000000A5B,	undef,	0x1000000000000A5F,	undef,	0x1000000000000A63,	undef,	0x1000000000000A67,	undef,	0x1000000000000A6B,	undef,	0x1000000000000A6F,	undef,	0x1000000000000A73,	undef,	0x1000000000000A77,	undef,	0x1000000000000A7B,	undef,	0x1000000000000A7F,	undef,	0x1000000000000A83,	undef,	0x1000000000000A87,	undef,	0x1000000000000A8B,	undef,	0x1000000000000A8F,	undef,	0x1000000000000A93,	undef,	0x1000000000000A97,	undef,	0x1000000000000A9B,	undef,	0x1000000000000A9F,	undef,	0x1000000000000AA3,	undef,	0x1000000000000AA7,	undef,	0x1000000000000AAB,	undef,	0x1000000000000AAF,	undef,	0x1000000000000AB3,	undef,	0x1000000000000AB7,	undef,	0x1000000000000ABB,	undef,	0x1000000000000ABF,	undef,	0x1000000000000AC3,	undef,	0x1000000000000AC7,	undef,	0x1000000000000ACB,	undef,	0x1000000000000ACF,	undef,	0x1000000000000AD3,	undef,	0x1000000000000AD7,	undef,	0x1000000000000ADB,	undef,	0x1000000000000ADF,	undef,	0x1000000000000AE3,	undef,	0x1000000000000AE7,	undef,	0x1000000000000AEB,	undef,	0x1000000000000AEF,	undef,	0x1000000000000AF3,	undef,	0x1000000000000AF7,	undef,	0x1000000000000AFB,	undef,	0x1000000000000AFF,	undef,	0x1000000000000B03,	undef,	0x1000000000000B07,	undef,	0x1000000000000B0B,	undef,	0x1000000000000B0F,	undef,	0x1000000000000B13,	undef,	0x1000000000000B17,	undef,	0x1000000000000B1B,	undef,	0x1000000000000B1F,	undef,	0x1000000000000B23,	undef,	0x1000000000000B27,	undef,	0x1000000000000B2B,	undef,	0x1000000000000B2F,	undef,	0x1000000000000B33,	undef,	0x1000000000000B37,	undef,	0x1000000000000B3B,	undef,
+	0x1000000000000B3F,	undef,	0x1000000000000B43,	undef,	0x1000000000000B47,	undef,	0x1000000000000B4B,	undef,	0x1000000000000B4F,	undef,	0x1000000000000B53,	undef,	0x1000000000000B57,	undef,	0x1000000000000B5B,	undef,	0x1000000000000B5F,	undef,	0x1000000000000B63,	undef,	0x1000000000000B67,	undef,	0x1000000000000B6B,	undef,	0x1000000000000B6F,	undef,	0x1000000000000B73,	undef,	0x1000000000000B77,	undef,	0x1000000000000B7B,	undef,	0x1000000000000B7F,	undef,	0x1000000000000B83,	undef,	0x1000000000000B87,	undef,	0x1000000000000B8B,	undef,	0x1000000000000B8F,	undef,	0x1000000000000B93,	undef,	0x1000000000000B97,	undef,	0x1000000000000B9B,	undef,	0x1000000000000B9F,	undef,	0x1000000000000BA3,	undef,	0x1000000000000BA7,	undef,	0x1000000000000BAB,	undef,	0x1000000000000BAF,	undef,	0x1000000000000BB3,	undef,	0x1000000000000BB7,	undef,	0x1000000000000BBB,	undef,	0x1000000000000BBF,	undef,	0x1000000000000BC3,	undef,	0x1000000000000BC7,	undef,	0x1000000000000BCB,	undef,	0x1000000000000BCF,	undef,	0x1000000000000BD3,	undef,	0x1000000000000BD7,	undef,	0x1000000000000BDB,	undef,	0x1000000000000BDF,	undef,	0x1000000000000BE3,	undef,	0x1000000000000BE7,	undef,	0x1000000000000BEB,	undef,	0x1000000000000BEF,	undef,	0x1000000000000BF3,	undef,	0x1000000000000BF7,	undef,	0x1000000000000BFB,	undef,	0x1000000000000BFF,	undef,	0x1000000000000C03,	undef,	0x1000000000000C07,	undef,	0x1000000000000C0B,	undef,	0x1000000000000C0F,	undef,	0x1000000000000C13,	undef,	0x1000000000000C17,	undef,	0x1000000000000C1B,	undef,	0x1000000000000C1F,	undef,	0x1000000000000C23,	undef,	0x1000000000000C27,	undef,	0x1000000000000C2B,	undef,
+	0x1000000000000C2F,	undef,	0x1000000000000C33,	undef,	0x1000000000000C37,	undef,	0x1000000000000C3B,	undef,	0x1000000000000C3F,	undef,	0x1000000000000C43,	undef,	0x1000000000000C47,	undef,	0x1000000000000C4B,	undef,	0x1000000000000C4F,	undef,	0x1000000000000C53,	undef,	0x1000000000000C57,	undef,	0x1000000000000C5B,	undef,	0x1000000000000C5F,	undef,	0x1000000000000C63,	undef,	0x1000000000000C67,	undef,	0x1000000000000C6B,	undef,	0x1000000000000C6F,	undef,	0x1000000000000C73,	undef,	0x1000000000000C77,	undef,	0x1000000000000C7B,	undef,	0x1000000000000C7F,	undef,	0x1000000000000C83,	undef,	0x1000000000000C87,	undef,	0x1000000000000C8B,	undef,	0x1000000000000C8F,	undef,	0x1000000000000C93,	undef,	0x1000000000000C97,	undef,	0x1000000000000C9B,	undef,	0x1000000000000C9F,	undef,	0x1000000000000CA3,	undef,	0x1000000000000CA7,	undef,	0x1000000000000CAB,	undef,	0x1000000000000CAF,	undef,	0x1000000000000CB3,	undef,	0x1000000000000CB7,	undef,	0x1000000000000CBB,	undef,	0x1000000000000CBF,	undef,	0x1000000000000CC3,	undef,	0x1000000000000CC7,	undef,	0x1000000000000CCB,	undef,	0x1000000000000CCF,	undef,	0x1000000000000CD3,	undef,	0x1000000000000CD7,	undef,	0x1000000000000CDB,	undef,	0x1000000000000CDF,	undef,	0x1000000000000CE3,	undef,	0x1000000000000CE7,	undef,	0x1000000000000CEB,	undef,	0x1000000000000CEF,	undef,	0x1000000000000CF3,	undef,	0x1000000000000CF7,	undef,	0x1000000000000CFB,	undef,	0x1000000000000CFF,	undef,	0x1000000000000D03,	undef,	0x1000000000000D07,	undef,	0x1000000000000D0B,	undef,	0x1000000000000D0F,	undef,	0x1000000000000D13,	undef,	0x1000000000000D17,	undef,	0x1000000000000D1B,	undef,
+	0x1000000000000D1F,	undef,	0x1000000000000D23,	undef,	0x1000000000000D27,	undef,	0x1000000000000D2B,	undef,	0x1000000000000D2F,	undef,	0x1000000000000D33,	undef,	0x1000000000000D37,	undef,	0x1000000000000D3B,	undef,	0x1000000000000D3F,	undef,	0x1000000000000D43,	undef,	0x1000000000000D47,	undef,	0x1000000000000D4B,	undef,	0x1000000000000D4F,	undef,	0x1000000000000D53,	undef,	0x1000000000000D57,	undef,	0x1000000000000D5B,	undef,	0x1000000000000D5F,	undef,	0x1000000000000D63,	undef,	0x1000000000000D67,	undef,	0x1000000000000D6B,	undef,	0x1000000000000D6F,	undef,	0x1000000000000D73,	undef,	0x1000000000000D77,	undef,	0x1000000000000D7B,	undef,	0x1000000000000D7F,	undef,	0x1000000000000D83,	undef,	0x1000000000000D87,	undef,	0x1000000000000D8B,	undef,	0x1000000000000D8F,	undef,	0x1000000000000D93,	undef,	0x1000000000000D97,	undef,	0x1000000000000D9B,	undef,	0x1000000000000D9F,	undef,	0x1000000000000DA3,	undef,	0x1000000000000DA7,	undef,	0x1000000000000DAB,	undef,	0x1000000000000DAF,	undef,	0x1000000000000DB3,	undef,	0x1000000000000DB7,	undef,	0x1000000000000DBB,	undef,	0x1000000000000DBF,	undef,	0x1000000000000DC3,	undef,	0x1000000000000DC7,	undef,	0x1000000000000DCB,	undef,	0x1000000000000DCF,	undef,	0x1000000000000DD3,	undef,	0x1000000000000DD7,	undef,	0x1000000000000DDB,	undef,	0x1000000000000DDF,	undef,	0x1000000000000DE3,	undef,	0x1000000000000DE7,	undef,	0x1000000000000DEB,	undef,	0x1000000000000DEF,	undef,	0x1000000000000DF3,	undef,	0x1000000000000DF7,	undef,	0x1000000000000DFB,	undef,	0x1000000000000DFF,	undef,	0x1000000000000E03,	undef,	0x1000000000000E07,	undef,	0x1000000000000E0B,	undef,
+	0x1000000000000E0F,	undef,	0x1000000000000E13,	undef,	0x1000000000000E17,	undef,	0x1000000000000E1B,	undef,	0x1000000000000E1F,	undef,	0x1000000000000E23,	undef,	0x1000000000000E27,	undef,	0x1000000000000E2B,	undef,	0x1000000000000E2F,	undef,	0x1000000000000E33,	undef,	0x1000000000000E37,	undef,	0x1000000000000E3B,	undef,	0x1000000000000E3F,	undef,	0x1000000000000E43,	undef,	0x1000000000000E47,	undef,	0x1000000000000E4B,	undef,	0x1000000000000E4F,	undef,	0x1000000000000E53,	undef,	0x1000000000000E57,	undef,	0x1000000000000E5B,	undef,	0x1000000000000E5F,	undef,	0x1000000000000E63,	undef,	0x1000000000000E67,	undef,	0x1000000000000E6B,	undef,	0x1000000000000E6F,	undef,	0x1000000000000E73,	undef,	0x1000000000000E77,	undef,	0x1000000000000E7B,	undef,	0x1000000000000E7F,	undef,	0x1000000000000E83,	undef,	0x1000000000000E87,	undef,	0x1000000000000E8B,	undef,	0x1000000000000E8F,	undef,	0x1000000000000E93,	undef,	0x1000000000000E97,	undef,	0x1000000000000E9B,	undef,	0x1000000000000E9F,	undef,	0x1000000000000EA3,	undef,	0x1000000000000EA7,	undef,	0x1000000000000EAB,	undef,	0x1000000000000EAF,	undef,	0x1000000000000EB3,	undef,	0x1000000000000EB7,	undef,	0x1000000000000EBB,	undef,	0x1000000000000EBF,	undef,	0x1000000000000EC3,	undef,	0x1000000000000EC7,	undef,	0x1000000000000ECB,	undef,	0x1000000000000ECF,	undef,	0x1000000000000ED3,	undef,	0x1000000000000ED7,	undef,	0x1000000000000EDB,	undef,	0x1000000000000EDF,	undef,	0x1000000000000EE3,	undef,	0x1000000000000EE7,	undef,	0x1000000000000EEB,	undef,	0x1000000000000EEF,	undef,	0x1000000000000EF3,	undef,	0x1000000000000EF7,	undef,	0x1000000000000EFB,	undef,
+	0x1000000000000EFF,	undef,	0x1000000000000F03,	undef,	0x1000000000000F07,	undef,	0x1000000000000F0B,	undef,	0x1000000000000F0F,	undef,	0x1000000000000F13,	undef,	0x1000000000000F17,	undef,	0x1000000000000F1B,	undef,	0x1000000000000F1F,	undef,	0x1000000000000F23,	undef,	0x1000000000000F27,	undef,	0x1000000000000F2B,	undef,	0x1000000000000F2F,	undef,	0x1000000000000F33,	undef,	0x1000000000000F37,	undef,	0x1000000000000F3B,	undef,	0x1000000000000F3F,	undef,	0x1000000000000F43,	undef,	0x1000000000000F47,	undef,	0x1000000000000F4B,	undef,	0x1000000000000F4F,	undef,	0x1000000000000F53,	undef,	0x1000000000000F57,	undef,	0x1000000000000F5B,	undef,	0x1000000000000F5F,	undef,	0x1000000000000F63,	undef,	0x1000000000000F67,	undef,	0x1000000000000F6B,	undef,	0x1000000000000F6F,	undef,	0x1000000000000F73,	undef,	0x1000000000000F77,	undef,	0x1000000000000F7B,	undef,	0x1000000000000F7F,	undef,	0x1000000000000F83,	undef,	0x1000000000000F87,	undef,	0x1000000000000F8B,	undef,	0x1000000000000F8F,	undef,	0x1000000000000F93,	undef,	0x1000000000000F97,	undef,	0x1000000000000F9B,	undef,	0x1000000000000F9F,	undef,	0x1000000000000FA3,	undef,	0x1000000000000FA7,	undef,	0x1000000000000FAB,	undef,	0x1000000000000FAF,	undef,	0x1000000000000FB3,	undef,	0x1000000000000FB7,	undef,	0x1000000000000FBB,	undef,	0x1000000000000FBF,	undef,	0x1000000000000FC3,	undef,	0x1000000000000FC7,	undef,	0x1000000000000FCB,	undef,	0x1000000000000FCF,	undef,	0x1000000000000FD3,	undef,	0x1000000000000FD7,	undef,	0x1000000000000FDB,	undef,	0x1000000000000FDF,	undef,	0x1000000000000FE3,	undef,	0x1000000000000FE7,	undef,	0x1000000000000FEB,	undef,
+	0x1000000000000FEF,	undef,	0x1000000000000FF3,	undef,	0x1000000000000FF7,	undef,	0x1000000000000FFB,	undef,
+
+		], [
+	0x1000000000000003, 0x1000000000000007, 0x100000000000000B, 0x100000000000000F, 0x1000000000000013, 0x1000000000000017, 0x100000000000001B, 0x100000000000001F, 0x1000000000000023, 0x1000000000000027, 0x100000000000002B, 0x100000000000002F, 0x1000000000000033, 0x1000000000000037, 0x100000000000003B, 0x100000000000003F, 0x1000000000000043, 0x1000000000000047, 0x100000000000004B, 0x100000000000004F, 0x1000000000000053, 0x1000000000000057, 0x100000000000005B, 0x100000000000005F, 0x1000000000000063, 0x1000000000000067, 0x100000000000006B, 0x100000000000006F, 0x1000000000000073, 0x1000000000000077, 0x100000000000007B, 0x100000000000007F, 0x1000000000000083, 0x1000000000000087, 0x100000000000008B, 0x100000000000008F, 0x1000000000000093, 0x1000000000000097, 0x100000000000009B, 0x100000000000009F, 0x10000000000000A3, 0x10000000000000A7, 0x10000000000000AB, 0x10000000000000AF, 0x10000000000000B3, 0x10000000000000B7, 0x10000000000000BB, 0x10000000000000BF, 0x10000000000000C3, 0x10000000000000C7, 0x10000000000000CB, 0x10000000000000CF, 0x10000000000000D3, 0x10000000000000D7, 0x10000000000000DB, 0x10000000000000DF, 0x10000000000000E3, 0x10000000000000E7, 0x10000000000000EB, 0x10000000000000EF, 0x10000000000000F3, 0x10000000000000F7, 0x10000000000000FB, 0x10000000000000FF, 0x1000000000000103, 0x1000000000000107, 0x100000000000010B, 0x100000000000010F, 0x1000000000000113, 0x1000000000000117, 0x100000000000011B, 0x100000000000011F, 0x1000000000000123, 0x1000000000000127, 0x100000000000012B, 0x100000000000012F, 0x1000000000000133, 0x1000000000000137, 0x100000000000013B, 0x100000000000013F, 0x1000000000000143, 0x1000000000000147, 0x100000000000014B, 0x100000000000014F, 0x1000000000000153, 0x1000000000000157, 0x100000000000015B, 0x100000000000015F, 0x1000000000000163, 0x1000000000000167, 0x100000000000016B, 0x100000000000016F, 0x1000000000000173, 0x1000000000000177, 0x100000000000017B, 0x100000000000017F,
+	 0x1000000000000183, 0x1000000000000187, 0x100000000000018B, 0x100000000000018F, 0x1000000000000193, 0x1000000000000197, 0x100000000000019B, 0x100000000000019F, 0x10000000000001A3, 0x10000000000001A7, 0x10000000000001AB, 0x10000000000001AF, 0x10000000000001B3, 0x10000000000001B7, 0x10000000000001BB, 0x10000000000001BF, 0x10000000000001C3, 0x10000000000001C7, 0x10000000000001CB, 0x10000000000001CF, 0x10000000000001D3, 0x10000000000001D7, 0x10000000000001DB, 0x10000000000001DF, 0x10000000000001E3, 0x10000000000001E7, 0x10000000000001EB, 0x10000000000001EF, 0x10000000000001F3, 0x10000000000001F7, 0x10000000000001FB, 0x10000000000001FF, 0x1000000000000203, 0x1000000000000207, 0x100000000000020B, 0x100000000000020F, 0x1000000000000213, 0x1000000000000217, 0x100000000000021B, 0x100000000000021F, 0x1000000000000223, 0x1000000000000227, 0x100000000000022B, 0x100000000000022F, 0x1000000000000233, 0x1000000000000237, 0x100000000000023B, 0x100000000000023F, 0x1000000000000243, 0x1000000000000247, 0x100000000000024B, 0x100000000000024F, 0x1000000000000253, 0x1000000000000257, 0x100000000000025B, 0x100000000000025F, 0x1000000000000263, 0x1000000000000267, 0x100000000000026B, 0x100000000000026F, 0x1000000000000273, 0x1000000000000277, 0x100000000000027B, 0x100000000000027F, 0x1000000000000283, 0x1000000000000287, 0x100000000000028B, 0x100000000000028F, 0x1000000000000293, 0x1000000000000297, 0x100000000000029B, 0x100000000000029F, 0x10000000000002A3, 0x10000000000002A7, 0x10000000000002AB, 0x10000000000002AF, 0x10000000000002B3, 0x10000000000002B7, 0x10000000000002BB, 0x10000000000002BF, 0x10000000000002C3, 0x10000000000002C7, 0x10000000000002CB, 0x10000000000002CF, 0x10000000000002D3, 0x10000000000002D7, 0x10000000000002DB, 0x10000000000002DF, 0x10000000000002E3, 0x10000000000002E7, 0x10000000000002EB, 0x10000000000002EF, 0x10000000000002F3, 0x10000000000002F7, 0x10000000000002FB, 0x10000000000002FF,
+	 0x1000000000000303, 0x1000000000000307, 0x100000000000030B, 0x100000000000030F, 0x1000000000000313, 0x1000000000000317, 0x100000000000031B, 0x100000000000031F, 0x1000000000000323, 0x1000000000000327, 0x100000000000032B, 0x100000000000032F, 0x1000000000000333, 0x1000000000000337, 0x100000000000033B, 0x100000000000033F, 0x1000000000000343, 0x1000000000000347, 0x100000000000034B, 0x100000000000034F, 0x1000000000000353, 0x1000000000000357, 0x100000000000035B, 0x100000000000035F, 0x1000000000000363, 0x1000000000000367, 0x100000000000036B, 0x100000000000036F, 0x1000000000000373, 0x1000000000000377, 0x100000000000037B, 0x100000000000037F, 0x1000000000000383, 0x1000000000000387, 0x100000000000038B, 0x100000000000038F, 0x1000000000000393, 0x1000000000000397, 0x100000000000039B, 0x100000000000039F, 0x10000000000003A3, 0x10000000000003A7, 0x10000000000003AB, 0x10000000000003AF, 0x10000000000003B3, 0x10000000000003B7, 0x10000000000003BB, 0x10000000000003BF, 0x10000000000003C3, 0x10000000000003C7, 0x10000000000003CB, 0x10000000000003CF, 0x10000000000003D3, 0x10000000000003D7, 0x10000000000003DB, 0x10000000000003DF, 0x10000000000003E3, 0x10000000000003E7, 0x10000000000003EB, 0x10000000000003EF, 0x10000000000003F3, 0x10000000000003F7, 0x10000000000003FB, 0x10000000000003FF, 0x1000000000000403, 0x1000000000000407, 0x100000000000040B, 0x100000000000040F, 0x1000000000000413, 0x1000000000000417, 0x100000000000041B, 0x100000000000041F, 0x1000000000000423, 0x1000000000000427, 0x100000000000042B, 0x100000000000042F, 0x1000000000000433, 0x1000000000000437, 0x100000000000043B, 0x100000000000043F, 0x1000000000000443, 0x1000000000000447, 0x100000000000044B, 0x100000000000044F, 0x1000000000000453, 0x1000000000000457, 0x100000000000045B, 0x100000000000045F, 0x1000000000000463, 0x1000000000000467, 0x100000000000046B, 0x100000000000046F, 0x1000000000000473, 0x1000000000000477, 0x100000000000047B, 0x100000000000047F,
+	 0x1000000000000483, 0x1000000000000487, 0x100000000000048B, 0x100000000000048F, 0x1000000000000493, 0x1000000000000497, 0x100000000000049B, 0x100000000000049F, 0x10000000000004A3, 0x10000000000004A7, 0x10000000000004AB, 0x10000000000004AF, 0x10000000000004B3, 0x10000000000004B7, 0x10000000000004BB, 0x10000000000004BF, 0x10000000000004C3, 0x10000000000004C7, 0x10000000000004CB, 0x10000000000004CF, 0x10000000000004D3, 0x10000000000004D7, 0x10000000000004DB, 0x10000000000004DF, 0x10000000000004E3, 0x10000000000004E7, 0x10000000000004EB, 0x10000000000004EF, 0x10000000000004F3, 0x10000000000004F7, 0x10000000000004FB, 0x10000000000004FF, 0x1000000000000503, 0x1000000000000507, 0x100000000000050B, 0x100000000000050F, 0x1000000000000513, 0x1000000000000517, 0x100000000000051B, 0x100000000000051F, 0x1000000000000523, 0x1000000000000527, 0x100000000000052B, 0x100000000000052F, 0x1000000000000533, 0x1000000000000537, 0x100000000000053B, 0x100000000000053F, 0x1000000000000543, 0x1000000000000547, 0x100000000000054B, 0x100000000000054F, 0x1000000000000553, 0x1000000000000557, 0x100000000000055B, 0x100000000000055F, 0x1000000000000563, 0x1000000000000567, 0x100000000000056B, 0x100000000000056F, 0x1000000000000573, 0x1000000000000577, 0x100000000000057B, 0x100000000000057F, 0x1000000000000583, 0x1000000000000587, 0x100000000000058B, 0x100000000000058F, 0x1000000000000593, 0x1000000000000597, 0x100000000000059B, 0x100000000000059F, 0x10000000000005A3, 0x10000000000005A7, 0x10000000000005AB, 0x10000000000005AF, 0x10000000000005B3, 0x10000000000005B7, 0x10000000000005BB, 0x10000000000005BF, 0x10000000000005C3, 0x10000000000005C7, 0x10000000000005CB, 0x10000000000005CF, 0x10000000000005D3, 0x10000000000005D7, 0x10000000000005DB, 0x10000000000005DF, 0x10000000000005E3, 0x10000000000005E7, 0x10000000000005EB, 0x10000000000005EF, 0x10000000000005F3, 0x10000000000005F7, 0x10000000000005FB, 0x10000000000005FF,
+	 0x1000000000000603, 0x1000000000000607, 0x100000000000060B, 0x100000000000060F, 0x1000000000000613, 0x1000000000000617, 0x100000000000061B, 0x100000000000061F, 0x1000000000000623, 0x1000000000000627, 0x100000000000062B, 0x100000000000062F, 0x1000000000000633, 0x1000000000000637, 0x100000000000063B, 0x100000000000063F, 0x1000000000000643, 0x1000000000000647, 0x100000000000064B, 0x100000000000064F, 0x1000000000000653, 0x1000000000000657, 0x100000000000065B, 0x100000000000065F, 0x1000000000000663, 0x1000000000000667, 0x100000000000066B, 0x100000000000066F, 0x1000000000000673, 0x1000000000000677, 0x100000000000067B, 0x100000000000067F, 0x1000000000000683, 0x1000000000000687, 0x100000000000068B, 0x100000000000068F, 0x1000000000000693, 0x1000000000000697, 0x100000000000069B, 0x100000000000069F, 0x10000000000006A3, 0x10000000000006A7, 0x10000000000006AB, 0x10000000000006AF, 0x10000000000006B3, 0x10000000000006B7, 0x10000000000006BB, 0x10000000000006BF, 0x10000000000006C3, 0x10000000000006C7, 0x10000000000006CB, 0x10000000000006CF, 0x10000000000006D3, 0x10000000000006D7, 0x10000000000006DB, 0x10000000000006DF, 0x10000000000006E3, 0x10000000000006E7, 0x10000000000006EB, 0x10000000000006EF, 0x10000000000006F3, 0x10000000000006F7, 0x10000000000006FB, 0x10000000000006FF, 0x1000000000000703, 0x1000000000000707, 0x100000000000070B, 0x100000000000070F, 0x1000000000000713, 0x1000000000000717, 0x100000000000071B, 0x100000000000071F, 0x1000000000000723, 0x1000000000000727, 0x100000000000072B, 0x100000000000072F, 0x1000000000000733, 0x1000000000000737, 0x100000000000073B, 0x100000000000073F, 0x1000000000000743, 0x1000000000000747, 0x100000000000074B, 0x100000000000074F, 0x1000000000000753, 0x1000000000000757, 0x100000000000075B, 0x100000000000075F, 0x1000000000000763, 0x1000000000000767, 0x100000000000076B, 0x100000000000076F, 0x1000000000000773, 0x1000000000000777, 0x100000000000077B, 0x100000000000077F,
+	 0x1000000000000783, 0x1000000000000787, 0x100000000000078B, 0x100000000000078F, 0x1000000000000793, 0x1000000000000797, 0x100000000000079B, 0x100000000000079F, 0x10000000000007A3, 0x10000000000007A7, 0x10000000000007AB, 0x10000000000007AF, 0x10000000000007B3, 0x10000000000007B7, 0x10000000000007BB, 0x10000000000007BF, 0x10000000000007C3, 0x10000000000007C7, 0x10000000000007CB, 0x10000000000007CF, 0x10000000000007D3, 0x10000000000007D7, 0x10000000000007DB, 0x10000000000007DF, 0x10000000000007E3, 0x10000000000007E7, 0x10000000000007EB, 0x10000000000007EF, 0x10000000000007F3, 0x10000000000007F7, 0x10000000000007FB, 0x10000000000007FF, 0x1000000000000803, 0x1000000000000807, 0x100000000000080B, 0x100000000000080F, 0x1000000000000813, 0x1000000000000817, 0x100000000000081B, 0x100000000000081F, 0x1000000000000823, 0x1000000000000827, 0x100000000000082B, 0x100000000000082F, 0x1000000000000833, 0x1000000000000837, 0x100000000000083B, 0x100000000000083F, 0x1000000000000843, 0x1000000000000847, 0x100000000000084B, 0x100000000000084F, 0x1000000000000853, 0x1000000000000857, 0x100000000000085B, 0x100000000000085F, 0x1000000000000863, 0x1000000000000867, 0x100000000000086B, 0x100000000000086F, 0x1000000000000873, 0x1000000000000877, 0x100000000000087B, 0x100000000000087F, 0x1000000000000883, 0x1000000000000887, 0x100000000000088B, 0x100000000000088F, 0x1000000000000893, 0x1000000000000897, 0x100000000000089B, 0x100000000000089F, 0x10000000000008A3, 0x10000000000008A7, 0x10000000000008AB, 0x10000000000008AF, 0x10000000000008B3, 0x10000000000008B7, 0x10000000000008BB, 0x10000000000008BF, 0x10000000000008C3, 0x10000000000008C7, 0x10000000000008CB, 0x10000000000008CF, 0x10000000000008D3, 0x10000000000008D7, 0x10000000000008DB, 0x10000000000008DF, 0x10000000000008E3, 0x10000000000008E7, 0x10000000000008EB, 0x10000000000008EF, 0x10000000000008F3, 0x10000000000008F7, 0x10000000000008FB, 0x10000000000008FF,
+	 0x1000000000000903, 0x1000000000000907, 0x100000000000090B, 0x100000000000090F, 0x1000000000000913, 0x1000000000000917, 0x100000000000091B, 0x100000000000091F, 0x1000000000000923, 0x1000000000000927, 0x100000000000092B, 0x100000000000092F, 0x1000000000000933, 0x1000000000000937, 0x100000000000093B, 0x100000000000093F, 0x1000000000000943, 0x1000000000000947, 0x100000000000094B, 0x100000000000094F, 0x1000000000000953, 0x1000000000000957, 0x100000000000095B, 0x100000000000095F, 0x1000000000000963, 0x1000000000000967, 0x100000000000096B, 0x100000000000096F, 0x1000000000000973, 0x1000000000000977, 0x100000000000097B, 0x100000000000097F, 0x1000000000000983, 0x1000000000000987, 0x100000000000098B, 0x100000000000098F, 0x1000000000000993, 0x1000000000000997, 0x100000000000099B, 0x100000000000099F, 0x10000000000009A3, 0x10000000000009A7, 0x10000000000009AB, 0x10000000000009AF, 0x10000000000009B3, 0x10000000000009B7, 0x10000000000009BB, 0x10000000000009BF, 0x10000000000009C3, 0x10000000000009C7, 0x10000000000009CB, 0x10000000000009CF, 0x10000000000009D3, 0x10000000000009D7, 0x10000000000009DB, 0x10000000000009DF, 0x10000000000009E3, 0x10000000000009E7, 0x10000000000009EB, 0x10000000000009EF, 0x10000000000009F3, 0x10000000000009F7, 0x10000000000009FB, 0x10000000000009FF, 0x1000000000000A03, 0x1000000000000A07, 0x1000000000000A0B, 0x1000000000000A0F, 0x1000000000000A13, 0x1000000000000A17, 0x1000000000000A1B, 0x1000000000000A1F, 0x1000000000000A23, 0x1000000000000A27, 0x1000000000000A2B, 0x1000000000000A2F, 0x1000000000000A33, 0x1000000000000A37, 0x1000000000000A3B, 0x1000000000000A3F, 0x1000000000000A43, 0x1000000000000A47, 0x1000000000000A4B, 0x1000000000000A4F, 0x1000000000000A53, 0x1000000000000A57, 0x1000000000000A5B, 0x1000000000000A5F, 0x1000000000000A63, 0x1000000000000A67, 0x1000000000000A6B, 0x1000000000000A6F, 0x1000000000000A73, 0x1000000000000A77, 0x1000000000000A7B, 0x1000000000000A7F,
+	 0x1000000000000A83, 0x1000000000000A87, 0x1000000000000A8B, 0x1000000000000A8F, 0x1000000000000A93, 0x1000000000000A97, 0x1000000000000A9B, 0x1000000000000A9F, 0x1000000000000AA3, 0x1000000000000AA7, 0x1000000000000AAB, 0x1000000000000AAF, 0x1000000000000AB3, 0x1000000000000AB7, 0x1000000000000ABB, 0x1000000000000ABF, 0x1000000000000AC3, 0x1000000000000AC7, 0x1000000000000ACB, 0x1000000000000ACF, 0x1000000000000AD3, 0x1000000000000AD7, 0x1000000000000ADB, 0x1000000000000ADF, 0x1000000000000AE3, 0x1000000000000AE7, 0x1000000000000AEB, 0x1000000000000AEF, 0x1000000000000AF3, 0x1000000000000AF7, 0x1000000000000AFB, 0x1000000000000AFF, 0x1000000000000B03, 0x1000000000000B07, 0x1000000000000B0B, 0x1000000000000B0F, 0x1000000000000B13, 0x1000000000000B17, 0x1000000000000B1B, 0x1000000000000B1F, 0x1000000000000B23, 0x1000000000000B27, 0x1000000000000B2B, 0x1000000000000B2F, 0x1000000000000B33, 0x1000000000000B37, 0x1000000000000B3B, 0x1000000000000B3F, 0x1000000000000B43, 0x1000000000000B47, 0x1000000000000B4B, 0x1000000000000B4F, 0x1000000000000B53, 0x1000000000000B57, 0x1000000000000B5B, 0x1000000000000B5F, 0x1000000000000B63, 0x1000000000000B67, 0x1000000000000B6B, 0x1000000000000B6F, 0x1000000000000B73, 0x1000000000000B77, 0x1000000000000B7B, 0x1000000000000B7F, 0x1000000000000B83, 0x1000000000000B87, 0x1000000000000B8B, 0x1000000000000B8F, 0x1000000000000B93, 0x1000000000000B97, 0x1000000000000B9B, 0x1000000000000B9F, 0x1000000000000BA3, 0x1000000000000BA7, 0x1000000000000BAB, 0x1000000000000BAF, 0x1000000000000BB3, 0x1000000000000BB7, 0x1000000000000BBB, 0x1000000000000BBF, 0x1000000000000BC3, 0x1000000000000BC7, 0x1000000000000BCB, 0x1000000000000BCF, 0x1000000000000BD3, 0x1000000000000BD7, 0x1000000000000BDB, 0x1000000000000BDF, 0x1000000000000BE3, 0x1000000000000BE7, 0x1000000000000BEB, 0x1000000000000BEF, 0x1000000000000BF3, 0x1000000000000BF7, 0x1000000000000BFB, 0x1000000000000BFF,
+	 0x1000000000000C03, 0x1000000000000C07, 0x1000000000000C0B, 0x1000000000000C0F, 0x1000000000000C13, 0x1000000000000C17, 0x1000000000000C1B, 0x1000000000000C1F, 0x1000000000000C23, 0x1000000000000C27, 0x1000000000000C2B, 0x1000000000000C2F, 0x1000000000000C33, 0x1000000000000C37, 0x1000000000000C3B, 0x1000000000000C3F, 0x1000000000000C43, 0x1000000000000C47, 0x1000000000000C4B, 0x1000000000000C4F, 0x1000000000000C53, 0x1000000000000C57, 0x1000000000000C5B, 0x1000000000000C5F, 0x1000000000000C63, 0x1000000000000C67, 0x1000000000000C6B, 0x1000000000000C6F, 0x1000000000000C73, 0x1000000000000C77, 0x1000000000000C7B, 0x1000000000000C7F, 0x1000000000000C83, 0x1000000000000C87, 0x1000000000000C8B, 0x1000000000000C8F, 0x1000000000000C93, 0x1000000000000C97, 0x1000000000000C9B, 0x1000000000000C9F, 0x1000000000000CA3, 0x1000000000000CA7, 0x1000000000000CAB, 0x1000000000000CAF, 0x1000000000000CB3, 0x1000000000000CB7, 0x1000000000000CBB, 0x1000000000000CBF, 0x1000000000000CC3, 0x1000000000000CC7, 0x1000000000000CCB, 0x1000000000000CCF, 0x1000000000000CD3, 0x1000000000000CD7, 0x1000000000000CDB, 0x1000000000000CDF, 0x1000000000000CE3, 0x1000000000000CE7, 0x1000000000000CEB, 0x1000000000000CEF, 0x1000000000000CF3, 0x1000000000000CF7, 0x1000000000000CFB, 0x1000000000000CFF, 0x1000000000000D03, 0x1000000000000D07, 0x1000000000000D0B, 0x1000000000000D0F, 0x1000000000000D13, 0x1000000000000D17, 0x1000000000000D1B, 0x1000000000000D1F, 0x1000000000000D23, 0x1000000000000D27, 0x1000000000000D2B, 0x1000000000000D2F, 0x1000000000000D33, 0x1000000000000D37, 0x1000000000000D3B, 0x1000000000000D3F, 0x1000000000000D43, 0x1000000000000D47, 0x1000000000000D4B, 0x1000000000000D4F, 0x1000000000000D53, 0x1000000000000D57, 0x1000000000000D5B, 0x1000000000000D5F, 0x1000000000000D63, 0x1000000000000D67, 0x1000000000000D6B, 0x1000000000000D6F, 0x1000000000000D73, 0x1000000000000D77, 0x1000000000000D7B, 0x1000000000000D7F,
+	 0x1000000000000D83, 0x1000000000000D87, 0x1000000000000D8B, 0x1000000000000D8F, 0x1000000000000D93, 0x1000000000000D97, 0x1000000000000D9B, 0x1000000000000D9F, 0x1000000000000DA3, 0x1000000000000DA7, 0x1000000000000DAB, 0x1000000000000DAF, 0x1000000000000DB3, 0x1000000000000DB7, 0x1000000000000DBB, 0x1000000000000DBF, 0x1000000000000DC3, 0x1000000000000DC7, 0x1000000000000DCB, 0x1000000000000DCF, 0x1000000000000DD3, 0x1000000000000DD7, 0x1000000000000DDB, 0x1000000000000DDF, 0x1000000000000DE3, 0x1000000000000DE7, 0x1000000000000DEB, 0x1000000000000DEF, 0x1000000000000DF3, 0x1000000000000DF7, 0x1000000000000DFB, 0x1000000000000DFF, 0x1000000000000E03, 0x1000000000000E07, 0x1000000000000E0B, 0x1000000000000E0F, 0x1000000000000E13, 0x1000000000000E17, 0x1000000000000E1B, 0x1000000000000E1F, 0x1000000000000E23, 0x1000000000000E27, 0x1000000000000E2B, 0x1000000000000E2F, 0x1000000000000E33, 0x1000000000000E37, 0x1000000000000E3B, 0x1000000000000E3F, 0x1000000000000E43, 0x1000000000000E47, 0x1000000000000E4B, 0x1000000000000E4F, 0x1000000000000E53, 0x1000000000000E57, 0x1000000000000E5B, 0x1000000000000E5F, 0x1000000000000E63, 0x1000000000000E67, 0x1000000000000E6B, 0x1000000000000E6F, 0x1000000000000E73, 0x1000000000000E77, 0x1000000000000E7B, 0x1000000000000E7F, 0x1000000000000E83, 0x1000000000000E87, 0x1000000000000E8B, 0x1000000000000E8F, 0x1000000000000E93, 0x1000000000000E97, 0x1000000000000E9B, 0x1000000000000E9F, 0x1000000000000EA3, 0x1000000000000EA7, 0x1000000000000EAB, 0x1000000000000EAF, 0x1000000000000EB3, 0x1000000000000EB7, 0x1000000000000EBB, 0x1000000000000EBF, 0x1000000000000EC3, 0x1000000000000EC7, 0x1000000000000ECB, 0x1000000000000ECF, 0x1000000000000ED3, 0x1000000000000ED7, 0x1000000000000EDB, 0x1000000000000EDF, 0x1000000000000EE3, 0x1000000000000EE7, 0x1000000000000EEB, 0x1000000000000EEF, 0x1000000000000EF3, 0x1000000000000EF7, 0x1000000000000EFB, 0x1000000000000EFF,
+	 0x1000000000000F03, 0x1000000000000F07, 0x1000000000000F0B, 0x1000000000000F0F, 0x1000000000000F13, 0x1000000000000F17, 0x1000000000000F1B, 0x1000000000000F1F, 0x1000000000000F23, 0x1000000000000F27, 0x1000000000000F2B, 0x1000000000000F2F, 0x1000000000000F33, 0x1000000000000F37, 0x1000000000000F3B, 0x1000000000000F3F, 0x1000000000000F43, 0x1000000000000F47, 0x1000000000000F4B, 0x1000000000000F4F, 0x1000000000000F53, 0x1000000000000F57, 0x1000000000000F5B, 0x1000000000000F5F, 0x1000000000000F63, 0x1000000000000F67, 0x1000000000000F6B, 0x1000000000000F6F, 0x1000000000000F73, 0x1000000000000F77, 0x1000000000000F7B, 0x1000000000000F7F, 0x1000000000000F83, 0x1000000000000F87, 0x1000000000000F8B, 0x1000000000000F8F, 0x1000000000000F93, 0x1000000000000F97, 0x1000000000000F9B, 0x1000000000000F9F, 0x1000000000000FA3, 0x1000000000000FA7, 0x1000000000000FAB, 0x1000000000000FAF, 0x1000000000000FB3, 0x1000000000000FB7, 0x1000000000000FBB, 0x1000000000000FBF, 0x1000000000000FC3, 0x1000000000000FC7, 0x1000000000000FCB, 0x1000000000000FCF, 0x1000000000000FD3, 0x1000000000000FD7, 0x1000000000000FDB, 0x1000000000000FDF, 0x1000000000000FE3, 0x1000000000000FE7, 0x1000000000000FEB, 0x1000000000000FEF, 0x1000000000000FF3, 0x1000000000000FF7, 0x1000000000000FFB, 0x1000000000000FFF, 0x1000000000001003, 0x1000000000001007, 0x100000000000100B, 0x100000000000100F, 0x1000000000001013, 0x1000000000001017, 0x100000000000101B, 0x100000000000101F, 0x1000000000001023, 0x1000000000001027, 0x100000000000102B, 0x100000000000102F, 0x1000000000001033, 0x1000000000001037, 0x100000000000103B, 0x100000000000103F, 0x1000000000001043, 0x1000000000001047, 0x100000000000104B, 0x100000000000104F, 0x1000000000001053, 0x1000000000001057, 0x100000000000105B, 0x100000000000105F, 0x1000000000001063, 0x1000000000001067, 0x100000000000106B, 0x100000000000106F, 0x1000000000001073, 0x1000000000001077, 0x100000000000107B, 0x100000000000107F,
+	 0x1000000000001083, 0x1000000000001087, 0x100000000000108B, 0x100000000000108F, 0x1000000000001093, 0x1000000000001097, 0x100000000000109B, 0x100000000000109F, 0x10000000000010A3, 0x10000000000010A7, 0x10000000000010AB, 0x10000000000010AF, 0x10000000000010B3, 0x10000000000010B7, 0x10000000000010BB, 0x10000000000010BF, 0x10000000000010C3, 0x10000000000010C7, 0x10000000000010CB, 0x10000000000010CF, 0x10000000000010D3, 0x10000000000010D7, 0x10000000000010DB, 0x10000000000010DF, 0x10000000000010E3, 0x10000000000010E7, 0x10000000000010EB, 0x10000000000010EF, 0x10000000000010F3, 0x10000000000010F7, 0x10000000000010FB, 0x10000000000010FF, 0x1000000000001103, 0x1000000000001107, 0x100000000000110B, 0x100000000000110F, 0x1000000000001113, 0x1000000000001117, 0x100000000000111B, 0x100000000000111F, 0x1000000000001123, 0x1000000000001127, 0x100000000000112B, 0x100000000000112F, 0x1000000000001133, 0x1000000000001137, 0x100000000000113B, 0x100000000000113F, 0x1000000000001143, 0x1000000000001147, 0x100000000000114B, 0x100000000000114F, 0x1000000000001153, 0x1000000000001157, 0x100000000000115B, 0x100000000000115F, 0x1000000000001163, 0x1000000000001167, 0x100000000000116B, 0x100000000000116F, 0x1000000000001173, 0x1000000000001177, 0x100000000000117B, 0x100000000000117F, 0x1000000000001183, 0x1000000000001187, 0x100000000000118B, 0x100000000000118F, 0x1000000000001193, 0x1000000000001197, 0x100000000000119B, 0x100000000000119F, 0x10000000000011A3, 0x10000000000011A7, 0x10000000000011AB, 0x10000000000011AF, 0x10000000000011B3, 0x10000000000011B7, 0x10000000000011BB, 0x10000000000011BF, 0x10000000000011C3, 0x10000000000011C7, 0x10000000000011CB, 0x10000000000011CF, 0x10000000000011D3, 0x10000000000011D7, 0x10000000000011DB, 0x10000000000011DF, 0x10000000000011E3, 0x10000000000011E7, 0x10000000000011EB, 0x10000000000011EF, 0x10000000000011F3, 0x10000000000011F7, 0x10000000000011FB, 0x10000000000011FF,
+	 0x1000000000001203, 0x1000000000001207, 0x100000000000120B, 0x100000000000120F, 0x1000000000001213, 0x1000000000001217, 0x100000000000121B, 0x100000000000121F, 0x1000000000001223, 0x1000000000001227, 0x100000000000122B, 0x100000000000122F, 0x1000000000001233, 0x1000000000001237, 0x100000000000123B, 0x100000000000123F, 0x1000000000001243, 0x1000000000001247, 0x100000000000124B, 0x100000000000124F, 0x1000000000001253, 0x1000000000001257, 0x100000000000125B, 0x100000000000125F, 0x1000000000001263, 0x1000000000001267, 0x100000000000126B, 0x100000000000126F, 0x1000000000001273, 0x1000000000001277, 0x100000000000127B, 0x100000000000127F, 0x1000000000001283, 0x1000000000001287, 0x100000000000128B, 0x100000000000128F, 0x1000000000001293, 0x1000000000001297, 0x100000000000129B, 0x100000000000129F, 0x10000000000012A3, 0x10000000000012A7, 0x10000000000012AB, 0x10000000000012AF, 0x10000000000012B3, 0x10000000000012B7, 0x10000000000012BB, 0x10000000000012BF, 0x10000000000012C3, 0x10000000000012C7, 0x10000000000012CB, 0x10000000000012CF, 0x10000000000012D3, 0x10000000000012D7, 0x10000000000012DB, 0x10000000000012DF, 0x10000000000012E3, 0x10000000000012E7, 0x10000000000012EB, 0x10000000000012EF, 0x10000000000012F3, 0x10000000000012F7, 0x10000000000012FB, 0x10000000000012FF, 0x1000000000001303, 0x1000000000001307, 0x100000000000130B, 0x100000000000130F, 0x1000000000001313, 0x1000000000001317, 0x100000000000131B, 0x100000000000131F, 0x1000000000001323, 0x1000000000001327, 0x100000000000132B, 0x100000000000132F, 0x1000000000001333, 0x1000000000001337, 0x100000000000133B, 0x100000000000133F, 0x1000000000001343, 0x1000000000001347, 0x100000000000134B, 0x100000000000134F, 0x1000000000001353, 0x1000000000001357, 0x100000000000135B, 0x100000000000135F, 0x1000000000001363, 0x1000000000001367, 0x100000000000136B, 0x100000000000136F, 0x1000000000001373, 0x1000000000001377, 0x100000000000137B, 0x100000000000137F,
+	 0x1000000000001383, 0x1000000000001387, 0x100000000000138B, 0x100000000000138F, 0x1000000000001393, 0x1000000000001397, 0x100000000000139B, 0x100000000000139F, 0x10000000000013A3, 0x10000000000013A7, 0x10000000000013AB, 0x10000000000013AF, 0x10000000000013B3, 0x10000000000013B7, 0x10000000000013BB, 0x10000000000013BF, 0x10000000000013C3, 0x10000000000013C7, 0x10000000000013CB, 0x10000000000013CF, 0x10000000000013D3, 0x10000000000013D7, 0x10000000000013DB, 0x10000000000013DF, 0x10000000000013E3, 0x10000000000013E7, 0x10000000000013EB, 0x10000000000013EF, 0x10000000000013F3, 0x10000000000013F7, 0x10000000000013FB, 0x10000000000013FF, 0x1000000000001403, 0x1000000000001407, 0x100000000000140B, 0x100000000000140F, 0x1000000000001413, 0x1000000000001417, 0x100000000000141B, 0x100000000000141F, 0x1000000000001423, 0x1000000000001427, 0x100000000000142B, 0x100000000000142F, 0x1000000000001433, 0x1000000000001437, 0x100000000000143B, 0x100000000000143F, 0x1000000000001443, 0x1000000000001447, 0x100000000000144B, 0x100000000000144F, 0x1000000000001453, 0x1000000000001457, 0x100000000000145B, 0x100000000000145F, 0x1000000000001463, 0x1000000000001467, 0x100000000000146B, 0x100000000000146F, 0x1000000000001473, 0x1000000000001477, 0x100000000000147B, 0x100000000000147F, 0x1000000000001483, 0x1000000000001487, 0x100000000000148B, 0x100000000000148F, 0x1000000000001493, 0x1000000000001497, 0x100000000000149B, 0x100000000000149F, 0x10000000000014A3, 0x10000000000014A7, 0x10000000000014AB, 0x10000000000014AF, 0x10000000000014B3, 0x10000000000014B7, 0x10000000000014BB, 0x10000000000014BF, 0x10000000000014C3, 0x10000000000014C7, 0x10000000000014CB, 0x10000000000014CF, 0x10000000000014D3, 0x10000000000014D7, 0x10000000000014DB, 0x10000000000014DF, 0x10000000000014E3, 0x10000000000014E7, 0x10000000000014EB, 0x10000000000014EF, 0x10000000000014F3, 0x10000000000014F7, 0x10000000000014FB, 0x10000000000014FF,
+	 0x1000000000001503, 0x1000000000001507, 0x100000000000150B, 0x100000000000150F, 0x1000000000001513, 0x1000000000001517, 0x100000000000151B, 0x100000000000151F, 0x1000000000001523, 0x1000000000001527, 0x100000000000152B, 0x100000000000152F, 0x1000000000001533, 0x1000000000001537, 0x100000000000153B, 0x100000000000153F, 0x1000000000001543, 0x1000000000001547, 0x100000000000154B, 0x100000000000154F, 0x1000000000001553, 0x1000000000001557, 0x100000000000155B, 0x100000000000155F, 0x1000000000001563, 0x1000000000001567, 0x100000000000156B, 0x100000000000156F, 0x1000000000001573, 0x1000000000001577, 0x100000000000157B, 0x100000000000157F, 0x1000000000001583, 0x1000000000001587, 0x100000000000158B, 0x100000000000158F, 0x1000000000001593, 0x1000000000001597, 0x100000000000159B, 0x100000000000159F, 0x10000000000015A3, 0x10000000000015A7, 0x10000000000015AB, 0x10000000000015AF, 0x10000000000015B3, 0x10000000000015B7, 0x10000000000015BB, 0x10000000000015BF, 0x10000000000015C3, 0x10000000000015C7, 0x10000000000015CB, 0x10000000000015CF, 0x10000000000015D3, 0x10000000000015D7, 0x10000000000015DB, 0x10000000000015DF, 0x10000000000015E3, 0x10000000000015E7, 0x10000000000015EB, 0x10000000000015EF, 0x10000000000015F3, 0x10000000000015F7, 0x10000000000015FB, 0x10000000000015FF, 0x1000000000001603, 0x1000000000001607, 0x100000000000160B, 0x100000000000160F, 0x1000000000001613, 0x1000000000001617, 0x100000000000161B, 0x100000000000161F, 0x1000000000001623, 0x1000000000001627, 0x100000000000162B, 0x100000000000162F, 0x1000000000001633, 0x1000000000001637, 0x100000000000163B, 0x100000000000163F, 0x1000000000001643, 0x1000000000001647, 0x100000000000164B, 0x100000000000164F, 0x1000000000001653, 0x1000000000001657, 0x100000000000165B, 0x100000000000165F, 0x1000000000001663, 0x1000000000001667, 0x100000000000166B, 0x100000000000166F, 0x1000000000001673, 0x1000000000001677, 0x100000000000167B, 0x100000000000167F,
+	 0x1000000000001683, 0x1000000000001687, 0x100000000000168B, 0x100000000000168F, 0x1000000000001693, 0x1000000000001697, 0x100000000000169B, 0x100000000000169F, 0x10000000000016A3, 0x10000000000016A7, 0x10000000000016AB, 0x10000000000016AF, 0x10000000000016B3, 0x10000000000016B7, 0x10000000000016BB, 0x10000000000016BF, 0x10000000000016C3, 0x10000000000016C7, 0x10000000000016CB, 0x10000000000016CF, 0x10000000000016D3, 0x10000000000016D7, 0x10000000000016DB, 0x10000000000016DF, 0x10000000000016E3, 0x10000000000016E7, 0x10000000000016EB, 0x10000000000016EF, 0x10000000000016F3, 0x10000000000016F7, 0x10000000000016FB, 0x10000000000016FF, 0x1000000000001703, 0x1000000000001707, 0x100000000000170B, 0x100000000000170F, 0x1000000000001713, 0x1000000000001717, 0x100000000000171B, 0x100000000000171F, 0x1000000000001723, 0x1000000000001727, 0x100000000000172B, 0x100000000000172F, 0x1000000000001733, 0x1000000000001737, 0x100000000000173B, 0x100000000000173F, 0x1000000000001743, 0x1000000000001747, 0x100000000000174B, 0x100000000000174F, 0x1000000000001753, 0x1000000000001757, 0x100000000000175B, 0x100000000000175F, 0x1000000000001763, 0x1000000000001767, 0x100000000000176B, 0x100000000000176F, 0x1000000000001773, 0x1000000000001777, 0x100000000000177B, 0x100000000000177F, 0x1000000000001783, 0x1000000000001787, 0x100000000000178B, 0x100000000000178F, 0x1000000000001793, 0x1000000000001797, 0x100000000000179B, 0x100000000000179F, 0x10000000000017A3, 0x10000000000017A7, 0x10000000000017AB, 0x10000000000017AF, 0x10000000000017B3, 0x10000000000017B7, 0x10000000000017BB, 0x10000000000017BF, 0x10000000000017C3, 0x10000000000017C7, 0x10000000000017CB, 0x10000000000017CF, 0x10000000000017D3, 0x10000000000017D7, 0x10000000000017DB, 0x10000000000017DF, 0x10000000000017E3, 0x10000000000017E7, 0x10000000000017EB, 0x10000000000017EF, 0x10000000000017F3, 0x10000000000017F7, 0x10000000000017FB, 0x10000000000017FF,
+	 0x1000000000001803, 0x1000000000001807, 0x100000000000180B, 0x100000000000180F, 0x1000000000001813, 0x1000000000001817, 0x100000000000181B, 0x100000000000181F, 0x1000000000001823, 0x1000000000001827, 0x100000000000182B, 0x100000000000182F, 0x1000000000001833, 0x1000000000001837, 0x100000000000183B, 0x100000000000183F, 0x1000000000001843, 0x1000000000001847, 0x100000000000184B, 0x100000000000184F, 0x1000000000001853, 0x1000000000001857, 0x100000000000185B, 0x100000000000185F, 0x1000000000001863, 0x1000000000001867, 0x100000000000186B, 0x100000000000186F, 0x1000000000001873, 0x1000000000001877, 0x100000000000187B, 0x100000000000187F, 0x1000000000001883, 0x1000000000001887, 0x100000000000188B, 0x100000000000188F, 0x1000000000001893, 0x1000000000001897, 0x100000000000189B, 0x100000000000189F, 0x10000000000018A3, 0x10000000000018A7, 0x10000000000018AB, 0x10000000000018AF, 0x10000000000018B3, 0x10000000000018B7, 0x10000000000018BB, 0x10000000000018BF, 0x10000000000018C3, 0x10000000000018C7, 0x10000000000018CB, 0x10000000000018CF, 0x10000000000018D3, 0x10000000000018D7, 0x10000000000018DB, 0x10000000000018DF, 0x10000000000018E3, 0x10000000000018E7, 0x10000000000018EB, 0x10000000000018EF, 0x10000000000018F3, 0x10000000000018F7, 0x10000000000018FB, 0x10000000000018FF, 0x1000000000001903, 0x1000000000001907, 0x100000000000190B, 0x100000000000190F, 0x1000000000001913, 0x1000000000001917, 0x100000000000191B, 0x100000000000191F, 0x1000000000001923, 0x1000000000001927, 0x100000000000192B, 0x100000000000192F, 0x1000000000001933, 0x1000000000001937, 0x100000000000193B, 0x100000000000193F, 0x1000000000001943, 0x1000000000001947, 0x100000000000194B, 0x100000000000194F, 0x1000000000001953, 0x1000000000001957, 0x100000000000195B, 0x100000000000195F, 0x1000000000001963, 0x1000000000001967, 0x100000000000196B, 0x100000000000196F, 0x1000000000001973, 0x1000000000001977, 0x100000000000197B, 0x100000000000197F,
+	 0x1000000000001983, 0x1000000000001987, 0x100000000000198B, 0x100000000000198F, 0x1000000000001993, 0x1000000000001997, 0x100000000000199B, 0x100000000000199F, 0x10000000000019A3, 0x10000000000019A7, 0x10000000000019AB, 0x10000000000019AF, 0x10000000000019B3, 0x10000000000019B7, 0x10000000000019BB, 0x10000000000019BF, 0x10000000000019C3, 0x10000000000019C7, 0x10000000000019CB, 0x10000000000019CF, 0x10000000000019D3, 0x10000000000019D7, 0x10000000000019DB, 0x10000000000019DF, 0x10000000000019E3, 0x10000000000019E7, 0x10000000000019EB, 0x10000000000019EF, 0x10000000000019F3, 0x10000000000019F7, 0x10000000000019FB, 0x10000000000019FF, 0x1000000000001A03, 0x1000000000001A07, 0x1000000000001A0B, 0x1000000000001A0F, 0x1000000000001A13, 0x1000000000001A17, 0x1000000000001A1B, 0x1000000000001A1F, 0x1000000000001A23, 0x1000000000001A27, 0x1000000000001A2B, 0x1000000000001A2F, 0x1000000000001A33, 0x1000000000001A37, 0x1000000000001A3B, 0x1000000000001A3F, 0x1000000000001A43, 0x1000000000001A47, 0x1000000000001A4B, 0x1000000000001A4F, 0x1000000000001A53, 0x1000000000001A57, 0x1000000000001A5B, 0x1000000000001A5F, 0x1000000000001A63, 0x1000000000001A67, 0x1000000000001A6B, 0x1000000000001A6F, 0x1000000000001A73, 0x1000000000001A77, 0x1000000000001A7B, 0x1000000000001A7F, 0x1000000000001A83, 0x1000000000001A87, 0x1000000000001A8B, 0x1000000000001A8F, 0x1000000000001A93, 0x1000000000001A97, 0x1000000000001A9B, 0x1000000000001A9F, 0x1000000000001AA3, 0x1000000000001AA7, 0x1000000000001AAB, 0x1000000000001AAF, 0x1000000000001AB3, 0x1000000000001AB7, 0x1000000000001ABB, 0x1000000000001ABF, 0x1000000000001AC3, 0x1000000000001AC7, 0x1000000000001ACB, 0x1000000000001ACF, 0x1000000000001AD3, 0x1000000000001AD7, 0x1000000000001ADB, 0x1000000000001ADF, 0x1000000000001AE3, 0x1000000000001AE7, 0x1000000000001AEB, 0x1000000000001AEF, 0x1000000000001AF3, 0x1000000000001AF7, 0x1000000000001AFB, 0x1000000000001AFF,
+	 0x1000000000001B03, 0x1000000000001B07, 0x1000000000001B0B, 0x1000000000001B0F, 0x1000000000001B13, 0x1000000000001B17, 0x1000000000001B1B, 0x1000000000001B1F, 0x1000000000001B23, 0x1000000000001B27, 0x1000000000001B2B, 0x1000000000001B2F, 0x1000000000001B33, 0x1000000000001B37, 0x1000000000001B3B, 0x1000000000001B3F, 0x1000000000001B43, 0x1000000000001B47, 0x1000000000001B4B, 0x1000000000001B4F, 0x1000000000001B53, 0x1000000000001B57, 0x1000000000001B5B, 0x1000000000001B5F, 0x1000000000001B63, 0x1000000000001B67, 0x1000000000001B6B, 0x1000000000001B6F, 0x1000000000001B73, 0x1000000000001B77, 0x1000000000001B7B, 0x1000000000001B7F, 0x1000000000001B83, 0x1000000000001B87, 0x1000000000001B8B, 0x1000000000001B8F, 0x1000000000001B93, 0x1000000000001B97, 0x1000000000001B9B, 0x1000000000001B9F, 0x1000000000001BA3, 0x1000000000001BA7, 0x1000000000001BAB, 0x1000000000001BAF, 0x1000000000001BB3, 0x1000000000001BB7, 0x1000000000001BBB, 0x1000000000001BBF, 0x1000000000001BC3, 0x1000000000001BC7, 0x1000000000001BCB, 0x1000000000001BCF, 0x1000000000001BD3, 0x1000000000001BD7, 0x1000000000001BDB, 0x1000000000001BDF, 0x1000000000001BE3, 0x1000000000001BE7, 0x1000000000001BEB, 0x1000000000001BEF, 0x1000000000001BF3, 0x1000000000001BF7, 0x1000000000001BFB, 0x1000000000001BFF, 0x1000000000001C03, 0x1000000000001C07, 0x1000000000001C0B, 0x1000000000001C0F, 0x1000000000001C13, 0x1000000000001C17, 0x1000000000001C1B, 0x1000000000001C1F, 0x1000000000001C23, 0x1000000000001C27, 0x1000000000001C2B, 0x1000000000001C2F, 0x1000000000001C33, 0x1000000000001C37, 0x1000000000001C3B, 0x1000000000001C3F, 0x1000000000001C43, 0x1000000000001C47, 0x1000000000001C4B, 0x1000000000001C4F, 0x1000000000001C53, 0x1000000000001C57, 0x1000000000001C5B, 0x1000000000001C5F, 0x1000000000001C63, 0x1000000000001C67, 0x1000000000001C6B, 0x1000000000001C6F, 0x1000000000001C73, 0x1000000000001C77, 0x1000000000001C7B, 0x1000000000001C7F,
+	 0x1000000000001C83, 0x1000000000001C87, 0x1000000000001C8B, 0x1000000000001C8F, 0x1000000000001C93, 0x1000000000001C97, 0x1000000000001C9B, 0x1000000000001C9F, 0x1000000000001CA3, 0x1000000000001CA7, 0x1000000000001CAB, 0x1000000000001CAF, 0x1000000000001CB3, 0x1000000000001CB7, 0x1000000000001CBB, 0x1000000000001CBF, 0x1000000000001CC3, 0x1000000000001CC7, 0x1000000000001CCB, 0x1000000000001CCF, 0x1000000000001CD3, 0x1000000000001CD7, 0x1000000000001CDB, 0x1000000000001CDF, 0x1000000000001CE3, 0x1000000000001CE7, 0x1000000000001CEB, 0x1000000000001CEF, 0x1000000000001CF3, 0x1000000000001CF7, 0x1000000000001CFB, 0x1000000000001CFF, 0x1000000000001D03, 0x1000000000001D07, 0x1000000000001D0B, 0x1000000000001D0F, 0x1000000000001D13, 0x1000000000001D17, 0x1000000000001D1B, 0x1000000000001D1F, 0x1000000000001D23, 0x1000000000001D27, 0x1000000000001D2B, 0x1000000000001D2F, 0x1000000000001D33, 0x1000000000001D37, 0x1000000000001D3B, 0x1000000000001D3F, 0x1000000000001D43, 0x1000000000001D47, 0x1000000000001D4B, 0x1000000000001D4F, 0x1000000000001D53, 0x1000000000001D57, 0x1000000000001D5B, 0x1000000000001D5F, 0x1000000000001D63, 0x1000000000001D67, 0x1000000000001D6B, 0x1000000000001D6F, 0x1000000000001D73, 0x1000000000001D77, 0x1000000000001D7B, 0x1000000000001D7F, 0x1000000000001D83, 0x1000000000001D87, 0x1000000000001D8B, 0x1000000000001D8F, 0x1000000000001D93, 0x1000000000001D97, 0x1000000000001D9B, 0x1000000000001D9F, 0x1000000000001DA3, 0x1000000000001DA7, 0x1000000000001DAB, 0x1000000000001DAF, 0x1000000000001DB3, 0x1000000000001DB7, 0x1000000000001DBB, 0x1000000000001DBF, 0x1000000000001DC3, 0x1000000000001DC7, 0x1000000000001DCB, 0x1000000000001DCF, 0x1000000000001DD3, 0x1000000000001DD7, 0x1000000000001DDB, 0x1000000000001DDF, 0x1000000000001DE3, 0x1000000000001DE7, 0x1000000000001DEB, 0x1000000000001DEF, 0x1000000000001DF3, 0x1000000000001DF7, 0x1000000000001DFB, 0x1000000000001DFF,
+	 0x1000000000001E03, 0x1000000000001E07, 0x1000000000001E0B, 0x1000000000001E0F, 0x1000000000001E13, 0x1000000000001E17, 0x1000000000001E1B, 0x1000000000001E1F, 0x1000000000001E23, 0x1000000000001E27, 0x1000000000001E2B, 0x1000000000001E2F, 0x1000000000001E33, 0x1000000000001E37, 0x1000000000001E3B, 0x1000000000001E3F, 0x1000000000001E43, 0x1000000000001E47, 0x1000000000001E4B, 0x1000000000001E4F, 0x1000000000001E53, 0x1000000000001E57, 0x1000000000001E5B, 0x1000000000001E5F, 0x1000000000001E63, 0x1000000000001E67, 0x1000000000001E6B, 0x1000000000001E6F, 0x1000000000001E73, 0x1000000000001E77, 0x1000000000001E7B, 0x1000000000001E7F, 0x1000000000001E83, 0x1000000000001E87, 0x1000000000001E8B, 0x1000000000001E8F, 0x1000000000001E93, 0x1000000000001E97, 0x1000000000001E9B, 0x1000000000001E9F, 0x1000000000001EA3, 0x1000000000001EA7, 0x1000000000001EAB, 0x1000000000001EAF, 0x1000000000001EB3, 0x1000000000001EB7, 0x1000000000001EBB, 0x1000000000001EBF, 0x1000000000001EC3, 0x1000000000001EC7, 0x1000000000001ECB, 0x1000000000001ECF, 0x1000000000001ED3, 0x1000000000001ED7, 0x1000000000001EDB, 0x1000000000001EDF, 0x1000000000001EE3, 0x1000000000001EE7, 0x1000000000001EEB, 0x1000000000001EEF, 0x1000000000001EF3, 0x1000000000001EF7, 0x1000000000001EFB, 0x1000000000001EFF, 0x1000000000001F03, 0x1000000000001F07, 0x1000000000001F0B, 0x1000000000001F0F, 0x1000000000001F13, 0x1000000000001F17, 0x1000000000001F1B, 0x1000000000001F1F, 0x1000000000001F23, 0x1000000000001F27, 0x1000000000001F2B, 0x1000000000001F2F, 0x1000000000001F33, 0x1000000000001F37, 0x1000000000001F3B, 0x1000000000001F3F, 0x1000000000001F43, 0x1000000000001F47, 0x1000000000001F4B, 0x1000000000001F4F, 0x1000000000001F53, 0x1000000000001F57, 0x1000000000001F5B, 0x1000000000001F5F, 0x1000000000001F63, 0x1000000000001F67, 0x1000000000001F6B, 0x1000000000001F6F, 0x1000000000001F73, 0x1000000000001F77, 0x1000000000001F7B, 0x1000000000001F7F,
+	0x1000000000001F83, 0x1000000000001F87, 0x1000000000001F8B, 0x1000000000001F8F, 0x1000000000001F93, 0x1000000000001F97, 0x1000000000001F9B, 0x1000000000001F9F, 0x1000000000001FA3, 0x1000000000001FA7, 0x1000000000001FAB, 0x1000000000001FAF, 0x1000000000001FB3, 0x1000000000001FB7, 0x1000000000001FBB, 0x1000000000001FBF, 0x1000000000001FC3, 0x1000000000001FC7, 0x1000000000001FCB, 0x1000000000001FCF, 0x1000000000001FD3, 0x1000000000001FD7, 0x1000000000001FDB, 0x1000000000001FDF, 0x1000000000001FE3, 0x1000000000001FE7, 0x1000000000001FEB, 0x1000000000001FEF, 0x1000000000001FF3, 0x1000000000001FF7, 0x1000000000001FFB,
+		],
+
+ 
+        [
+         0x1000000000000002, 0x1000000000000004, 0x1000000000000006, 0x1000000000000008, 0x100000000000000A, 0x100000000000000C, 0x100000000000000E, 0x1000000000000010, undef,
+         0x1000000000000012, 0x1000000000000014, 0x1000000000000016, 0x1000000000000018, 0x100000000000001A, 0x100000000000001C, 0x100000000000001E, 0x1000000000000020, undef,
+         0x1000000000000022, 0x1000000000000024, 0x1000000000000026, 0x1000000000000028, 0x100000000000002A, 0x100000000000002C, 0x100000000000002E, 0x1000000000000030, undef,
+         0x1000000000000032, 0x1000000000000034, 0x1000000000000036, 0x1000000000000038, 0x100000000000003A, 0x100000000000003C, 0x100000000000003E, 0x1000000000000040, undef,
+         0x1000000000000042, 0x1000000000000044, 0x1000000000000046, 0x1000000000000048, 0x100000000000004A, 0x100000000000004C, 0x100000000000004E, 0x1000000000000050, undef,
+         0x1000000000000052, 0x1000000000000054, 0x1000000000000056, 0x1000000000000058, 0x100000000000005A, 0x100000000000005C, 0x100000000000005E, 0x1000000000000060, undef,
+         0x1000000000000062, 0x1000000000000064, 0x1000000000000066, 0x1000000000000068, 0x100000000000006A, 0x100000000000006C, 0x100000000000006E, 0x1000000000000070, undef,
+         0x1000000000000072, 0x1000000000000074, 0x1000000000000076, 0x1000000000000078, 0x100000000000007A, 0x100000000000007C, 0x100000000000007E, 0x1000000000000080, undef,
+         0x1000000000000082, 0x1000000000000084, 0x1000000000000086, 0x1000000000000088, 0x100000000000008A, 0x100000000000008C, 0x100000000000008E, 0x1000000000000090, undef,
+         0x1000000000000092, 0x1000000000000094, 0x1000000000000096, 0x1000000000000098, 0x100000000000009A, 0x100000000000009C, 0x100000000000009E, 0x10000000000000A0, undef,
+         0x10000000000000A2, 0x10000000000000A4, 0x10000000000000A6, 0x10000000000000A8, 0x10000000000000AA, 0x10000000000000AC, 0x10000000000000AE, 0x10000000000000B0, undef,
+         0x10000000000000B2, 0x10000000000000B4, 0x10000000000000B6, 0x10000000000000B8, 0x10000000000000BA, 0x10000000000000BC, 0x10000000000000BE, 0x10000000000000C0, undef,
+         0x10000000000000C2, 0x10000000000000C4, 0x10000000000000C6, 0x10000000000000C8, 0x10000000000000CA, 0x10000000000000CC, 0x10000000000000CE, 0x10000000000000D0, undef,
+         0x10000000000000D2, 0x10000000000000D4, 0x10000000000000D6, 0x10000000000000D8, 0x10000000000000DA, 0x10000000000000DC, 0x10000000000000DE, 0x10000000000000E0, undef,
+         0x10000000000000E2, 0x10000000000000E4, 0x10000000000000E6, 0x10000000000000E8, 0x10000000000000EA, 0x10000000000000EC, 0x10000000000000EE, 0x10000000000000F0, undef,
+         0x10000000000000F2, 0x10000000000000F4, 0x10000000000000F6, 0x10000000000000F8, 0x10000000000000FA, 0x10000000000000FC, 0x10000000000000FE, 0x1000000000000100, undef,
+         0x1000000000000102, 0x1000000000000104, 0x1000000000000106, 0x1000000000000108, 0x100000000000010A, 0x100000000000010C, 0x100000000000010E, 0x1000000000000110, undef,
+         0x1000000000000112, 0x1000000000000114, 0x1000000000000116, 0x1000000000000118, 0x100000000000011A, 0x100000000000011C, 0x100000000000011E, 0x1000000000000120, undef,
+         0x1000000000000122, 0x1000000000000124, 0x1000000000000126, 0x1000000000000128, 0x100000000000012A, 0x100000000000012C, 0x100000000000012E, 0x1000000000000130, undef,
+         0x1000000000000132, 0x1000000000000134, 0x1000000000000136, 0x1000000000000138, 0x100000000000013A, 0x100000000000013C, 0x100000000000013E, 0x1000000000000140, undef,
+         0x1000000000000142, 0x1000000000000144, 0x1000000000000146, 0x1000000000000148, 0x100000000000014A, 0x100000000000014C, 0x100000000000014E, 0x1000000000000150, undef,
+         0x1000000000000152, 0x1000000000000154, 0x1000000000000156, 0x1000000000000158, 0x100000000000015A, 0x100000000000015C, 0x100000000000015E, 0x1000000000000160, undef,
+         0x1000000000000162, 0x1000000000000164, 0x1000000000000166, 0x1000000000000168, 0x100000000000016A, 0x100000000000016C, 0x100000000000016E, 0x1000000000000170, undef,
+         0x1000000000000172, 0x1000000000000174, 0x1000000000000176, 0x1000000000000178, 0x100000000000017A, 0x100000000000017C, 0x100000000000017E, 0x1000000000000180, undef,
+         0x1000000000000182, 0x1000000000000184, 0x1000000000000186, 0x1000000000000188, 0x100000000000018A, 0x100000000000018C, 0x100000000000018E, 0x1000000000000190, undef,
+         0x1000000000000192, 0x1000000000000194, 0x1000000000000196, 0x1000000000000198, 0x100000000000019A, 0x100000000000019C, 0x100000000000019E, 0x10000000000001A0, undef,
+         0x10000000000001A2, 0x10000000000001A4, 0x10000000000001A6, 0x10000000000001A8, 0x10000000000001AA, 0x10000000000001AC, 0x10000000000001AE, 0x10000000000001B0, undef,
+         0x10000000000001B2, 0x10000000000001B4, 0x10000000000001B6, 0x10000000000001B8, 0x10000000000001BA, 0x10000000000001BC, 0x10000000000001BE, 0x10000000000001C0, undef,
+         0x10000000000001C2, 0x10000000000001C4, 0x10000000000001C6, 0x10000000000001C8, 0x10000000000001CA, 0x10000000000001CC, 0x10000000000001CE, 0x10000000000001D0, undef,
+         0x10000000000001D2, 0x10000000000001D4, 0x10000000000001D6, 0x10000000000001D8, 0x10000000000001DA, 0x10000000000001DC, 0x10000000000001DE, 0x10000000000001E0, undef,
+         0x10000000000001E2, 0x10000000000001E4, 0x10000000000001E6, 0x10000000000001E8, 0x10000000000001EA, 0x10000000000001EC, 0x10000000000001EE, 0x10000000000001F0, undef,
+         0x10000000000001F2, 0x10000000000001F4, 0x10000000000001F6, 0x10000000000001F8, 0x10000000000001FA, 0x10000000000001FC, 0x10000000000001FE, 0x1000000000000200, undef,
+         0x1000000000000202, 0x1000000000000204, 0x1000000000000206, 0x1000000000000208, 0x100000000000020A, 0x100000000000020C, 0x100000000000020E, 0x1000000000000210, undef,
+         0x1000000000000212, 0x1000000000000214, 0x1000000000000216, 0x1000000000000218, 0x100000000000021A, 0x100000000000021C, 0x100000000000021E, 0x1000000000000220, undef,
+         0x1000000000000222, 0x1000000000000224, 0x1000000000000226, 0x1000000000000228, 0x100000000000022A, 0x100000000000022C, 0x100000000000022E, 0x1000000000000230, undef,
+         0x1000000000000232, 0x1000000000000234, 0x1000000000000236, 0x1000000000000238, 0x100000000000023A, 0x100000000000023C, 0x100000000000023E, 0x1000000000000240, undef,
+         0x1000000000000242, 0x1000000000000244, 0x1000000000000246, 0x1000000000000248, 0x100000000000024A, 0x100000000000024C, 0x100000000000024E, 0x1000000000000250, undef,
+         0x1000000000000252, 0x1000000000000254, 0x1000000000000256, 0x1000000000000258, 0x100000000000025A, 0x100000000000025C, 0x100000000000025E, 0x1000000000000260, undef,
+         0x1000000000000262, 0x1000000000000264, 0x1000000000000266, 0x1000000000000268, 0x100000000000026A, 0x100000000000026C, 0x100000000000026E, 0x1000000000000270, undef,
+         0x1000000000000272, 0x1000000000000274, 0x1000000000000276, 0x1000000000000278, 0x100000000000027A, 0x100000000000027C, 0x100000000000027E, 0x1000000000000280, undef,
+         0x1000000000000282, 0x1000000000000284, 0x1000000000000286, 0x1000000000000288, 0x100000000000028A, 0x100000000000028C, 0x100000000000028E, 0x1000000000000290, undef,
+        ],[      0x1000000000000004, 0x1000000000000008, 0x100000000000000C, 0x1000000000000010, 0x1000000000000014, 0x1000000000000018, 0x100000000000001C, 0x1000000000000020,
+		 0x1000000000000024, 0x1000000000000028, 0x100000000000002C, 0x1000000000000030, 0x1000000000000034, 0x1000000000000038, 0x100000000000003C, 0x1000000000000040,
+		 0x1000000000000044, 0x1000000000000048, 0x100000000000004C, 0x1000000000000050, 0x1000000000000054, 0x1000000000000058, 0x100000000000005C, 0x1000000000000060,
+		 0x1000000000000064, 0x1000000000000068, 0x100000000000006C, 0x1000000000000070, 0x1000000000000074, 0x1000000000000078, 0x100000000000007C, 0x1000000000000080,
+		 0x1000000000000084, 0x1000000000000088, 0x100000000000008C, 0x1000000000000090, 0x1000000000000094, 0x1000000000000098, 0x100000000000009C, 0x10000000000000A0,
+		 0x10000000000000A4, 0x10000000000000A8, 0x10000000000000AC, 0x10000000000000B0, 0x10000000000000B4, 0x10000000000000B8, 0x10000000000000BC, 0x10000000000000C0,
+		 0x10000000000000C4, 0x10000000000000C8, 0x10000000000000CC, 0x10000000000000D0, 0x10000000000000D4, 0x10000000000000D8, 0x10000000000000DC, 0x10000000000000E0,
+		 0x10000000000000E4, 0x10000000000000E8, 0x10000000000000EC, 0x10000000000000F0, 0x10000000000000F4, 0x10000000000000F8, 0x10000000000000FC, 0x1000000000000100,
+		 0x1000000000000104, 0x1000000000000108, 0x100000000000010C, 0x1000000000000110, 0x1000000000000114, 0x1000000000000118, 0x100000000000011C, 0x1000000000000120,
+		 0x1000000000000124, 0x1000000000000128, 0x100000000000012C, 0x1000000000000130, 0x1000000000000134, 0x1000000000000138, 0x100000000000013C, 0x1000000000000140,
+		 0x1000000000000144, 0x1000000000000148, 0x100000000000014C, 0x1000000000000150, 0x1000000000000154, 0x1000000000000158, 0x100000000000015C, 0x1000000000000160,
+		 0x1000000000000164, 0x1000000000000168, 0x100000000000016C, 0x1000000000000170, 0x1000000000000174, 0x1000000000000178, 0x100000000000017C, 0x1000000000000180,
+		 0x1000000000000184, 0x1000000000000188, 0x100000000000018C, 0x1000000000000190, 0x1000000000000194, 0x1000000000000198, 0x100000000000019C, 0x10000000000001A0,
+		 0x10000000000001A4, 0x10000000000001A8, 0x10000000000001AC, 0x10000000000001B0, 0x10000000000001B4, 0x10000000000001B8, 0x10000000000001BC, 0x10000000000001C0,
+		 0x10000000000001C4, 0x10000000000001C8, 0x10000000000001CC, 0x10000000000001D0, 0x10000000000001D4, 0x10000000000001D8, 0x10000000000001DC, 0x10000000000001E0,
+		 0x10000000000001E4, 0x10000000000001E8, 0x10000000000001EC, 0x10000000000001F0, 0x10000000000001F4, 0x10000000000001F8, 0x10000000000001FC, 0x1000000000000200,
+		 0x1000000000000204, 0x1000000000000208, 0x100000000000020C, 0x1000000000000210, 0x1000000000000214, 0x1000000000000218, 0x100000000000021C, 0x1000000000000220,
+		 0x1000000000000224, 0x1000000000000228, 0x100000000000022C, 0x1000000000000230, 0x1000000000000234, 0x1000000000000238, 0x100000000000023C, 0x1000000000000240,
+		 0x1000000000000244, 0x1000000000000248, 0x100000000000024C, 0x1000000000000250, 0x1000000000000254, 0x1000000000000258, 0x100000000000025C, 0x1000000000000260,
+		 0x1000000000000264, 0x1000000000000268, 0x100000000000026C, 0x1000000000000270, 0x1000000000000274, 0x1000000000000278, 0x100000000000027C, 0x1000000000000280,
+		 0x1000000000000284, 0x1000000000000288, 0x100000000000028C, 0x1000000000000290, 0x1000000000000294, 0x1000000000000298, 0x100000000000029C, 0x10000000000002A0,
+		 0x10000000000002A4, 0x10000000000002A8, 0x10000000000002AC, 0x10000000000002B0, 0x10000000000002B4, 0x10000000000002B8, 0x10000000000002BC, 0x10000000000002C0,
+		 0x10000000000002C4, 0x10000000000002C8, 0x10000000000002CC, 0x10000000000002D0, 0x10000000000002D4, 0x10000000000002D8, 0x10000000000002DC, 0x10000000000002E0,
+		 0x10000000000002E4, 0x10000000000002E8, 0x10000000000002EC, 0x10000000000002F0, 0x10000000000002F4, 0x10000000000002F8, 0x10000000000002FC, 0x1000000000000300,
+		 0x1000000000000304, 0x1000000000000308, 0x100000000000030C, 0x1000000000000310, 0x1000000000000314, 0x1000000000000318, 0x100000000000031C, 0x1000000000000320,
+		 0x1000000000000324, 0x1000000000000328, 0x100000000000032C, 0x1000000000000330, 0x1000000000000334, 0x1000000000000338, 0x100000000000033C, 0x1000000000000340,
+		 0x1000000000000344, 0x1000000000000348, 0x100000000000034C, 0x1000000000000350, 0x1000000000000354, 0x1000000000000358, 0x100000000000035C, 0x1000000000000360,
+		 0x1000000000000364, 0x1000000000000368, 0x100000000000036C, 0x1000000000000370, 0x1000000000000374, 0x1000000000000378, 0x100000000000037C, 0x1000000000000380,
+		 0x1000000000000384, 0x1000000000000388, 0x100000000000038C, 0x1000000000000390, 0x1000000000000394, 0x1000000000000398, 0x100000000000039C, 0x10000000000003A0,
+		 0x10000000000003A4, 0x10000000000003A8, 0x10000000000003AC, 0x10000000000003B0, 0x10000000000003B4, 0x10000000000003B8, 0x10000000000003BC, 0x10000000000003C0,
+		 0x10000000000003C4, 0x10000000000003C8, 0x10000000000003CC, 0x10000000000003D0, 0x10000000000003D4, 0x10000000000003D8, 0x10000000000003DC, 0x10000000000003E0,
+		 0x10000000000003E4, 0x10000000000003E8, 0x10000000000003EC, 0x10000000000003F0, 0x10000000000003F4, 0x10000000000003F8, 0x10000000000003FC, 0x1000000000000400,
+		 0x1000000000000404, 0x1000000000000408, 0x100000000000040C, 0x1000000000000410, 0x1000000000000414, 0x1000000000000418, 0x100000000000041C, 0x1000000000000420,
+		 0x1000000000000424, 0x1000000000000428, 0x100000000000042C, 0x1000000000000430, 0x1000000000000434, 0x1000000000000438, 0x100000000000043C, 0x1000000000000440,
+		 0x1000000000000444, 0x1000000000000448, 0x100000000000044C, 0x1000000000000450, 0x1000000000000454, 0x1000000000000458, 0x100000000000045C, 0x1000000000000460,
+		 0x1000000000000464, 0x1000000000000468, 0x100000000000046C, 0x1000000000000470, 0x1000000000000474, 0x1000000000000478, 0x100000000000047C, 0x1000000000000480,
+		 0x1000000000000484, 0x1000000000000488, 0x100000000000048C, 0x1000000000000490, 0x1000000000000494, 0x1000000000000498, 0x100000000000049C, 0x10000000000004A0,
+		 0x10000000000004A4, 0x10000000000004A8, 0x10000000000004AC, 0x10000000000004B0, 0x10000000000004B4, 0x10000000000004B8, 0x10000000000004BC, 0x10000000000004C0,
+		 0x10000000000004C4, 0x10000000000004C8, 0x10000000000004CC, 0x10000000000004D0, 0x10000000000004D4, 0x10000000000004D8, 0x10000000000004DC, 0x10000000000004E0,
+		 0x10000000000004E6, 0x10000000000004EA, 0x10000000000004EE, 0x10000000000004F2, 0x10000000000004F6, 0x10000000000004FA, 0x10000000000004FE, 0x1000000000000502,
+		 0x1000000000000506, 0x100000000000050A, 0x100000000000050E, 0x1000000000000512, 0x1000000000000516, 0x100000000000051A, 0x100000000000051E, 0x1000000000000522
+		]
 
 		);
-
+	#for( my $n=0x1000000000000003; $n< 0x1000000000001FFF; $n+=4 ){	printf(" 0x%016X,", $n);	}
+sub precurse(){
+	my $n;	print("\n	[\n\t");
+	$n=0x1000000000000000;	for(0..40	){	for(0..7){	$n+=2;	printf(" 0x%016X,", $n); }	print(" undef,\n\t");	}
+	print("],[	");
+	$n=0x1000000000000000;	for(0..38	){	for(0..7){	$n+=4;	printf(" 0x%016X,", $n); }	print("\n\t\t");	}
+	$n+=2;					for(0..1	){	for(0..7){	$n+=4;	printf(" 0x%016X,", $n); }	print("\n\t\t");	}
+	print("]");
+	}
+#precurse();
 
 #		test_set_precursors();
 
