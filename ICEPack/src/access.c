@@ -1,5 +1,5 @@
 /*	Copyright 2026 Peter Arlen Schmidt
-g
+
 	Licensed under the Apache License, Version 2.0 (the "License");
 	you may not use this file except in compliance with the License.
 	You may obtain a copy of the License at
@@ -21,21 +21,17 @@ g
 #include "perl.h"
 #include "XSUB.h"
 #include "dBUG.h"
-#include	"access.h"	
-int	à=10,	ª=9;
-int	ß=7;
-int	ê=0, È=1, Ê=2;
-int	Ì=8;
-int 	Ú=3, Ü=4,	º=5,	µ=6,	Þ=0xDEC27;
+#include "access.h"
+#include "EaCx.h"
+char *	opStat[]=	{"null",	"del",	"ok",	"mod",	"new"	};
 
 bool trace=0;
-extern	void	_av_commit(),
-			_sv_commit_1x(),
-			_sv_commit_nx(),
+extern	void	_av_commit(),		_av_commit_ea(		struct EaCx¹ *ea),
+			_sv_commit_1x(),	_sv_commit_1x_ea(	struct EaCx¹ *ea),
+			_sv_commit_nx(),	_sv_commit_nx_ea(	struct EaCx¹ *ea),
 			printAvDBUG(),
-			_print_mx( unsigned char mx_max, short ix¹, short izΩ );
+			_print_mx( unsigned char mx_max, short ixº, short izΩ );
 
-struct	EaCx { ui64 ª, º, ⁿ;	char loc;	};
 
 //	camelCase				JavaScript, Java
 //	snake_case				Python, Ruby, C/C++ standard libraries
@@ -180,7 +176,7 @@ struct	EaCx { ui64 ª, º, ⁿ;	char loc;	};
 		AV	*	avOut,
 			*	avDBUG;	long long int	zd;
 		AV	*	avRdx;		bool			bal_iC;
-		AV	*	avICE;		long long int	iC, iCI, iCO, iCx, post_C, zC, zzC, nC, rel_iC, less_iC;  	//	iC is the index of the current cube.  zC is the array index of the ending cube.
+		AV	*	avICE;		SSize_t 		iC, iCª, iCO, iCx, zC, zzC, nC;  	//	iC is the index of the current cube.  zC is the array index of the ending cube.
 		AV	*	avICE_;		long long int	zCs=-1;
 		AV	*	avArg;		long long int	a, za; 					//	a list of integer value[s] to operate on.
 		SV	*	rvOut,				/*	arrayref to AV* avOut									*/
@@ -205,7 +201,7 @@ char			*	lightning = "\n!! !  !   !    !     !      !       !        !         !
 				exit_code=0,
 			*	ps;
 
-STRLEN			cS, CS, CSΩ, oCS;
+STRLEN			cS, CS, CSΩ, oC;
 char	iqZ;
 ui08				*pk,			*pq,		*pΩ,
 			/*	*pkz,		*pqz,	*/
@@ -218,100 +214,79 @@ ui08				*pk,			*pq,		*pΩ,
 					|	"Edge" is the cube's search key.  It signifies the upper boundary of encoded keys within the cube.
 					keybyte area stores up to (8) keybytes, which define variable "q-data" geometry for up to (8) inversion run cycla.
 					*/
-
-/*	standard global constant cube initialization templates 	*/
-/*			"cube_i0" is used to initialize a cube which should start with element #0 set.						*/
-ui08 const	cube_i0[	16]={	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x08,		/* cyclum #0:	x==0			*/
-							0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	1		};	/* Edge:		1				*/
-
 /*			"nube" is used to initialize an empty cube, or as a global null value to set pointers to directly.			*/
 ui08			nube[	16]={	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,		/* no content					*/
 							0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00	};	/* Edge:		0				*/
 
-ui08			zube[	16]={	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,		/* no content					*/
-							0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00	};	/* Edge:		0				*/
-SV			_sv_;
-
-/*			"cubE" is a global constant object used to failsafe RELiC accessors against potential overrun by iCE() and its variants.
-			It contains a single null point at the max int, bounding the 64-bit namespace.					*/
-ui08 const	cubE[	24]={	0xB8,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,	0x00,		/* cyclum #7:	x==null			*/
-							0xFF,	0xFF,	0xFF,	0xFF,	0xFF,	0xFF,	0xFF,	0xFF,		/* Edge:		2^64-1 (max uint)	*/
-							0xFF,	0xFF,	0xFF,	0xFF,	0xFF,	0xFF,	0xFF,	0xFF	};	/* A: 		2^64-1 (max uint)	*/
-
-
 ui64			i, hi, lo, n, N, o, s;		/*	global scratch variables used in private contexts									*/
 ui64			x, y, z,				/*	common arguments														*/
-			skip, hit, miss, max,	/*	the number of misses or collissions counted as a method processes arguments  		*/
-			hu, bu, hm, lm; 	 	/*	high-unit, base-unit, high-mask, low-mask:
-									used to quantize keys for each unitary digit of numeric base (BASEBITS).		 		*/
+			skip, hit, miss, max;	/*	the number of misses or collissions counted as a method processes arguments  		*/
 
 //in general, a variable preceded by an underscore is vigilantly kept up-to-date, so to represent a value in a post-op state.
 //matrix indeces will not be negative
-/*						____	object______________________	verb_________	subject_____________________	preposition______________________	*/
-short		oc,	xc,
-			ocª,	xcª;			/*		mark		the [active: ª] indeces		of	char *	cube			*/
-short 		 u, v, w,			/*	matrix indeces		iterate		the modification range		in	matrix { A[], B[], E[], L[] }	*/
+/*							____	object_________________	verb_________	subject_____________________	preposition______________________	*/
+short		oc;	/*izΩ;*/			/*	vector map markers	align		char *cube boundaries		with	matrix { A[], B[], E[], L[] }	*/
+short 		 u, v, w,			/*	vector map selectors	target		operational modifications	in	matrix { A[], B[], E[], L[] }	*/
 
-	ixº,	/*	ix¹, ixⁿ, ix², */	ixΩ,		/*	matrix indeces		mark in		fragment boundaries		in	matrix { A[], B[], E[], L[] }	*/
-	izº,	/*	iz¹, izⁿ, iz², */	izΩ,		/*	matrix indeces		mark out		fragment boundaries		in	matrix { A[], B[], E[], L[] }	*/
+	ixº,	/*	ix¹, ixⁿ, ix², ixΩ, */	/*	matrix indeces		mark in		fragment boundaries		in	matrix { A[], B[], E[], L[] }	*/
+/*	izº,		iz¹, izⁿ, iz²,*/ izΩ,	/*	matrix indeces		mark out		fragment boundaries		in	matrix { A[], B[], E[], L[] }	*/
 /*			^localized to:	(void) _sv_commit_1x()
 						(void) _sv_commit_nx()	*/
 
-	ixM, izM,		 			/*	matrix indeces		mark in/out	the Modification range		in	matrix { A[], B[], E[], L[] }	*/
-	inM,	/*	izM+1		*/	/*	matrix index			high-bounds	the Modification range		in	matrix { A[], B[], E[], L[] }	*/
-	ixH;	/*	inM+n_del	*/	/*	matrix index			marks in		the High-passthrough range	in	matrix { A[], B[], E[], L[] }	
-								for inclusion-based methods, izM is always ixH -1.
-								for exclusion-based methods, izM can be less than that, as cycla in-between are dropped.			*/
+	ixª, izª,		 			/*	matrix indeces		mark in/out	the Modification range		in	matrix { A[], B[], E[], L[] }	*/
+	inª,	/*	izª+1	*/		/*	matrix index			high-bounds	the Modification range		in	matrix { A[], B[], E[], L[] }	*/
+	ixH;	/*	inª+n_del	*/		/*	matrix index			marks in		the High-passthrough range	in	matrix { A[], B[], E[], L[] }	
+								for inclusion-based methods, izª is always ixH -1.
+								for exclusion-based methods, izª can be less than that, as cycla in-between are dropped.			*/
 
 char unsigned	q,	q0,	q1;		/*	q-field lengths			total		the q-data length			of any given cyclum			*/
 char			ic, 				/*	cyclum index			iterates		the read position			in	char *	cube			*/
-		/*	icI, 	localized in _sv_commit_1x() and _sv_commit_nx()	*/
+		/*	icª, 	localized in _sv_commit_1x() and _sv_commit_nx()	*/
 			icO,				/*	cycla index			marks out	the modification range		in	char *	cube			*/
-			zc,	zcΩ, zcC;		/*	cycla indeces 			mark		the ending indeces			of	char *	cube / cubeΩ		*/
+			zc,	zcΩ;		/*	final cycla indeces		represent	the number of cycla		in	char *	cube / cubeΩ		*/
 
 AV			*avOut;
 SV			*svOp;
 svtype		svt;
 long long int	displacement, d, D;
 
-char *	opStat[]=	{"null",	"del",	"ok",	"mod",	"new",	"epi"	};
-enum	opStat	{null,	del,		ok,		mod,	new,	epi		}
-/*		THE MATRIX				*/
-		RW[	512 ];				/* read/write status enumerator			*/
+/*			THE MATRIX			*/
+ui64			A[	5632 ],			/* relative coord's	which define	each negative cyclum phase	in	matrix { A[], B[], E[], L[] }		*/
+			B[	5632 ],			/* relative coord's	which define	each positive cyclum phase	in	matrix { A[], B[], E[], L[] }		*/
+			E[	5632 ];			/* "Edge" values	which bound	the absolute coordinates	in	matrix { A[], B[], E[], L[] }		*/
+ui08 		I[	5632 ],			/* cycla indeces	which align	pre/post op keybytes		in	char *	cube			*/
+			K[	5632 ],			/* header codes	which encode	variable q-data layout		in	char *	cube			*/
+			L[	5632 ],			/* q-data lengths	which define	each read increment		in	char *	cube			*/
+			RW[	5632 ];			/* read/write status enumerator			*/
+ui16			O[	5632 ],			/* q-data offsets	which mark	each read position			in	char *	cube			*/
+			Oª[	5632 ];			/* q-data offsets	which mark	each write position			in	char *	cube			*/
+#define CxENTRY( $id) {	.id=$id,				\
+					.uº	=	$id<<8, 		\
+					.vº 	=(	$id<<8 )+1,	\
+					.wº	=(	$id<<8 )+2,	\
+					.tº	=(	$id<<8 )+255,	.loc = init	}
+struct EaCx¹	Cx[	24	]={
+	CxENTRY( 000	), CxENTRY( 001	), CxENTRY( 002	), CxENTRY( 003	), CxENTRY( 004	), CxENTRY( 005	), CxENTRY( 006	), CxENTRY( 007	),
+	CxENTRY( 010	), CxENTRY( 011	), CxENTRY( 012	), CxENTRY( 013	), CxENTRY( 014	), CxENTRY( 015	), CxENTRY( 016	), CxENTRY( 017	),
+	CxENTRY( 020	), CxENTRY( 021	), CxENTRY( 022	), CxENTRY( 023	), CxENTRY( 024	), CxENTRY( 025	), CxENTRY( 026	), CxENTRY( 027	)
+	};
 
-ui64		A[	512 ],	Ac,			/* relative coord.s	which define	each negative cyclum phase	in	matrix { A[], B[], E[], L[] }	*/
-		B[	512 ],	Bc,			/* relative coord.s	which define	each positive cyclum phase	in	matrix { A[], B[], E[], L[] }	*/
-		E[	512 ],	Ec,	E_;		/* "Edge" values	which bound	the absolute coordinates	in	matrix { A[], B[], E[], L[] }	*/
-//		Zc[	512 ];				/* cube lengths, pre-re-fragmentation  	*/
-ui08 	I[	512 ],				/* cycla indeces	which align	pre/post op keybytes		in	char *	cube			*/
-		K[	512 ],				/* header codes	which encode	variable q-data layout		in	char *	cube			*/
-		L[	512 ], 	Lc;			/* q-data lengths	which define	each read increment		in	char *	cube			*/
-ui16		O[	512 ],				/* q-data offsets	which mark	each read position			in	char *	cube			*/
-		Oª[	512 ];				/* q-data offsets	which mark	each write position			in	char *	cube			*/
 
-struct arg	{	char					stat;
-				unsigned short		fwd_vc,	rev_vc,
-									gt,		lt,		next;
-				unsigned long long int	x;
-			}	X[	0xFFFF ];				/* global arguments sorting buffer: 786,432 bytes	*/
-int		Xmin = -1,
-		Xmax = -1;
+ui64	Ac, Bc, Ec, E_;
+ui08	Lc;
 
-/*	Failed experiment: a linked-list based argument sorting construct (a linked list cannot be searched)
-	[deleted 2026-11-19, see prior backups]	*/
-	
 /*	Shared context with AvPOST(...), AvCUT1B4(...) & AvCUT_B4(...) defined in AvSEQ.h,  and _av_commit() defined in _av_commit.c:	*/
 
-	SV		*	rSeq_SV[	512 ]; 	//	temporary holding of SvPVbyte(...) char* "cubes" awaiting batch splice-insertion to AV* avICE
-	long long int	rSeq_iR[	512	], iR,	//	source index of rSeq_SV 		after the destination index	(for each step [asc|dsc] )
-				rSeqIns[	512	],	//	number of trailing SVs to insert	after the destination index	('')
-				rSeqCut[	512	],	//	number of leading SVs to remove before the destination index	('')
-				rSeqSrc[	512	],	//	source index						
-				rSeqDst[	512	],	//	destination index				
-						dsc,		//	step iterators, ascending/descending
+	SV		*	rSeq_SV[	10240 ];	//	temporary holding of SV* fragments pending av_commit()
+	SSize_t 		rSeqiSV[	5632 ],	//	source rSeq_SV index 			
+				rSeqIns[	5632 ],	//	number of SVs to insert			
+				rSeqCut[	5632 ],	//	number of leading SVs to remove
+				rSeqSrc[	5632 ],	//	source index						
+				rSeqDst[	5632 ],	//	destination index
+				iSV,				//	operating length of rSeq_SV during scheduling period; informs rSeqiSV[dsc] value on AvPOST()
+						dsc,		//	operating length of the remining (5) arrays simultaneously; also an iterator in av_commit()
 				rel_iC,			/*	relative difference in active cube index since control index of current step was initialized
 									—This is especially used by AvPOST(...); AvCUT1B4[2](...) to compute running dest. indeces.	*/
-				cut_iC,
 				step_iC =	0;		//	running destination index counter
 				/*,	local to (void) _av_commit():
 						asc,		//	step iterator, ascending
@@ -320,13 +295,20 @@ int		Xmin = -1,
 						pmo	/*	[p]eristaltic [mo]ve run length (formerly jmp for "jump", which was an oversimplified )
 									—"peristaltic move" refers to reflow / compaction or expansion of subsequent indeces.	*/
 
+//#ifdef DEBUG_SvCOMMIT_ARCH
+	int izª_overflow_peak;
+	int ixª_overflow_peak;
+//#endif
+#if defined( DEBUG_ACCESS_L0 ) || defined (DEBUG_ACCESS_L0X )
+ui64 ops=0;
+#endif
 void __init_mx(){
-	++xcª;
+	++izΩ;
 	}
 
 void _init_mx(){		/*	totally zero-out buffer matrix to improve clarity of debug info	*/
-	short	x=xcª;//	ixº=oc=ocª=0; xc= xcª=-1;
-//	u= v= w= izM =0;	ixM=0xFF;
+	short	x=izΩ+4;//	ixº=oc=0; izΩ=-1;
+//	u= v= w= izª =0;	ixª=0xFFF;
 	do{	RW[x]=0;
 		A[	x ]=	B[	x]=	E[x]=	0;
 		K[	x ]=	L[	x]=	I[x]=		0;
@@ -365,6 +347,10 @@ void _icepack_init(){	/*	printf("—vUry cold\n\n");	*/
 #if defined(DEBUG_ACCESS_L3)
 	printf("\r	DEBUG_ACCESS_L3 is defined in %s:	checking integrity within accessor methods.\n", __FILE__);
 #endif
+#ifdef DEBUG_SvCOMMIT_ARCH
+	printf("\r	DEBUG_SvCOMMIT_ARCH is defined in %s:	checking architectural integrity within _sv_commit_*x().\n", __FILE__);
+	ixª_overflow_peak = izª_overflow_peak = 0;
+#endif
 	hvICE		= gv_stashpv(	"ICEPack",			0);
 	avOut		= get_av(		"ICEPack::avOut",		GV_ADD);
 	A[	256 ]=255;
@@ -378,36 +364,68 @@ void _icepack_init(){	/*	printf("—vUry cold\n\n");	*/
 	for( x=0; x<64; ++x){
 		*( (ui64*) K		+x )= 0;
 		*( (ui64*) RW		+x )=null;
-		*( (ui64*) rSeq_iR	+x )=-1;
+		*( (ui64*) rSeqiSV	+x )=-1;
 		*( (ui64*) rSeqIns	+x )=0;
 		*( (ui64*) rSeqCut	+x )=0;
 		*( (ui64*) rSeqSrc 	+x )=0;
 		*( (ui64*) rSeqDst	+x )=0;
 		}
-	for( x=0; x<512; ++x){
+	for( x=0; x<4096; ++x){
 		rSeq_SV[ x ]=NULL;
 	}	}
 
 void deIce_vEI(){	DeICE_vEI(	u, v );	}
 void deIce_vKE(){	DeICE_vKE(	u, v );	}
 //void deIce_vKI(){	DeICE_vKI(	u, v );	}
-void deIce_vKEI(){	DeICE_vKEI(	u, v );	}
+void deIce_vKEI(){		DeICE_vKEI(	u, v );	}
+void deIce_vKEI_ea¹( struct EaCx¹ *ea ){
+	#include "EaCx_def_alias.h"
+	DeICE_vKEI(	u, v );
+	#include "EaCx_undef_alias.h"
+	}
 void reIce_uO(	ui16 u, ui16 v)	{	ReICEuO(	u, v );	}
 void reIce_uOx(	ui16 u, ui16 v)	{	ReICEuOx(	u, v );	}
 
-void	_ctx_commit(	struct EaCx *ea ){	ui64 x;//for debugging
+void	_commit_ea(	struct EaCx *ea ){	ui64 x;//for debugging
 	switch( ea->loc ){
-		case 0:/*	ea->loc==0; nothing to commit	*/														RT	return;
-		case 1:	ea->loc=0;													++iC;	ReICEΩz;		GSv	goto	_sv_commit;
-		case 2:	ea->loc=0;									O[ v	]=oCS+CS-16;			ReICEuOx( u, v );
-				MkOutZ(0);									Oª[ v+1	]=Oª[ v ]+L[ v ];
-	//	_print_mx(xcª+4, oc, ocª );
-				if( bal_iC && iCI< iC ) _sv_commit_nx();  else _sv_commit_1x();	ixM=0xFF;
-				if( dsc || rSeqIns[0] || rSeqCut[0] )			_av_commit();										RT	return;
-		case 3:	ea->loc=0;
-	_sv_commit:	SvCOMMIT;
-				if( dsc || rSeqIns[0] || rSeqCut[0] )			_av_commit();
+	_exo:	case 0:	ea->loc=init;									//	O[ v	]=oC+CS-16;			ReICEuOx( u, v );
+					if( bal_iC && iCª< iC )			_sv_commit_nx();
+					else							_sv_commit_1x();	ixª=0xFFF;
+					if( dsc || rSeqIns[0] || rSeqCut[0] )	_av_commit();
+	_init:	case 1:/*	ea->loc==0; nothing to commit	*/													RT	return;
+	_inter:	case 2:	ea->loc=init;									++iC;	ReICEΩz;		GSv	goto	_sv_commit;
+	_epi:	case 3:	ea->loc=init;					O[ v	]=oC+CS-16;			ReICEuOx( u, v );
+					MkOutZ(0);					Oª[ v+1	]=Oª[ v ]+L[ v ];
+		//	_print_mx(izΩ+4, inª, ixH );
+					if( bal_iC && iCª< iC )			_sv_commit_nx();
+					else							_sv_commit_1x();	ixª=0xFFF;
+					if( dsc || rSeqIns[0] || rSeqCut[0] )	_av_commit( );										RT	return;
+	_intra:	case 4:	ea->loc=init;
+	_sv_commit:		SvCOMMIT;
+					if( dsc || rSeqIns[0] || rSeqCut[0] )	_av_commit();
 	} RT	}
+
+void	_commit_ea¹(	struct EaCx¹ *ea ){	ui64 x;//for debugging
+	#include "EaCx_def_alias.h"
+	switch( ea->loc ){
+	_exo:	case 0:	ea->loc=init;									//	O[ v	]=oC+CS-16;			ReICEuOx( u, v );
+					if( bal_iC && iCª< iC )			_sv_commit_nx_ea( ea);
+					else							_sv_commit_1x_ea( ea);	ixª=0xFFF;
+					if( dsc || rSeqIns[0] || rSeqCut[0] )	_av_commit_ea( ea);
+	_init:	case 1:/*	ea->loc==0; nothing to commit	*/													RT	return;
+	_inter:	case 2:	ea->loc=init;									++iC;	ReICEΩz;		GSv	goto	_sv_commit;
+	_epi:	case 3:	ea->loc=init;					O[ v	]=oC+CS-16;			ReICEuOx( u, v );
+					MkOutZ(0);					Oª[ v+1	]=Oª[ v ]+L[ v ];
+		//	_print_mx(izΩ+4, inª, ixH );
+					if( bal_iC && iCª< iC )			_sv_commit_nx_ea( ea);
+					else							_sv_commit_1x_ea( ea);	ixª=0xFFF;
+					if( dsc || rSeqIns[0] || rSeqCut[0] )	_av_commit_ea( ea);									RT	return;
+	_intra:	case 4:	ea->loc=init;
+	_sv_commit:		SvCOMMIT¹( ea );
+					if( dsc || rSeqIns[0] || rSeqCut[0] )	_av_commit_ea( ea);
+			}RT
+	#include "EaCx_undef_alias.h"
+	}
 
 
 //	soundcloud.com/byproduct/asteroiddance_final
@@ -444,7 +462,7 @@ void _toHash0x7F(){				hvOut = newHV();
 			;				x00º =	x	&0xFFFFFFFFFFFFFF80;		HV_STORE(	x00º, 0x7F );
 			if(Bc >1)	{		x00ⁿ =(Ec-1)	&0xFFFFFFFFFFFFFF80;	/*	^first key is never a repeat	*/
 					if(		x00º !=	x00ⁿ ){	do{	x00º+=0x80;		HV_STORE0(	x00º ); } while( x00º!=x00ⁿ );				}
-					}						/*	^each aligned vector field within x..Ec-1 also represents a unique key w/ value 0.	*/
+					}						/*	^each aligned prefix field within x..Ec-1 also represents a unique key w/ value 0.	*/
 			if(	0 !=	zc ){	ic=1;											goto	_finish_initial_cube_in_2nd_loop;	}
 		/*	else, fallthrough.  Next loop initializes next cube.	*/ 
 			}
@@ -497,7 +515,7 @@ void _toHash0x7(){ 				hvOut = newHV();
 			;				x00º =	x	&0xFFFFFFFFFFFFFFF8;		HV_STORE(	x00º, 0x7 );
 			if(Bc >1)	{		x00ⁿ =(Ec-1)	&0xFFFFFFFFFFFFFFF8;	/*	^first key is never a repeat	*/
 					if(		x00º !=	x00ⁿ ){	do{	x00º+=0x8;		HV_STORE0(	x00º ); } while( x00º!=x00ⁿ );				}
-					}						/*	^each aligned vector field within x..Ec-1 also represents a unique key w/ value 0.	*/
+					}						/*	^each aligned prefix field within x..Ec-1 also represents a unique key w/ value 0.	*/
 			if(	0 !=	zc ){	ic=1;											goto	_finish_initial_cube_in_2nd_loop;	}
 		/*	else, fallthrough.  Next loop initializes next cube.	*/ 
 			}
@@ -684,4 +702,4 @@ DeEPILOC:		A variant of EPILOC which, instead of positioning the cursor at the e
 
 
 */	
-//...,...
+//...,.....,,,........

@@ -14,6 +14,7 @@
 */
 #include	"_ICE.h"
 #include	"_AvSEQ.h"
+enum	opStat	{null,	del,		ok,		mod,	new		};
 #include	"access_extern.h"
 
 #ifdef DEBUG_AvCOMMIT_L2		//	verbose audit of nominal activity	
@@ -24,22 +25,23 @@
 	#define dBUGriniD		{		cS=sprintf( aString, "\n switching to descending mode at step #%lld/%lld for %lld iterations	line %d\n\n",	dsc, zsc, juke, __LINE__	);	AvDBUG_PUSH( aString, cS );	}
 
 																																																								
-	#define dBUGinsA  	{		cS=sprintf( aString, "\r+I+	avICE[ %4lld ]	= SV%-4lld			asc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",				dst-Aº-1,		rSeq_iR[asc]-$insA, asc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
+	#define dBUGinsA  	{		cS=sprintf( aString, "\r+I+	avICE[ %4lld ]	= SV%-4lld			asc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",				dst-Aº-1,		rSeqiSV[asc]-$insA, asc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 	#define dBUGcutA  	{		cS=sprintf( aString, "\r-X-	avICE[ %4lld ]	= NULL				asc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",				src-Aº, 				 	 	asc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 	#define dBUGpmvA  	{/*<<_*/	cS=sprintf( aString, "\r%c%c_	avICE[ %4lld ]	=	avICE[ %4lld ];		asc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",	174,174, 		dst-Aº-1, 	src-Aº-1,	 	 	asc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 	#define dBUGlocA  	{		cS=sprintf( aString, "\r|%c%c	avICE[ %4lld ]	=	avICE[ %4lld ]; [T]	asc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",	174,174,		dst-Aº, 		$srcA,  			asc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 																																																								
-	#define dBUGinsD  	{		cS=sprintf( aString, "\r+I+	avICE[ %4d ]	= SV%-4d			dsc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",			1+	dst-Aº,		rSeq_iR[dsc]+1,	dsc,	zsc, juke, src-Aº, dst-Aº	);   	AvDBUG_PUSH( aString, cS );	}
+	#define dBUGinsD  	{		cS=sprintf( aString, "\r+I+	avICE[ %4d ]	= SV%-4d			dsc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",			1+	dst-Aº,		rSeqiSV[dsc]+1,	dsc,	zsc, juke, src-Aº, dst-Aº	);   	AvDBUG_PUSH( aString, cS );	}
 	#define dBUGcutD  	{		cS=sprintf( aString, "\r-X-	avICE[ %4d ]	= NULL				dsc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",				src-Aº,						dsc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 	#define dBUGpmvD  	{/*_>>*/	cS=sprintf( aString, "\r_%c%c	avICE[ %4d ]	=	avICE[ %4d ];		dsc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",	175,175,	1+	dst-Aº,		1+src-Aº,  		dsc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 	#define dBUGlocD  	{		cS=sprintf( aString, "\r%c%c|	avICE[ %4d ]	=	avICE[ %4d ]; [T]	dsc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",	175,175,		dst-Aº-$insD,	$srcD,  			dsc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 																																																								
 	#define dBUGlocDx	{		cS=sprintf( aString, "\r_%c|	avICE[ %4d ]	=	avICE[ %4d ]; [Tx]	dsc: %lld/%lld	\n", 							175,			$dstD, 		$srcD,			dsc,	zsc					);	AvDBUG_PUSH( aString, cS );	}
+	#define dBUGcutDx  	{		cS=sprintf( aString, "\r-X|	avICE[ %4d ]	= NULL				dsc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",				src-Aº,						dsc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 	#define dBUGpmvE	{		cS=sprintf( aString, "\r__%c	avICE[ %4d ]	=	avICE[ %4d ];		dsc: %lld/%lld	juke: %lld	src/dst: %lld/%lld\n",	175, 	1+	dst-Aº,	1+	src-Aº, 	 		dsc,	zsc, juke, src-Aº, dst-Aº	); 	AvDBUG_PUSH( aString, cS );	}
 																																																									#define dBUG_AvCOMMIT_SCHED_PRE	char dString[8448];	\
 	{	cS =sprintf( dString,	"\ncommit schedule (pre process):\n	#\t\t");													\
 												for( isc=0; isc<=zsc; ++isc )	cS+=sprintf( dString +cS, "#%-7lld", 		isc ); 	\
-		cS+=sprintf( dString +cS, "\n	rSeq_iR:\t"	);	for( isc=0; isc<=zsc; ++isc )	cS+=sprintf( dString +cS, " %-7lld",	rSeq_iR[ 	isc ]	);	\
+		cS+=sprintf( dString +cS, "\n	rSeqiSV:\t"	);	for( isc=0; isc<=zsc; ++isc )	cS+=sprintf( dString +cS, " %-7lld",	rSeqiSV[ 	isc ]	);	\
 		cS+=sprintf( dString +cS, "\n	rSeqIns:\t"	);	for( isc=0; isc<=zsc; ++isc )	cS+=sprintf( dString +cS, " %-7lld",	rSeqIns[ 	isc ]	);	\
 		cS+=sprintf( dString +cS, "\n	rSeqCut:\t"	);	for( isc=0; isc<=zsc; ++isc )	cS+=sprintf( dString +cS, " %-7lld",	rSeqCut[	isc ]	);	\
 		cS+=sprintf( dString +cS, "\n	rSeqSrc:\t"	);	for( isc=0; isc<=zsc; ++isc )	cS+=sprintf( dString +cS, " %-7lld",	rSeqSrc[	isc ]	);	\
@@ -49,7 +51,7 @@
 	#define dBUG_AvCOMMIT_SCHED_POST	\
 	{	cS =sprintf( aString,    	"\ncommit schedule (post process):\n	#\t\t");													\
 												for( isc=0; isc<=zsc; ++isc ) cS+=sprintf( aString +cS, "#%-7lld", 			isc );	\
-		cS+=sprintf( aString +cS, "\n	rSeq_iR:\t"	);	for( isc=0; isc<=zsc; ++isc ) cS+=sprintf( aString +cS, " %-7lld",	rSeq_iR[ 	isc ]	);	\
+		cS+=sprintf( aString +cS, "\n	rSeqiSV:\t"	);	for( isc=0; isc<=zsc; ++isc ) cS+=sprintf( aString +cS, " %-7lld",	rSeqiSV[ 	isc ]	);	\
 		cS+=sprintf( aString +cS, "\n	rSeqIns:\t"	);	for( isc=0; isc<=zsc; ++isc ) cS+=sprintf( aString +cS, " %-7lld",	rSeqIns[ 	isc ]	);	\
 		cS+=sprintf( aString +cS, "\n	rSeqCut:\t"	);	for( isc=0; isc<=zsc; ++isc ) cS+=sprintf( aString +cS, " %-7lld",	rSeqCut[	isc ]	);	\
 		cS+=sprintf( aString +cS, "\n	rSeqSrc:\t"	);	for( isc=0; isc<=zsc; ++isc ) cS+=sprintf( aString +cS, " %-7lld",	rSeqSrc[	isc ]	);	\
@@ -71,6 +73,7 @@
 	#define dBUGpmvD
 	#define dBUGlocD
 	#define dBUGlocDx
+	#define dBUGcutDx
 	#define dBUGpmvE
 	#define dBUG_AvCOMMIT_SCHED_PRE
 	#define dBUG_AvCOMMIT_SCHED_POST
@@ -103,8 +106,3 @@
 	#define dBUGdscDIR
 	#define dBUGascDIR
 #endif
-
-
-#define dBUGcutA
-#define dBUGcutD
-#define dBUGcutDx

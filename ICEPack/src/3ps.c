@@ -888,6 +888,3 @@ _cube_miss:				if(	iC!=zC )	{
 _none_x:
 	return	AvFILLp( avArg )+1 ==off? 1: 0;/* np. */
 	}
-
-
-

@@ -24,7 +24,7 @@ extern	size_t			avdbuginx_dmarkcase;
 extern	unsigned short 	subcase;
 #endif
 #if defined( DEBUG_SvCOMMIT_L1 ) || defined( DEBUG_SvCOMMIT_L1X )
-	#define dBUGnCª		ui64	iCª=iCI+nCª+3;
+	#define dBUGnCª		ui64	nCª=iCª+endo_C+3;
 //	switch(	subcase << (   (cube#)  *8) &3 )
 //		{
 //		case 0:	cube is lowpass
@@ -33,7 +33,7 @@ extern	unsigned short 	subcase;
 //		case 3:	cube is highpass
 //		}
 //									0.1	0.2	0.3	1.1	1.2	1.3	2.1		2.2	2.3	3.1		3.2		3.3
-	#define dBUG_ABº		subcase|=( ixM< ix¹ )?	\
+	#define dBUG_ABº		subcase|=( ixª< ix¹ )?	\
 									1:	2;
 	#define ƒSUBº_A		subcase|=	1;
 	#define ƒSUBº_B		subcase|=		2;										
@@ -255,7 +255,7 @@ extern	unsigned short 	subcase;
 		}
 	/*							ºcuBe: the cube that be;	ºcuRe: that same cube, but re-assigned and possibly re-allocated		*/				\
 #define _ReFLOW(		$svΩ,		ºcuBe, ºcuRe, 	rel$, byte$,	sÌ0,	dÌ0,	sÌn,	dÌn,						$n )					\
-	if(		rel$ >0 ) 	{							SvCUR_set(	$svΩ,	O[ ixM ]  	);	/* prevent copying obsolete data	*/	\
+	if(		rel$ >0 ) 	{							SvCUR_set(	$svΩ,	O[ ixª ]  	);	/* prevent copying obsolete data	*/	\
 	/* desc. expansion	*/					ºcuRe =	SvGROW(	$svΩ,	dÌn+1 );		/* $CSΩ= dÌn;					*/	\
 					ReFLOW_DX(	ºcuBe,	ºcuRe,	rel$,	byte$,	dÌn,  	sÌn,						$n );					\
 	}else if(	rel$< 0 )	{																							\
@@ -273,7 +273,7 @@ extern	unsigned short 	subcase;
 
 #ifdef DEBUG_SvCOMMIT_ARCHXX		//	paranoid integrity checks which are silent until there's a problem
 	//CS is altered by epigen by design.  Enforcing constancy will break it.
-	#define dBUGrackCALL($FRAG_LEV)					if( ixM		==	0xFF		){					printf("\n!	_sv_commit(%d):	nothing to commit\n",									$FRAG_LEV);	return;	}\
+	#define dBUGrackCALL($FRAG_LEV)					if( ixª		==	0xFFF		){					printf("\n!	_sv_commit(%d):	nothing to commit\n",									$FRAG_LEV);	return;	}\
 		STRLEN	CS_;									if( Aº  !=	AvARRAY( avICE )	){ Aº=AvARRAY( avICE );	printf( "\r!	_sv_commit(%d): 	(SV**) \"Aº)\" was out of sync with *AvARRAY( avICE )!\n",	$FRAG_LEV);	}\
 		SV*		sv_ 		= *(Aº +iC);					if( &*sv   	!=	&*sv_		){ sv= sv_;			printf( "\r!	_sv_commit(%d): 	(SV*) \"sv\" was out of sync with *( AvARRAY( avICE ) +iC )!\n",	$FRAG_LEV);	}\
 		ui08*	cube_	= SvPVbyte( sv, CS_ );		 	if( cube		==	NULL		){ cube=cube_;		printf("\n!	_sv_commit(%d):	(unsigned char*) cube was NULL!\n",						$FRAG_LEV);	}\

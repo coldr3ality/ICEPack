@@ -163,7 +163,7 @@
 	switch( $cube[ ic ]	){ SwCASE_IC2A1BQ_init16(	$pq,	A[ $v ],	B[ $v ],	L[ $v ],				O[ w ]			); }		dBUG__DeICE_vaInc(	A[$v], B[$v], L[$v] );	
 
 
-#define	_DeICE0v(	$cube, $pq,  $CS,	$u, $v )	$pq= $cube +16;							O[ $v ] = oCS;	w = $v+1;	\
+#define	_DeICE0v(	$cube, $pq,  $CS,	$u, $v )	$pq= $cube +16;							O[ $v ] = oC;	w = $v+1;	\
 	switch( $cube[ 0 ]	){ SwCASE_IC2ABQ_inc_vec(	$pq, A[ $v ],	B[ $v ],	L[ $v ],			$pq,	O[ $v ],		O[ w ] ); }		dBUG__DeICE0v(		A[$v], B[$v], L[$v] );
 
 /*
@@ -221,8 +221,8 @@
 	#define DeICEvAinc_KEI($u,	$v	) K[$v]	= cube[	++ic	];					DeICEvAinc( 	$u,	$v	);	RW[ $v ]=mod; E[$v] =A[$v] +B[$v] +E[$u];			I[ $v ] =ic;
 
 //	#define DeICE_vK(		$u,	$v	) K[$v]	= cube[	++ic	];					DeICEv(		$u,	$v	);	RW[ $v ]=ok;
-	#define DeICE_vI(   	$u,	$v	)				++ic;					DeICEv(		$u,	$v	);	RW[ $v ]=ok;									I[ $v ] =ic+oc;	//	I[ $v ] =ic;//+xc-zc;
-	#define DeICE_vEI( 	$u,	$v	) 				++ic;					DeICEv(		$u,	$v	);	RW[ $v ]=ok;	E[$v] =A[$v] +B[$v] +E[$u];			I[ $v ] =ic+oc;	//	I[ $v ] =ic;//+xc-zc;
+	#define DeICE_vI(   	$u,	$v	)				++ic;					DeICEv(		$u,	$v	);	RW[ $v ]=ok;									I[ $v ] =ic+oc;
+	#define DeICE_vEI( 	$u,	$v	) 				++ic;					DeICEv(		$u,	$v	);	RW[ $v ]=ok;	E[$v] =A[$v] +B[$v] +E[$u];			I[ $v ] =ic+oc;
 	#define DeICE_vE(  	$u,	$v	) 				++ic;					DeICEv(		$u,	$v	);	RW[ $v ]=ok;	E[$v] =A[$v] +B[$v] +E[$u];
 	#define DeICE_vEpInc(  	$u,	$v	) 				++ic;					DeICE_vpInc(	$u,	$v	);	RW[ $v ]=ok;	E[$v] =A[$v] +B[$v] +E[$u];
 	#define DeICE_vK( 	$u,	$v	) K[$v]	= cube[	++ic	];					DeICEv(		$u,	$v	);	RW[ $v ]=ok;							

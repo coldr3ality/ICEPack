@@ -19,7 +19,7 @@ extern const char	*svtype_names[],
 extern ui08		svtype_cnt;
 
 extern char *	opStat[];
-extern enum	{	null, del, ok, mod, new, epi }
+extern enum	{	null, del, ok, mod, new }
 
 			RW[	512 ];			/* read/write status enumerator			*/
 
@@ -33,7 +33,7 @@ extern ui08 	I[	512 ],			/* cycla indeces	align		pre op / post op keybytes		in	c
 extern ui16	O[	512 ],			/* q-data offsets	mark		each read position				in	char *	cube			*/
 			Oª[	512 ];			/* q-data offsets	mark		each write position				in	char *	cube			*/
 extern short		 	u, v, w,		/* matrix indeces	iterate		the modification range			in	matrix { A[], B[], E[], L[] }	*/
-					ixM, izM;		/* matrix indeces	mark in/out	the Modification range			in	matrix { A[], B[], E[], L[] }	*/
+					ixª, izª;		/* matrix indeces	mark in/out	the Modification range			in	matrix { A[], B[], E[], L[] }	*/
 
 
 const char	*	fmtLLU[	24	] ={

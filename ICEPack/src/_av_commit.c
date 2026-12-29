@@ -12,16 +12,22 @@
 	See the License for the specific language governing permissions and
 	limitations under the License.
 */
-#include "EXTERN.h"
-#include "perl.h"
-#include "XSUB.h"
-#include "dBUG.h"
-#include	"_av_commit.h"
 //	void _av_commit() conducts a streamlined batch splice on AV* avICE by unwrapping the rSeq schedule as a sequence of mixed ascending/descending ranges.
-void _av_commit(){	/* 	does batch splice on avICE, swapping new/old fragments. */
-//	if( xcª -ixº <1 ){ printf( "\r	_av_commit() enter	%s %s line %d\n", __FUNCTION__, __FILE__, __LINE__ ); }
-/*	word up: the algorithmic action of compaction and expansion is charicterized by "peristalsis"—
-	a directed, sequential wave of movement where the order of units matters structurally,
+#if !defined( _av_commit_EaCX_VER )
+	#include "EXTERN.h"
+	#include "perl.h"
+	#include "XSUB.h"
+	#include "dBUG.h"
+	#include	"_av_commit.h"
+	SSize_t iSV_peak=0, iSV_peak¹=0;
+	void _av_commit( ){
+#else
+void 	_av_commit_ea( struct EaCx¹ *ea	){
+	#include "EaCx_def_alias.h"
+#endif
+	if( iSV >iSV_peak ){ iSV_peak=iSV; if( iSV_peak >iSV_peak¹ ) iSV_peak¹=iSV_peak; }
+/*	word up: the essential action of allocation compaction and expansion is best described as "peristalsis"—
+	"a directed, sequential wave of movement, where the order of units matters structurally",
 	not just for performance.
 
 	When you're moving overlapping regions of the same buffer, the direction of iteration isn't a choice; it's a necessity.
@@ -34,19 +40,31 @@ void _av_commit(){	/* 	does batch splice on avICE, swapping new/old fragments. *
 
 	
 /*	TODO:	Reformulate zero-cross detection logic to occur earlier on the event-driven basis of the AvPOSTxxx macros,
-			to eliminate (2) second-order nested loops in the critical path	*/
+			to eliminate (2) second-order nested loops in the critical path	
+	2026-12-19
+	I had a discussion with myself prior to graduating into development of the layer 4 radix tree, regarding iterators,
+	in which I looked at ways of reducing the size of the av_commit() schedule, including the above TODO.
+	What I found was that, while it is true that I could detect the crossing points that early, I would still need to re-structure the arrays
+	out of chronological order and into execution order— reversing ascending runs retroactively (temp storage and memcpy).
+	(Either that, or add another column to the schedule, which only increases its size— which may be ok if other goals align.)
+	Otherwise, we're not eliminating the lookahead loops, we're just trading them for retroactive asc run reversal loops, w/ memcpy.
+
+	I was seeking to minimize the size of the schedule because I was planning to package it in the context object, but now,
+	I think it would be better just to scale the global schedule 22x to support the 22 octal digits of radix 8 over 64 bits.
+	This is as much scaling as we need just to support a single layer 4 iterator.  It won't allow for multiple radix trees to be open at once.
+	If we do make this tradeoff, we need additional XS boilerplate to check if another object is already open, and commit it.
+/*
 /*	NOTES:
+	The "_av_commit()" function finalizes deferred array splices, streamlining multiple O(n) expansions and compactions into a single-pass.
+	The parameters of these deferred splices are aggregated and temporarily stored in these (4) global arrays:
 
-	The "_av_commit()" function finalizes all deferred array splices without copying any shifted elements more than once.
-	It is only called once to finalize all insertions and deletions made by _sv_commit_[n1]x(), which can run many times per accessor call.
-
-	The parameters of all deferred splices are aggregated and temporarily stored in these (4) global arrays:
 		> rSeqSrc 	—the absolute index number of the control index in the pre-operational array.
 		> rSeqDst 	—the absolute index number of the control index in the post-operational array.
 		> rSeqIns 	—the number of elements to be inserted at destination index.
 		> rSeqCut 	—the number of elements to be removed at source index.
 
-	These (4) arrays align to form the "resequencing schedule", a 4x256 matrix where iterators (asc) and (dsc) each select a 1x4 vector.
+
+	These (4) arrays align to form the "reflow schedule", a 4x256 matrix where iterators (asc) and (dsc) each select a 1x4 vector.
 	The schedule contains the relative offsets, lengths, and count parameters necessary to do multiple concurrent splices.
 	It is populated left-to-right, but it is processed as a descending series of ascending / descending runs, right-to-left overall.
 	The running balance of elements in the pre-op vs post-op array can go positive or negative after any consecutive splice, so,	
@@ -101,7 +119,7 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 
 	*/
 	/* finalize the last step		*/
-			rSeq_iR[	dsc ]	=	iR;
+			rSeqiSV[	dsc ]	=	iSV;
 			rSeqSrc[	dsc ]	=	step_iC;			rel_iC -=	rSeqCut[ dsc ];
 			rSeqDst[	dsc ]	=	step_iC 		+	rel_iC;
 							post_zC=zC		+	rel_iC +	rSeqIns[ dsc ];	if( post_zC< 0 ){	AvFILLp( avICE ) =-1;	return;	}
@@ -110,7 +128,7 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 	if(	step_iC< zC ){
 ++	dsc;		rSeqDst[	dsc ]	=	post_zC;
 			rSeqSrc[	dsc ]	=	zC;
-			rSeq_iR[	dsc ]	=	-1;
+			rSeqiSV[	dsc ]	=	-1;
 			rSeqIns[	dsc ]	=	0;
 			rSeqCut[	dsc ]	=	0;
 //	}else{	rSeqDst[	dsc ]	-=	rSeqCut[ dsc ];
@@ -172,7 +190,7 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 				}else	{					dst	=		src= Aº+$srcD;
 						}
 				if( dst -$insD != src )	{	  *(	dst-$insD)= *	src;	/*	the oft-erratic ctrl index	*/	dBUGlocD;	}
-				while(	$insD--	)	{	  *	dst-- 	=	rSeq_SV[	rSeq_iR[ dsc ]--];			dBUGinsD;	}
+				while(	$insD--	)	{	  *	dst-- 	=	rSeq_SV[	rSeqiSV[ dsc ]--];			dBUGinsD;	}
 				if(		$cutD	)	{					src -=$cutD +1;	$cutD=0;			dBUGcutD;	}
 				else									--	src;
 										--	dst;
@@ -195,7 +213,7 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 
 				if(	dst-Aº != $srcA )	{	  *	dst		= *(	Aº +$srcA );						dBUGlocA;	}
 										++	dst;			src = Aº +$srcA +1;
-				while( $insA )			{	  *	dst++	=	rSeq_SV[	rSeq_iR[ asc ] - --$insA ];		dBUGinsA;	}
+				while( $insA )			{	  *	dst++	=	rSeq_SV[	rSeqiSV[ asc ] - --$insA ];	dBUGinsA;	}
 
 	++asc;		} while( --juke >0 ); 	if( dsc< 0) break;
 
@@ -207,7 +225,7 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 	_descx:			pmo = (src-Aº) -$srcD;					/*	transversal to _desc		*/	dBUGdscDIR;	dBUG_PMv("_descx");
 				if(0<	pmo )					dst -= pmo;
 			//		^ pmo can go negative here, failing unset() crash precursor #7
-				while(	$insD--	)	{	  *	dst-- 	=	rSeq_SV[	rSeq_iR[ dsc ]--];			dBUGinsD;	}
+				while(	$insD--	)	{	  *	dst-- 	=	rSeq_SV[	rSeqiSV[ dsc ]--];			dBUGinsD;	}
 														/*	the erratic control index		*/
 			/*! ! ! 	In _descx, we complete the "juke" by re-jumping to where _asce started,		*/
 			/*		in order to resume _desc.											*/
@@ -226,14 +244,22 @@ dst:	.......|+‡...............|++‡...|+++++++‡............|++‡....|‡..
 	if( AvFILLp( avICE ) != post_zC ) AvFILLp( avICE ) = post_zC;
 
 /*	for(; zsc>=0; --zsc ){		// zeroing entire rSeq* matrix is only needed for debugging purposes.
-		rSeq_iR[	zsc ]=-1;		//  INIT_AvCOMMIT() resets only (3) necessary cells of the first row.
+		rSeqiSV[	zsc ]=-1;		//  INIT_AvCOMMIT() resets only (3) necessary cells of the first row.
 		rSeqIns[	zsc ]=0;
 		rSeqCut[	zsc ]=0;
 		rSeqSrc[ 	zsc ]=0;
 		rSeqDst[	zsc ]=0;
 		rSeq_SV[	zsc ]=NULL;
 		}	*/				
-//	if( xcª -ixº <1 ){ printf( "\r	_av_commit() exit	%s %s line %d\n", __FUNCTION__, __FILE__, __LINE__ ); }
+//	if( izΩ -ixº <1 ){ printf( "\r	_av_commit() exit	%s %s line %d\n", __FUNCTION__, __FILE__, __LINE__ ); }
+#ifdef		_av_commit_EaCX_VER
+	#include	"EaCx_undef_alias.h"
 	}
+#else
+	}
+	#define	_av_commit_EaCX_VER
+	#include "_av_commit.c"
+#endif
 
-/*	dogsddddddcddddddddd	*/
+
+//	dogsddddddcdddddddddd..

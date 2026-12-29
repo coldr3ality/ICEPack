@@ -27,7 +27,7 @@
 	#include "SwCASE_IC2XE_inc.h"
 #define __ToTEXT_ROW_ALLOC	224
 
-void _toText(){
+void _toText(	AV* avICE ){
 #ifdef DEBUG
 	STRLEN		cS;
 #endif
@@ -189,7 +189,7 @@ void _toText(){
 
 	av_push(			avOut,	newSVpvn(	"\n\n", 2 ) );
 	}
-void _toTextX(){
+void _toTextX(	AV* avICE ){
 	av_push(		avOut,	newSVpvn(	"\n\n", 2 ) );
 	int			nCS;
 	STRLEN		pvS, CS, lenRowID, metaLen, EOLLen;
@@ -444,7 +444,7 @@ void		print_rvAv(	SV* rvAv ){
 		if( SvPOK(		sv ) )	{	strº= SvPVbyte( sv, cS ); 	if( cS )  printf( strº );
 	}	}						}
 
-void	_print_mx_hex(	unsigned char mx_max, short ix¹, short izΩ ){
+void	_print_mx_hex(	unsigned char mx_max, short ixº, short izΩ ){
 	if( mx_max >240 ){	printf("\r!_print_mx( unsigned char mx_max ): mx_max cannot exceed 240 (it is %d).\n", mx_max ); return; }
 	const char	*	label[ ]	= {"K:", "A:", "B:", "E-1:", "I:", "O:", "O\xA6:", "L:", "stat:", " rack:"},
 					labelC	= sizeof( label ) / sizeof( label[0] ),
@@ -542,9 +542,9 @@ void	_print_mx_hex(	unsigned char mx_max, short ix¹, short izΩ ){
 /*12: range	*/	ptxt=txt+p;		i=	sprintf( txt +p, fmtStrNl[	lblCell ],    label[++r]		);	//p+= lblCell+3;
 /* whitespace backdrop		*/	for(	; i< rowLen;  i+=8 )			*( (ui64*)( ptxt +i ) ) = 0x2020202020202020;
 	ptxt+=4;
-	if( ixM >=	0 &&( ixM<	mx_max || ixM ==	255	) )	ptxt[ pos[ ixM	]	]=123;	//	right curly-bracket:		start of mod range
-	if( izM >=	0 && ( izM<	mx_max || izM ==	255	) )	ptxt[ pos[ izM	]+3	]=125;	//	left curly-bracket:		end of mod range
-	if( ix¹ >=	0 && ( ix¹<	mx_max || ix¹ ==	255	) )	ptxt[ pos[ ix¹	]+1	]=91;	//	left square bracket:	start of fragment range
+	if( ixª >=	0 &&( ixª<	mx_max || ixª ==	255	) )	ptxt[ pos[ ixª	]	]=123;	//	right curly-bracket:		start of mod range
+	if( izª >=	0 && ( izª<	mx_max || izª ==	255	) )	ptxt[ pos[ izª	]+3	]=125;	//	left curly-bracket:		end of mod range
+	if( ixº >=	0 && ( ixº<	mx_max || ixº ==	255	) )	ptxt[ pos[ ixº	]+1	]=91;	//	left square bracket:	start of fragment range
 	if( izΩ >=	0 && ( izΩ<	mx_max || izΩ ==	255	) )	ptxt[ pos[ izΩ	]+2	]=93;	//	right square bracket:	end of fragment range
 
 	p+=rowLen;	*( (ui64*) (txt+p) )=0x000A0A0A0A0A0A0A;	p+=7;		//(7) newlines and (1) NUL
@@ -553,7 +553,7 @@ void	_print_mx_hex(	unsigned char mx_max, short ix¹, short izΩ ){
 	AvDBUG_PUSH(txt, p);
 	}
 
-void	_print_mx(		unsigned char mx_max, short ix¹, short izΩ ){
+void	_print_mx(		unsigned char mx_max, short ixº, short izΩ ){
 //	if( mx_max >246 ){	printf("\r!_print_mx( unsigned char mx_max ): mx_max cannot exceed 246 (it is %d).\n", mx_max ); return; }
 	const char	*	label[ ]	= {"K:", "A:", "B:", "E-1:", "I:", "O:", "O\xA6:", "L:", "stat:", " rack:"},
 					labelC	= sizeof( label ) / sizeof( label[0] ),
@@ -567,7 +567,7 @@ void	_print_mx(		unsigned char mx_max, short ix¹, short izΩ ){
 	SV		*sv;
 	ui08				x, c=1;
 	char				r=0,
-			*ptxt,	txt[	0xFFFF	]={13, 10},	// max ixΩ for 32-vector display: 32767
+			*ptxt,	txt[	0x7F00	]={13, 10},	// max ixΩ for 32-vector display: 32767
 					lblCell	=	1,
 					cell[	512	]={	};	// abs max cell size = 19 decade digits +2 sign characters = 21 bytes
 	STRLEN	s,	p,	pos[	512	],
@@ -644,9 +644,9 @@ void	_print_mx(		unsigned char mx_max, short ix¹, short izΩ ){
 /*12: range	*/	ptxt=txt+p;		i=	sprintf( txt +p, fmtStrNl[	lblCell ],    label[++r]		);	//p+= lblCell+3;
 /* whitespace backdrop		*/	for(	; i< rowLen;  i+=8 )			*( (ui64*)( ptxt +i ) ) = 0x2020202020202020;
 	ptxt+=4;
-	if( ixM >=	0 &&( ixM<	mx_max || ixM ==	255	) )	ptxt[ pos[ ixM	]	]=123;	//	right curly-bracket:		start of mod range
-	if( izM >=	0 && ( izM<	mx_max || izM ==	255	) )	ptxt[ pos[ izM	]+3	]=125;	//	left curly-bracket:		end of mod range
-	if( ix¹ >=	0 && ( ix¹<	mx_max || ix¹ ==	255	) )	ptxt[ pos[ ix¹	]+1	]=91;	//	left square bracket:	start of fragment range
+	if( ixª >=	0 &&( ixª<	mx_max || ixª ==	255	) )	ptxt[ pos[ ixª	]	]=123;	//	right curly-bracket:		start of mod range
+	if( izª >=	0 && ( izª<	mx_max || izª ==	255	) )	ptxt[ pos[ izª	]+3	]=125;	//	left curly-bracket:		end of mod range
+	if( ixº >=	0 && ( ixº<	mx_max || ixº ==	255	) )	ptxt[ pos[ ixº	]+1	]=91;	//	left square bracket:	start of fragment range
 	if( izΩ >=	0 && ( izΩ<	mx_max || izΩ ==	255	) )	ptxt[ pos[ izΩ	]+2	]=93;	//	right square bracket:	end of fragment range
 
 	p+=rowLen;	*( (ui64*) (txt+p) )=0x000A0A0A0A0A0A0A;	p+=7;		//(7) newlines and (1) NUL
